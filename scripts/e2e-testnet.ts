@@ -40,6 +40,12 @@ async function main() {
       const pass = e.status.includes(r.final.status) && (failedCheck?.id ?? null) === e.failedId && (!e.lane || e.lane.includes(lane)) && (v === "badged" ? fullText : !fullText);
       ok &&= pass;
       rows.push([v, String(r.final.status), (b.verdict ?? lane).toUpperCase(), failed ? `step ${failed}` : "-", b.reasons?.join(" ") ?? "", b.receipt?.txHash ?? "-", pass ? "as expected" : "UNEXPECTED"]);
+      if (v === "badged" && r.reuse) {
+        const rb = r.reuse.body as { verdict?: string; via?: string; receipt?: { txHash?: string | null } };
+        const ok2 = r.reuse.status === 200 && rb.via === "pass" && !rb.receipt?.txHash;
+        ok &&= ok2;
+        rows.push(["badged (pass reuse)", String(r.reuse.status), (rb.verdict ?? "").toUpperCase(), "-", "Pass reused, no new payment.", "- (no new tx)", ok2 ? "as expected" : "UNEXPECTED"]);
+      }
     } catch (e) {
       ok = false;
       rows.push([v, "error", "", "", e instanceof Error ? e.message : String(e), "-", "UNEXPECTED"]);

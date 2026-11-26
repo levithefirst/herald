@@ -4,7 +4,7 @@ import { canonicalUrl } from "./crawl";
 import { localKnock } from "./localdoor";
 import { httpTransport, type Transport } from "./visitor";
 import { loadWallet, type LoadedWallet } from "./wallet";
-import { priceMicroCcd } from "./x402";
+import { priceAsset, priceMicroCcd } from "./x402";
 import type { AgentTools } from "./llmagent";
 import type { Check } from "./badge";
 
@@ -25,7 +25,7 @@ export function inProcessTools(o: { badge: string; wallet: LoadedWallet; source:
     badge: o.badge,
     wallet: o.wallet,
     readIndex: async () => ({
-      price: { amountMicroCcd: priceMicroCcd(), asset: "CCD" },
+      price: { amountMicroCcd: priceMicroCcd(), asset: priceAsset() },
       articles: articles().map((a) => ({ slug: a.slug, title: a.title, summary: a.summary, url: canonicalUrl(a.slug) })),
     }),
     door: (slug): Transport => async (headers) => localKnock(`/api/crawl/${slug}`, headers, { source: o.source(), ip: "agent-llm", onCheck: o.onCheck }),

@@ -124,3 +124,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Live `/api/check/JyP9YQ1XaPoe8jJNXF1pK` (token 1519, someone else's agent with a real CIS-8 link) | step 6 "Also runs as 0x452e…662C on Ethereum (CIS-8, signature-checked on chain)." |
 | `pnpm cis8:link -- --dry-run` with a throwaway Ethereum key | live registry accepted the EIP-191 signature; payload `CIS-8.registerExternalKey` on `<12801,0>`, 238 bytes |
 | `POST /api/demo/llm` with no agent wallet | 503 JSON "The AI agent isn't set up on this deployment yet", no crash |
+
+## Fix 5, honest price, pass, stablecoin switch (26 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/pricing-pass.test.ts`) | default 7 CCD ok; below floor × 1.2 refused (6.24 CCD boundary); EURR needs an atomic price; honest paid line; pass verify (tampered, wrong secret, expired, wrong scope, wrong badge), use counting and running out; pay once then reuse with no new settlement; pass dies on revocation; crawl pass doesn't open the headline door; used-up pass refused; price guard closes the paid door before a 402; EURR 402 asks for the PLT |
+| Live e2e with pass reuse | `pnpm e2e:testnet $BASE/api/crawl/payer-binding` now prints a fifth row, "badged (pass reuse)"; waiting on Grok Bot |

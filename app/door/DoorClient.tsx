@@ -21,7 +21,7 @@ type Done = {
     verdict?: string;
     reasons?: string[];
     idpName?: string | null;
-    receipt?: { txHash: string; explorer: { ccdexplorer: string; ccdscan: string }; feePaidByYou: string; idpName: string | null };
+    receipt?: { txHash: string; explorer: { ccdexplorer: string; ccdscan: string }; feePaidByYou: string; idpName: string | null; paid?: string; pass?: { expiresAt: string; uses: number } | null };
     data?: { fact?: string };
   };
 };
@@ -37,6 +37,7 @@ export function DoorClient() {
   const [done, setDone] = useState<Done | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
+  const [passNote, setPassNote] = useState<string | null>(null);
   const [status, setStatus] = useState<Status | null>(null);
   const [replay, setReplay] = useState(false);
   const [lastRuns, setLastRuns] = useState<Record<string, ReplayRow | null>>({});
@@ -70,6 +71,7 @@ export function DoorClient() {
     setLog([]);
     setDone(null);
     setError(null);
+    setPassNote(null);
     if (replay) return;
     if (status?.missing?.[v]?.length) {
       setError("This visitor isn't set up on this deployment yet. Its testnet account or badge is missing.");
@@ -102,12 +104,13 @@ export function DoorClient() {
             // The paid retry re-runs the free steps (cached). Keep one row per step, newest wins.
             setChecks((prev) => [...prev.filter((p) => p.step !== c.step), c].sort((a, b) => a.step - b.step));
           } else if (msg.type === "event") {
-            const e = msg.event as { type: string; amount?: string; from?: string; withPayment?: boolean };
+            const e = msg.event as { type: string; amount?: string; from?: string; withPayment?: boolean; withPass?: boolean };
             const text =
-              e.type === "knock" ? (e.withPayment ? "Knocking again, payment attached." : "Knocking.") : e.type === "payment_required" ? `Herald asks for ${Number(e.amount) / 1e6} CCD.` : `Signing a sponsored payment from ${e.from}.`;
+              e.type === "knock" ? (e.withPass ? "Knocking again with the pass it just bought." : e.withPayment ? "Knocking again, payment attached." : "Knocking.") : e.type === "payment_required" ? `Herald asks for ${Number(e.amount) / 1e6} CCD.` : `Signing a sponsored payment from ${e.from}.`;
             setLog((l) => [...l, text]);
           } else if (msg.type === "done") {
             setDone({ status: msg.status, lane: msg.lane, body: msg.body });
+            setPassNote(msg.reuse ? (msg.reuse.status === 200 ? "Second request with the pass: admitted in the fast lane, pass reused, no new payment." : `Pass reuse refused: ${(msg.reuse.reasons ?? []).join(" ")}`) : null);
           } else if (msg.type === "error") {
             setError(msg.message);
           }
@@ -216,6 +219,8 @@ export function DoorClient() {
           {verdict === "admitted" ? (
             <div className="mt-2 space-y-1 text-sm text-text-2">
               <p>Fee paid by you: {replay ? "0 CCD (sponsored)" : (done?.body.receipt?.feePaidByYou ?? "0 CCD")}</p>
+              {done?.body.receipt?.paid ? <p>{done.body.receipt.paid}</p> : null}
+              {passNote ? <p className="text-ok">{passNote}</p> : null}
               <p>Who stands behind this agent: a person who proved they&apos;re over 18 with Concordium ID{idp ? ` (Identity Provider: ${idp})` : ""}. Herald never learns who.</p>
               {done?.body.data?.fact ? <p>What it got: {done.body.data.fact}</p> : null}
             </div>

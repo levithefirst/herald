@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { registry } from "@/lib/registry";
 import { grpc, latestFinalized, balanceMicroCcd } from "@/lib/chain";
 import { config, TESTNET_REGISTRY } from "@/lib/config";
+import { pricing } from "@/lib/pricing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export async function GET() {
       return { address: cfg.FACILITATOR_SPONSOR_ADDRESS, balanceCcd: Number(micro) / 1e6 };
     }),
   ]);
-  const ok = mcp.ok && mcp.value === true && contract.ok && contract.value.matchesExpected && chain.ok;
-  return NextResponse.json({ ok, network: cfg.CONCORDIUM_NETWORK, checks: { registryMcp: mcp, contractInfo: contract, grpc: chain, sponsor } }, { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } });
+  const price = pricing();
+  const ok = mcp.ok && mcp.value === true && contract.ok && contract.value.matchesExpected && chain.ok && price.ok;
+  return NextResponse.json({ ok, network: cfg.CONCORDIUM_NETWORK, checks: { registryMcp: mcp, contractInfo: contract, grpc: chain, sponsor, price: { ok: price.ok, display: price.display, error: price.error ?? null, pass: price.pass } } }, { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } });
 }

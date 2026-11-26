@@ -40,9 +40,9 @@ Create five throwaway testnet accounts in the Concordium wallet with the test Id
 |---|---|
 | Herald owner | registry txs (a few CCD) |
 | Facilitator sponsor | fees of every paid admission (keep 50+ CCD) |
-| Badged visitor | registry txs + 1 CCD per admission |
+| Badged visitor | registry txs + 7 CCD per pass |
 | Revoked visitor | registry txs |
-| Stranger | 1 CCD (it tries to pay with the borrowed badge; no funds move) |
+| Stranger | 7 CCD (it tries to pay with the borrowed badge; no funds move) |
 
 ### 1. Herald
 
@@ -77,7 +77,7 @@ Set `VISITOR_REVOKED_BADGE=<badge>` in Vercel.
 
 ### 4. Stranger
 
-Nothing to register. Its account just needs 1 CCD. Set `VISITOR_STRANGER_WALLET_EXPORT_B64` in Vercel.
+Nothing to register. Its account just needs 7 CCD. Set `VISITOR_STRANGER_WALLET_EXPORT_B64` in Vercel.
 
 ### Checks
 

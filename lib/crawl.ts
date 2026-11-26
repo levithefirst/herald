@@ -6,7 +6,7 @@ import { heraldDoor, type Decision, type Mode, type Resource } from "@herald/doo
 import { bumpCounter, hashKey, hitWindow } from "./counters";
 import { article, type Article } from "./articles";
 import { heraldEngine } from "./engine";
-import { priceMicroCcd } from "./x402";
+import { priceAsset, priceMicroCcd } from "./x402";
 import type { Check } from "./badge";
 
 export const PUBLISHER = "The Herald Dispatch";
@@ -58,6 +58,7 @@ export function crawlDoor(opts: { source?: string; onCheck?: (c: Check) => void 
   return heraldDoor({
     engine: heraldEngine({ onCheck: opts.onCheck }),
     priceMicroCcd: priceMicroCcd(),
+    asset: priceAsset(),
     payTo: publisherPayTo(),
     mode: opts.mode ?? doorMode(),
     freeTier: { perHour: freeTierPerHour(), counter: { hit: (key, windowMs) => hitWindow(hashKey("free", key), windowMs) } },

@@ -1,0 +1,59 @@
+/**
+ * Herald's price. One payment buys a pass: 15 minutes, up to 50 requests on that resource family.
+ * Default 7 CCD, above the measured sponsored fee (about 5.197665 CCD on testnet, tx bf32ec8e…a989).
+ * Guard: a CCD price below HERALD_FEE_FLOOR_MICROCCD x 1.2 refuses to run the paid door.
+ * Stablecoin switch: HERALD_PRICE_ASSET=EURR|USDR with HERALD_PRICE_ATOMIC (protocol-level token, decimals read
+ * from chain by the client). CCD stays live until a Herald account holds test EURR.
+ */
+export const MEASURED_SPONSOR_FEE_MICROCCD = "5197665";
+export const MEASURED_FEE_TX = "bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989";
+export const PASS_MINUTES = 15;
+export const PASS_MAX_USES = 50;
+
+export type PriceAsset = "CCD" | "EURR" | "USDR";
+
+export interface Pricing {
+  asset: PriceAsset;
+  atomic: string;
+  display: string;
+  feeFloorMicroCcd: string;
+  ok: boolean;
+  error?: string;
+  pass: { minutes: number; maxUses: number };
+  perRequestDisplay: string;
+}
+
+function fmt(atomic: bigint, asset: PriceAsset) {
+  const whole = Number(atomic) / 1e6;
+  return `${Number.isInteger(whole) ? whole : whole.toFixed(2)} ${asset}`;
+}
+
+export function pricing(env: Record<string, string | undefined> = process.env): Pricing {
+  const asset = (env.HERALD_PRICE_ASSET || "CCD").toUpperCase() as PriceAsset;
+  const floor = BigInt(env.HERALD_FEE_FLOOR_MICROCCD || "5200000");
+  const pass = { minutes: PASS_MINUTES, maxUses: PASS_MAX_USES };
+  if (!["CCD", "EURR", "USDR"].includes(asset)) {
+    return { asset: "CCD", atomic: "0", display: "n/a", feeFloorMicroCcd: floor.toString(), ok: false, error: `HERALD_PRICE_ASSET must be CCD, EURR or USDR, not ${asset}`, pass, perRequestDisplay: "n/a" };
+  }
+  const raw = env.HERALD_PRICE_ATOMIC || (asset === "CCD" ? env.HERALD_PRICE_MICROCCD || "7000000" : "");
+  if (!/^\d+$/.test(raw)) {
+    return { asset, atomic: "0", display: "n/a", feeFloorMicroCcd: floor.toString(), ok: false, error: `Set HERALD_PRICE_ATOMIC for ${asset} (atomic units, 6 decimals)`, pass, perRequestDisplay: "n/a" };
+  }
+  const atomic = BigInt(raw);
+  const base = { asset, atomic: atomic.toString(), display: fmt(atomic, asset), feeFloorMicroCcd: floor.toString(), pass, perRequestDisplay: `${(Number(atomic) / 1e6 / PASS_MAX_USES).toFixed(2)} ${asset}` };
+  if (asset === "CCD" && atomic * 10n < floor * 12n) {
+    return {
+      ...base,
+      ok: false,
+      error: `Price ${fmt(atomic, "CCD")} is below the sponsored-fee floor (${fmt(floor, "CCD")} x 1.2). Every paid request would lose money. Raise HERALD_PRICE_MICROCCD.`,
+    };
+  }
+  return { ...base, ok: true };
+}
+
+/** "Paid 7 CCD; the fee Herald sponsored was 5.20 CCD; this pass covers 50 articles." */
+export function paidLine(p: { priceAtomic: string; asset: string; sponsorFeeMicroCcd: string | null; measured: boolean; maxUses: number; unit?: string }) {
+  const price = `${Number(p.priceAtomic) / 1e6} ${p.asset}`;
+  const fee = p.sponsorFeeMicroCcd ? `${(Number(p.sponsorFeeMicroCcd) / 1e6).toFixed(2)} CCD${p.measured ? " (measured)" : ""}` : "not readable";
+  return `Paid ${price}; the fee Herald sponsored was ${fee}; this pass covers ${p.maxUses} ${p.unit ?? "requests"}.`;
+}

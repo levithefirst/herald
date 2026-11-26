@@ -12,6 +12,7 @@ import { ExactConcordiumScheme as FacilitatorScheme } from "@x402/concordium/exa
 import { ExactConcordiumScheme as ServerScheme } from "@x402/concordium/exact/server";
 import { grpcTarget } from "./chain";
 import { loadWallet } from "./wallet";
+import { pricing } from "./pricing";
 
 export const NETWORK = CONCORDIUM_TESTNET_CAIP2;
 
@@ -96,6 +97,11 @@ export async function getResourceServer(): Promise<x402ResourceServer | null> {
   return server.rs;
 }
 
+/** Price in atomic units of `priceAsset()` (microCCD for CCD). See lib/pricing.ts. */
 export function priceMicroCcd(): string {
-  return String(BigInt(process.env.HERALD_PRICE_MICROCCD || "1000000"));
+  return pricing().atomic;
+}
+
+export function priceAsset(): string {
+  return pricing().asset;
 }

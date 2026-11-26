@@ -24,7 +24,7 @@ const EnvSchema = z.object({
   HERALD_PUBLIC_URL: optionalString,
   HERALD_BADGE: optionalString,
   HERALD_PAYTO_ADDRESS: optionalString,
-  HERALD_PRICE_MICROCCD: z.coerce.bigint().positive().default(1_000_000n),
+  HERALD_PRICE_MICROCCD: z.coerce.bigint().positive().default(7_000_000n),
   FACILITATOR_SPONSOR_ADDRESS: optionalString,
   FACILITATOR_FALLBACK_URL: optionalString,
   VISITOR_BADGED_BADGE: optionalString,

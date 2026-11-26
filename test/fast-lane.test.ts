@@ -41,7 +41,7 @@ describe("free tier (fast lane, not a wall)", () => {
     const r = await d.handle(req(), res);
     expect(r.status).toBe(429);
     expect(Number(r.headers["retry-after"])).toBeGreaterThan(0);
-    expect(r.body).toMatchObject({ error: "free_tier_used", fastLane: { price: { amountMicroCcd: "7000000", asset: "CCD" }, register: "/agents" } });
+    expect(r.body).toMatchObject({ error: "free_tier_used", fastLane: { price: { amountAtomic: "7000000", asset: "CCD" }, register: "/agents" } });
     expect(calls.knock).toBe(0);
   });
   it("counts per IP", async () => {

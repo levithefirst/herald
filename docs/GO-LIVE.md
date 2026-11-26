@@ -23,7 +23,15 @@ On mainnet the Identity Providers are real KYC providers, so "a person stands be
 
 ## 3. Sponsor account and fees
 
-Herald's facilitator sponsors every payment, so paying agents need no CCD for fees. That costs Herald the fee of one sponsored simple transfer per admission. The door records the sponsor's cost of every settlement from the finalized transaction. Measured on testnet: 635 energy per sponsored CCD transfer. Fees are pegged in euros (1/50,000 € per energy on both testnet and mainnet), so that's about €0.013 per admission, whatever CCD trades at. At go-live the door will refuse to start if its price is below twice the measured fee. Prices in EURR or USDR make that easy to keep. The demo's 1 CCD price is below cost on purpose, because test CCD is free. I'll publish the measured mainnet average from the first 100 admissions.
+Herald's facilitator sponsors every payment, so paying agents need no CCD for fees. That costs Herald the fee of one sponsored simple transfer per admission. The door records the sponsor's cost of every settlement from the finalized transaction. Measured on testnet: 635 energy per sponsored CCD transfer. Fees are pegged in euros (1/50,000 € per energy on both testnet and mainnet), so that's about €0.013 per admission, whatever CCD trades at. The door already refuses to run the paid path if its CCD price is below `HERALD_FEE_FLOOR_MICROCCD` (default 5.2 CCD) × 1.2. The demo charges 7 CCD for a pass, so one sale covers one fee with margin, and the pass spreads it over up to 50 requests. I'll publish the measured mainnet average from the first 100 admissions.
+
+| Per paid sale (testnet, measured) | CCD |
+|---|---|
+| Agent pays | 7.00 |
+| Sponsor pays the network fee | 5.20 |
+| Margin before the pass is used | 1.80 |
+| Requests the pass covers | up to 50 |
+| Price per article at full use | 0.14 |
 
 - Keep the sponsor account topped up from Herald's own revenue, with an alert below a threshold (the balance is already on `/api/health`).
 - Per-seller limits: when Herald holds the door for other API owners, each seller gets a daily sponsored-fee budget. Over budget, the door asks the agent to pay its own fee (plain x402 without sponsorship) instead of failing.
@@ -31,7 +39,7 @@ Herald's facilitator sponsors every payment, so paying agents need no CCD for fe
 
 ## 4. Pricing in stablecoins
 
-Today the price is 1 CCD in atomic units. For real customers the price should be in a protocol-level stablecoin (EURR or USDR). `@x402/concordium` already supports PLT pricing (`{ amount, asset: "EURR" }` or a money parser). On testnet these tokens need a manual issuance request, which is why the demo uses CCD.
+The stablecoin path is built: `HERALD_PRICE_ASSET=EURR` (or `USDR`) with `HERALD_PRICE_ATOMIC` makes the door's 402 ask for that protocol-level token, and `@x402/concordium` reads its decimals from chain on the paying side. A unit test checks the EURR 402. The live demo stays in CCD because testnet EURR has no public faucet; Concordium issues it on request. Once a Herald account holds test EURR, the switch is one env var, no code change.
 
 ## 5. How people would actually use it
 

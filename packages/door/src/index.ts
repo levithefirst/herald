@@ -41,6 +41,8 @@ export interface EngineKnock {
   headers: Record<string, string | undefined>;
   payTo: string;
   priceMicroCcd: string;
+  /** Asset of the price: "CCD" (default) or a protocol-level token id such as "EURR". */
+  priceAsset?: string;
   produce: () => Promise<unknown>;
   source: string;
   trustedRegistries?: string[];
@@ -88,6 +90,8 @@ export interface DoorOptions {
   engine: DoorEngine;
   /** Price in microCCD (1 CCD = 1,000,000). */
   priceMicroCcd: string | number | bigint;
+  /** "CCD" (default) or a protocol-level token such as "EURR"; the price is then in that token's atomic units. */
+  asset?: string;
   payTo: string;
   mode?: Mode;
   /** Free tier for unbadged visitors. `false` (default) means unbadged requests go to the door and are refused. */
@@ -150,7 +154,7 @@ export function heraldDoor(opts: DoorOptions) {
       message: `That's the free tier for this hour (${freeTier?.perHour} requests). Come back in ${Math.ceil(retryAfter / 60)} minutes, or take the fast lane.`,
       fastLane: {
         how: "Send X-Agent-Badge with a Verified by Concordium badge. Herald checks the badge, then asks for an x402 payment from the badge's agentWallet. Paid requests get the full content.",
-        price: { amountMicroCcd: price, asset: "CCD" },
+        price: { amountAtomic: price, asset: opts.asset ?? "CCD" },
         register: "/agents",
       },
       retryAfter,
@@ -201,6 +205,7 @@ export function heraldDoor(opts: DoorOptions) {
       headers: h,
       payTo: opts.payTo,
       priceMicroCcd: price,
+      priceAsset: opts.asset ?? "CCD",
       produce: resource.produce,
       source: sourceOverride ?? source,
       trustedRegistries: opts.trustedRegistries,

@@ -10,6 +10,10 @@ import { REASONS, runFreeChecks, STEP_LABELS, stepOf, type BadgeDeps, type Check
 import { newReceipt, type Receipt } from "./receipts";
 import { explorerTx } from "./explorer";
 import { bindingError, NETWORK, payloadSender, type DoorPaymentContext } from "./x402";
+import { issuePass, passScope, PASS_MESSAGES, verifyPass, type PassClaims, type PassStore } from "./pass";
+import { MEASURED_SPONSOR_FEE_MICROCCD, paidLine } from "./pricing";
+
+const ctx0 = (v: { expectedPayerSource: string | null }) => v.expectedPayerSource ?? "owner";
 
 export interface DoorRequest {
   resource: string;
@@ -17,7 +21,7 @@ export interface DoorRequest {
   headers: Record<string, string | undefined>;
   source: string;
   /** Per-route terms (from @herald/door options). Falls back to the deps' defaults. */
-  terms?: { payTo?: string; priceMicroCcd?: string; description?: string; produce?: () => Promise<unknown> };
+  terms?: { payTo?: string; priceMicroCcd?: string; priceAsset?: string; description?: string; produce?: () => Promise<unknown> };
 }
 
 export interface DoorResponse {
@@ -38,7 +42,13 @@ export interface DoorDeps {
   resourceServer: () => Promise<x402ResourceServer | null>;
   resources: Record<string, { description: string; produce: () => Promise<unknown> }>;
   payTo: string | undefined;
+  /** Price in atomic units of `priceAsset` (microCCD for CCD). */
   priceMicroCcd: string;
+  priceAsset?: string;
+  /** Pricing guard: when not ok, the paid door refuses to ask for money (price below the fee floor). */
+  priceGuard?: { ok: boolean; error?: string };
+  /** Pay-once pass. Without a secret, no passes are issued and every request pays. */
+  pass?: { secret: string | null; store: PassStore; minutes: number; maxUses: number };
   record: (r: Receipt, owner: string | null) => Promise<boolean>;
   /** Reads the finalized summary to prove who paid the fee. Optional; null when the chain can't be read. */
   settleFacts?: (txHash: string) => Promise<SettleFacts | null>;
@@ -64,6 +74,9 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
   const resource = req.terms?.produce ? { description: req.terms.description ?? req.resource, produce: req.terms.produce } : known;
   const payTo = req.terms?.payTo ?? deps.payTo;
   const priceMicroCcd = req.terms?.priceMicroCcd ?? deps.priceMicroCcd;
+  const asset = req.terms?.priceAsset ?? deps.priceAsset ?? "CCD";
+  const priceText = asset === "CCD" ? `${Number(priceMicroCcd) / 1e6} CCD` : `${Number(priceMicroCcd) / 1e6} ${asset}`;
+  const scope = passScope(req.resource);
   if (!resource) return { status: 404, headers: {}, body: { error: "no_such_resource", resources: Object.keys(deps.resources) }, receipt: null };
 
   const v = await runFreeChecks({ badge: req.headers["x-agent-badge"], cardUrl: req.headers["x-agent-card"] }, deps.badge, onCheck);
@@ -103,7 +116,43 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
     return refuse(REASONS.personUnconfirmed);
   }
 
-  // 7. Payment required
+  // Pass reuse: one payment bought a pass. Steps 1 to 7 just ran again (cached 60 s), so a revoked badge kills it.
+  const passToken = req.headers["x-herald-pass"];
+  if (passToken && deps.pass?.secret) {
+    const pc = verifyPass(passToken, deps.pass.secret, { scope, badge: v.badge });
+    const why = !pc.ok ? pc.why : pc.claims.wallet !== v.expectedPayer ? "wallet_changed" : null;
+    if (why) {
+      await add({ step: 8, id: "payment", status: "fail", detail: PASS_MESSAGES[why]!, evidence: { pass: "rejected", why } });
+      return refuse(PASS_MESSAGES[why]!);
+    }
+    const claims = (pc as { claims: PassClaims }).claims;
+    const left = await deps.pass.store.use(claims).catch(() => -2);
+    if (left === -1 || left === -2) {
+      const msg = left === -1 ? PASS_MESSAGES.used_up! : "I couldn't check the pass's remaining uses, so it doesn't count this time.";
+      await add({ step: 8, id: "payment", status: "fail", detail: msg, evidence: { pass: "rejected" } });
+      return refuse(msg);
+    }
+    const bought = explorerTx(claims.tx);
+    await add({ step: 8, id: "payment", status: "pass", detail: "Pass reused, no new payment.", evidence: { pass: "reused", usesLeft: left, expiresAt: new Date(claims.exp).toISOString(), boughtIn: claims.tx, ccdexplorer: bought.ccdexplorer } });
+    await add({ step: 9, id: "payer", status: "pass", detail: "The pass is bound to this badge and its agentWallet.", evidence: { checkedAgainst: ctx0(v) } });
+    await add({ step: 10, id: "settle", status: "skip", detail: "No new transaction: the pass was paid for already." });
+    const data = await resource.produce();
+    await add({ step: 11, id: "admitted", status: "pass" });
+    const receipt = newReceipt({ badge: v.badge, verdict: "admitted", reasons: ["Pass reused (no new payment)."], checks, txHash: null, explorerUrl: bought.ccdexplorer, idpName: v.idpName, resource: req.resource, source: req.source });
+    await deps.record(receipt, v.ownerAccount);
+    return {
+      status: 200,
+      headers: { "cache-control": "no-store", "x-herald-pass-remaining": String(left) },
+      body: { verdict: "admitted", via: "pass", resource: req.resource, data, receipt: { id: receipt.id, badge: v.badge, txHash: null, boughtIn: claims.tx, explorer: bought, usesLeft: left, note: "Pass reused, no new payment." }, checks },
+      receipt,
+    };
+  }
+
+  // 8. Payment required
+  if (deps.priceGuard && !deps.priceGuard.ok) {
+    await add({ step: 8, id: "payment", status: "fail", detail: deps.priceGuard.error ?? "The price is misconfigured." });
+    return { status: 503, headers: { "cache-control": "no-store", "retry-after": "300" }, body: { verdict: "unavailable", reasons: [deps.priceGuard.error ?? "The price is misconfigured."], checks, badge: v.badge }, receipt: null };
+  }
   const rs = await deps.resourceServer().catch(() => null);
   if (!rs || !payTo) {
     await add({ step: 7, id: "payment", status: "fail", detail: "Herald's payment desk isn't configured yet." });
@@ -119,7 +168,7 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
     scheme: "exact",
     network: NETWORK,
     payTo,
-    price: { amount: priceMicroCcd, asset: "CCD" },
+    price: { amount: priceMicroCcd, asset },
     maxTimeoutSeconds: 300,
   });
   const resourceInfo = { url: req.url, description: resource.description, mimeType: "application/json", serviceName: "Herald" };
@@ -132,8 +181,10 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
       step: 7,
       id: "payment",
       status: "pass",
-      detail: `402: pay ${Number(priceMicroCcd) / 1e6} CCD. The fee is sponsored by Herald.`,
-      evidence: { amountMicroCcd: priceMicroCcd, payTo, asset: "CCD", network: NETWORK, feePayer: typeof feePayer === "string" ? feePayer : null },
+      detail: deps.pass?.secret
+        ? `402: pay ${priceText} for a ${deps.pass.minutes}-minute pass (up to ${deps.pass.maxUses} requests). The fee is sponsored by Herald.`
+        : `402: pay ${priceText}. The fee is sponsored by Herald.`,
+      evidence: { amountAtomic: priceMicroCcd, payTo, asset, network: NETWORK, feePayer: typeof feePayer === "string" ? feePayer : null },
     });
     return {
       status: 402,
@@ -211,14 +262,21 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
     },
   });
 
-  // 10. Admitted
+  // 11. Admitted, with a pass for the next requests.
+  const sponsorFee = facts?.sponsorCostMicroCcd ?? null;
+  const paid = paidLine({ priceAtomic: priceMicroCcd, asset, sponsorFeeMicroCcd: sponsorFee ?? MEASURED_SPONSOR_FEE_MICROCCD, measured: !sponsorFee, maxUses: deps.pass?.secret ? deps.pass.maxUses : 1, unit: req.resource.startsWith("crawl:") ? "articles" : "requests" });
+  let pass: { token: string; claims: PassClaims } | null = null;
+  if (deps.pass?.secret) {
+    pass = issuePass({ badge: v.badge!, wallet: v.expectedPayer!, scope, tx: settled.transaction, minutes: deps.pass.minutes, max: deps.pass.maxUses }, deps.pass.secret);
+    await deps.pass.store.use(pass.claims).catch(() => -2); // this request is the pass's first use
+  }
   const data = await resource.produce();
   await add({ step: 10, id: "admitted", status: "pass" });
   const receipt = newReceipt({ badge: v.badge, verdict: "admitted", reasons: [], checks, txHash: settled.transaction, explorerUrl: links.ccdexplorer, idpName: v.idpName, resource: req.resource, source: req.source });
   await deps.record(receipt, v.ownerAccount);
   return {
     status: 200,
-    headers: { "cache-control": "no-store", "PAYMENT-RESPONSE": encodePaymentResponseHeader(settled) },
+    headers: { "cache-control": "no-store", "PAYMENT-RESPONSE": encodePaymentResponseHeader(settled), ...(pass ? { "X-Herald-Pass": pass.token, "x-herald-pass-remaining": String(pass.claims.max - 1) } : {}) },
     body: {
       verdict: "admitted",
       resource: req.resource,
@@ -229,8 +287,10 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
         txHash: settled.transaction,
         explorer: links,
         idpName: v.idpName,
+        paid,
+        pass: pass ? { token: pass.token, expiresAt: new Date(pass.claims.exp).toISOString(), uses: pass.claims.max, scope } : null,
         feePaidByYou: facts?.senderCostMicroCcd != null ? `${Number(facts.senderCostMicroCcd) / 1e6} CCD` : "0 CCD (sponsored)",
-        whoStandsBehind: v.idpName ? `A person verified by ${v.idpName}. Herald never learns who.` : "A person verified by a Concordium Identity Provider. Herald never learns who.",
+        whoStandsBehind: "A person who proved they're over 18 with Concordium ID. Herald never learns who.",
       },
       checks,
     },

@@ -6,7 +6,7 @@ describe("config", () => {
     const c = loadConfig({});
     expect(c.CONCORDIUM_NETWORK).toBe("testnet");
     expect(c.trustedRegistries).toEqual([{ index: 12802n, subindex: 0n }]);
-    expect(c.HERALD_PRICE_MICROCCD).toBe(1_000_000n);
+    expect(c.HERALD_PRICE_MICROCCD).toBe(7_000_000n);
   });
   it("refuses to boot on mainnet", () => {
     expect(() => loadConfig({ CONCORDIUM_NETWORK: "mainnet" })).toThrow(/only runs on Concordium testnet/);

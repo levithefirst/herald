@@ -28,12 +28,14 @@ export interface VisitorSetup {
   sign?: (pr: PaymentRequired, payer: LoadedWallet, s: VisitorSetup) => Promise<string>;
 }
 
-export type VisitEvent = { type: "knock"; withPayment: boolean } | { type: "payment_required"; amount: string; asset: string } | { type: "paying"; from: "own wallet" | "someone else's wallet" };
+export type VisitEvent = { type: "knock"; withPayment: boolean; withPass?: boolean } | { type: "payment_required"; amount: string; asset: string } | { type: "paying"; from: "own wallet" | "someone else's wallet" };
 
 export interface VisitResult {
   visitor: VisitorKind;
   final: TransportResponse;
   paid: boolean;
+  /** Badged visitor only: a second request with the X-Herald-Pass it just bought (no new payment). */
+  reuse?: TransportResponse;
 }
 
 export function plan(kind: VisitorKind, s: VisitorSetup): { badge?: string; payer?: LoadedWallet; missing: string[] } {
@@ -79,7 +81,7 @@ export async function signPayment(paymentRequired: PaymentRequired, payer: Loade
       : new ExactConcordiumScheme({ accountAddress: payer.address, signer: payer.signer }, s.grpcUrl ? { grpcUrl: s.grpcUrl } : undefined);
   const client = new x402Client()
     .register(NETWORK, scheme)
-    .setSpendControls({ allowedAssets: [{ network: NETWORK, asset: "CCD", maxAmountPerPayment: s.maxPayMicroCcd ?? "2000000" }] });
+    .setSpendControls({ allowedAssets: [{ network: NETWORK, asset: paymentRequired.accepts[0]?.asset ?? "CCD", maxAmountPerPayment: s.maxPayMicroCcd ?? process.env.VISITOR_MAX_PAY_ATOMIC ?? "10000000" }] });
   const payload = await client.createPaymentPayload(paymentRequired);
   return encodePaymentSignatureHeader(payload);
 }
@@ -101,7 +103,11 @@ export async function visit(kind: VisitorKind, transport: Transport, s: VisitorS
   const sig = await (s.sign ?? signPayment)(pr, p.payer, s);
   await onEvent?.({ type: "knock", withPayment: true });
   const second = await transport({ ...headers, "payment-signature": sig });
-  return { visitor: kind, final: second, paid: second.status === 200 };
+  const pass = second.headers["x-herald-pass"];
+  if (second.status !== 200 || !pass || kind !== "badged") return { visitor: kind, final: second, paid: second.status === 200 };
+  await onEvent?.({ type: "knock", withPayment: false, withPass: true });
+  const reuse = await transport({ ...headers, "x-herald-pass": pass });
+  return { visitor: kind, final: second, paid: true, reuse };
 }
 
 export function httpTransport(url: string): Transport {

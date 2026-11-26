@@ -34,7 +34,7 @@ const STEPS = [
   },
   {
     title: "Pay",
-    body: "If the badge holds up, Herald answers 402 and asks for 1 CCD. The agent signs a sponsored transfer, so it pays zero fees. Herald only settles if the payment is signed by the wallet the agent's owner registered.",
+    body: "If the badge holds up, Herald answers 402 and asks for 7 CCD, which buys a 15-minute pass for up to 50 requests. The agent signs a sponsored transfer, so it pays zero fees. Herald only settles if the payment is signed by the wallet the agent's owner registered.",
     piece: "x402 exact scheme with sponsored transactions",
   },
   {

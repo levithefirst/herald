@@ -1,6 +1,8 @@
 import type { DoorDeps } from "./door";
 import { badgeDeps } from "./deps";
-import { getResourceServer, priceMicroCcd } from "./x402";
+import { getResourceServer, priceAsset, priceMicroCcd } from "./x402";
+import { pricing } from "./pricing";
+import { passSecret, passStore } from "./pass";
 import { RESOURCES } from "./headline";
 import { record } from "./receipts";
 import { settleFacts } from "./chain";
@@ -12,6 +14,9 @@ export function doorDeps(): DoorDeps {
     resources: RESOURCES,
     payTo: process.env.HERALD_PAYTO_ADDRESS || undefined,
     priceMicroCcd: priceMicroCcd(),
+    priceAsset: priceAsset(),
+    priceGuard: pricing(),
+    pass: { secret: passSecret(), store: passStore(), minutes: pricing().pass.minutes, maxUses: pricing().pass.maxUses },
     record,
     settleFacts: (h) => settleFacts(h),
   };

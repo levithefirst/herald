@@ -11,7 +11,7 @@ export function heraldEngine(opts: { deps?: () => DoorDeps; onCheck?: (c: Check)
       const base = (opts.deps ?? doorDeps)();
       const deps = k.trustedRegistries?.length ? { ...base, badge: badgeDeps(k.trustedRegistries) } : base;
       const r = await knock(
-        { resource: k.resource, url: k.url, headers: k.headers, source: k.source, terms: { payTo: k.payTo, priceMicroCcd: k.priceMicroCcd, description: k.description, produce: k.produce } },
+        { resource: k.resource, url: k.url, headers: k.headers, source: k.source, terms: { payTo: k.payTo, priceMicroCcd: k.priceMicroCcd, priceAsset: k.priceAsset, description: k.description, produce: k.produce } },
         deps,
         opts.onCheck,
       );

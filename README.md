@@ -34,7 +34,7 @@ Herald door (Next.js route handler, Node runtime)
    7    Person      ─ Concordium ID: owner proved 18+ in zero knowledge, bound to this badge,
    │                  verified on chain (birthday never shown)
    │   any fail → 403 "Refused" + human reason + receipt (no payment asked)
-   8    402         ─ x402 exact, 1 CCD, feePayer = Herald's sponsor account
+   8    402         ─ x402 exact, 7 CCD buys a 15-minute pass (50 requests), feePayer = Herald's sponsor
    9    Payer bind  ─ facilitator verifies the sender's signature,
    │                  then sender must equal the badge's agentWallet
    10   Settle      ─ sponsor co-signs, submits, waits for finalization
@@ -146,11 +146,12 @@ Visitors without a badge keep the free tier (on the Dispatch: 3 requests an hour
 |---|---|---|---|
 | `GET /api/check/{badge}` | nothing | nothing (one registry call, cached 60 s per badge) | about 1 s uncached, instant cached |
 | Door, refused | nothing | nothing | same as the check |
-| Door, admitted | the price you set (demo: 1 CCD), zero fees | the sponsored transfer fee, paid by your sponsor account | the check plus about 10 s for the payment to finalize |
+| Door, admitted (pays) | the price you set (demo: 7 CCD for a 15-minute pass, up to 50 requests), zero fees | one sponsored transfer fee (measured 5.20 CCD on testnet), paid by your sponsor account | the check plus about 10 s for the payment to finalize |
+| Door, admitted (pass) | nothing more | nothing | the cached check, about 100 ms |
 
-The fee is real money for whoever runs the door, so I measured it. Concordium prices energy in euros (1/50,000 € per energy). The first paid admission used 635 energy, about €0.013, which came to 5.197665 CCD at testnet's exchange rate ([tx](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989)). So the demo's 1 CCD price is below cost. That's fine with free test CCD, but on mainnet the price has to sit above the fee, which is why go-live prices in EURR or USDR (see `docs/GO-LIVE.md` §3).
+The fee is real money for whoever runs the door, so I measured it. Concordium prices energy in euros (1/50,000 € per energy). The first paid admission used 635 energy, about €0.013, which came to 5.197665 CCD at testnet's exchange rate ([tx](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989)). So a 1 CCD price would lose money on every sale. The door now charges 7 CCD for a pass of up to 50 requests (about 0.14 CCD per article at full use), and it refuses to start the paid door if the price is below the fee floor × 1.2. Every explorer link on `/door` sits next to the line "Paid 7 CCD; the fee Herald sponsored was 5.20 CCD; this pass covers 50 articles." On mainnet the price moves to EURR or USDR (see `docs/GO-LIVE.md` §3 and §4).
 
-Ten seconds per paid request is fine for a pay-per-report API and too slow for a chatty one. For chatty APIs the next step is pay once, get a short-lived access token bound to the badge (see `docs/GO-LIVE.md`).
+Ten seconds per payment is fine once per pass. After paying, the agent gets `X-Herald-Pass`: an HMAC-signed token bound to the badge and its agentWallet, scoped to the resource family, 15 minutes, 50 requests. Requests with the pass skip payment, but the door still re-runs the free checks (cached 60 s), so revoking the badge kills the pass within a minute.
 
 ## Run it yourself
 

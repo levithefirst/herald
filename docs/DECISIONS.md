@@ -87,3 +87,12 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     (`lib/localdoor.ts`) and refuse any other URL.
 28. **Steps renumbered by id.** Step numbers come from `lib/steps.ts` (`STEP_ORDER`); Linked key is step 6, the Concordium ID
     proof step 7, payment 8, payer 9, settle 10, admitted 11. Tests, e2e and UI match on step ids.
+29. **Price 7 CCD buys a pass.** One payment: 15 minutes, up to 50 requests in the same resource family (`crawl`, `door`).
+    The paid door refuses to run if a CCD price is below `HERALD_FEE_FLOOR_MICROCCD` × 1.2 (503 with the reason, and
+    `/api/health` reports it). The pass is `hp1.<claims>.<hmac>` with `HERALD_PASS_SECRET`; uses are counted in Neon
+    (`herald_passes`). A pass is bound to the badge and to the agentWallet at purchase; a wallet change or revocation kills
+    it because the free checks re-run on every use. Without `HERALD_PASS_SECRET`, no passes are issued and every request pays.
+30. **Pass reuses write a receipt** (admitted, no tx hash, reason "Pass reused (no new payment)") with the explorer link of
+    the payment that bought it, so receipts never show the same transaction twice as a new payment.
+31. **Stablecoin switch, no live EURR yet.** `HERALD_PRICE_ASSET=EURR|USDR` + `HERALD_PRICE_ATOMIC` puts the PLT in the 402;
+    tested. The CCD fee floor isn't applied to PLT prices (different units); the operator sets the atomic price.
