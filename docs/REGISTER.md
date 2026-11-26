@@ -102,3 +102,14 @@ HERALD_ID_SEED_FILE=seed.txt HERALD_ID_OBJECT_FILE=identity-object.json \
   pnpm id:attest -- --base $BASE --badge <badge> --cred-index <owner credential index>
 # attested badge=… owner=… statement=dob<=… block=… reverified=true
 ```
+
+## Cards on a stable URL
+
+Cards are served byte for byte from `public/cards/` on any host. `HERALD_CARDS_BASE_URL` (default `HERALD_PUBLIC_URL`) is where new card versions say they live. The stable base is `https://useherald.vercel.app`.
+
+```sh
+pnpm repin:all -- --base https://useherald.vercel.app                      # dry run: builds v3 cards, checks served bytes, prints the plan
+pnpm repin:all -- --base https://useherald.vercel.app --agent-llm-token <id> --send   # after deploying: re-pins every agent
+```
+
+Old card versions stay in place, so nothing breaks before the re-pin.

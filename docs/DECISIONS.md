@@ -96,3 +96,8 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     the payment that bought it, so receipts never show the same transaction twice as a new payment.
 31. **Stablecoin switch, no live EURR yet.** `HERALD_PRICE_ASSET=EURR|USDR` + `HERALD_PRICE_ATOMIC` puts the PLT in the 402;
     tested. The CCD fee floor isn't applied to PLT prices (different units); the operator sets the atomic price.
+32. **Cards on `https://useherald.vercel.app`, re-pin waits for Grok Bot.** `pnpm repin:all` builds v3 cards for herald,
+    visitor-badged and visitor-revoked on the stable base (agent-llm v1 is already there), checks the served bytes,
+    and builds each `setAgentURI`. Dry run by default; `--send` submits (wallet-proxy works). The revoked token is still
+    planned; a contract refusal for a revoked token is recorded, not fatal, and its card doesn't matter at the door
+    anyway (step 3 refuses before step 4 reads the card). Old v1/v2 files stay so the current pins keep working.

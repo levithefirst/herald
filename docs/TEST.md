@@ -131,3 +131,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm test` (`test/pricing-pass.test.ts`) | default 7 CCD ok; below floor × 1.2 refused (6.24 CCD boundary); EURR needs an atomic price; honest paid line; pass verify (tampered, wrong secret, expired, wrong scope, wrong badge), use counting and running out; pay once then reuse with no new settlement; pass dies on revocation; crawl pass doesn't open the headline door; used-up pass refused; price guard closes the paid door before a 402; EURR 402 asks for the PLT |
 | Live e2e with pass reuse | `pnpm e2e:testnet $BASE/api/crawl/payer-binding` now prints a fifth row, "badged (pass reuse)"; waiting on Grok Bot |
+
+## Fix 6, stable card URL (26 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm repin:all -- --base https://useherald.vercel.app --check-against http://localhost:3100` (dry run, `next start`) | three planned `CIS-8004.setAgentURI` updates (herald 1525, visitor-badged 1524, visitor-revoked 1523 marked REVOKED) with their v3 hashes, served bytes match for all three; agent-llm reported as not registered yet with its v1 card URL on the base |
+| `pnpm tsx scripts/verify-served-cards.ts http://localhost:3100` | 11 served cards hash-identical to their files (v1, v2 and v3 all still served) |

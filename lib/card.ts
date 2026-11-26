@@ -10,6 +10,12 @@ import { BADGE_EXTENSION_URI, TESTNET_CHAIN } from "./config";
 
 // Traced explicitly via outputFileTracingIncludes in next.config.ts.
 export const CARDS_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), "public", "cards");
+/** Where cards are hosted: HERALD_CARDS_BASE_URL, else HERALD_PUBLIC_URL. Cards are served byte for byte from public/cards on any host. */
+export function cardsBaseUrl(env: Record<string, string | undefined> = process.env): string | null {
+  const b = env.HERALD_CARDS_BASE_URL || env.HERALD_PUBLIC_URL;
+  return b ? b.replace(/\/$/, "") : null;
+}
+
 export const ERC8004_TYPE = "https://eips.ethereum.org/EIPS/eip-8004#registration-v1";
 
 export interface ComposeOptions {

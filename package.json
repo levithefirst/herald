@@ -31,7 +31,8 @@
     "build-card": "tsx scripts/build-card.ts",
     "register-agent": "tsx scripts/register-agent.ts",
     "pin-card": "tsx scripts/pin-card.ts",
-    "set-agent-wallet": "tsx scripts/set-agent-wallet.ts"
+    "set-agent-wallet": "tsx scripts/set-agent-wallet.ts",
+    "repin:all": "tsx scripts/repin-all.ts"
   },
   "dependencies": {
     "@ai-sdk/mistral": "4.0.91",
