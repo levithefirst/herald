@@ -1,34 +1,52 @@
 {
   "herald": {
-    "current": 1,
+    "current": 2,
     "versions": {
       "1": {
         "file": "herald-v1.json",
         "sha256": "5272be2a76b59f3b6cc7cb8a32283418aca45308c7857691551a9828f5dc5358",
         "url": "https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/cards/herald-v1.json",
         "tokenId": null
+      },
+      "2": {
+        "file": "herald-v2.json",
+        "sha256": "9fa3f97461a3a11840c08cc60d35f804ac58fad9d39966bc8e7088bebee35dc0",
+        "url": "https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/cards/herald-v2.json",
+        "tokenId": "1525"
       }
     }
   },
   "visitor-badged": {
-    "current": 1,
+    "current": 2,
     "versions": {
       "1": {
         "file": "visitor-badged-v1.json",
         "sha256": "e45a6687370a0c3665bedba3712a1480f467d7853de9b3de3472edeaf07bb619",
         "url": "https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/cards/visitor-badged-v1.json",
         "tokenId": null
+      },
+      "2": {
+        "file": "visitor-badged-v2.json",
+        "sha256": "f3393a4a228aee8e731d0fbf84de22060601d6f42a538ccf8e9fb0cf1b87a03c",
+        "url": "https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/cards/visitor-badged-v2.json",
+        "tokenId": "1524"
       }
     }
   },
   "visitor-revoked": {
-    "current": 1,
+    "current": 2,
     "versions": {
       "1": {
         "file": "visitor-revoked-v1.json",
         "sha256": "04785fb5c06f1781bd6f00839b6f36e56e64035c0a0592172e4beb44e6611a49",
         "url": "https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/cards/visitor-revoked-v1.json",
         "tokenId": null
+      },
+      "2": {
+        "file": "visitor-revoked-v2.json",
+        "sha256": "88d07a069b2df0899b705497a1c804d594e4c0e3dae5dd9234a76f8eebe19d46",
+        "url": "https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/cards/visitor-revoked-v2.json",
+        "tokenId": "1523"
       }
     }
   }
