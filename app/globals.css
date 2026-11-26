@@ -175,6 +175,7 @@ a {
   line-height: 1.6;
 }
 .prose-herald pre code {
+  font-size: 1em;
   background: none;
   padding: 0;
   color: inherit;

@@ -85,6 +85,10 @@ Accounts were created headlessly (test Identity Provider form + credential deplo
 10. Run your own judging rounds into the empty "Grok Bot rounds" section of `docs/JUDGING.md`.
 11. Fill the Accounts, Badges and Tx tables above.
 
+## Keep the card URLs alive
+
+The pinned cards live at the branch preview alias `herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app`. The on-chain `agent_uri` of all three agents points there. Don't delete or rename the branch `ccr-fa6a4ebd-3qac2c` before judging ends, or every badge's step 4 ("Card untouched") fails. A move to a stable domain is a new `build-card` + `pin-card` per agent.
+
 ## Waiting on levithefirst
 
 1. Approve one public exception: the Vercel preview that hosts `/.well-known/agent-card.json` and `/cards/*` needs Deployment Protection off (or a public alias) so the registry can fetch and hash the cards. Nothing else goes public.

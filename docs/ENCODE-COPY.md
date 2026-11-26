@@ -24,6 +24,8 @@ Herald is a door you put in front of an API. An agent knocks with its Verified b
 2. Herald reads which Identity Provider vouched for the owner account. That name is all it learns about the person.
 3. Herald answers 402 with an x402 `exact` payment request in CCD. The agent signs a sponsored transaction, so it pays no fees.
 4. Herald only settles the payment if it was signed by the badge's registered agentWallet. A copied badge passes the free check and fails here, before any funds move.
+
+It's live on testnet: a stranger, a revoked agent and a borrowed badge get turned away, and the real agent pays 1 CCD and gets in. The first paid admission is on CCDExplorer with the fee paid by Herald's sponsor account.
 5. The payment finalizes on chain and the agent is admitted. Every decision leaves a receipt with explorer links and no personal data.
 
 ### Concordium components used
@@ -55,8 +57,8 @@ levithefirst
 |---|---|---|
 | Public repo | _repo URL once levithefirst makes it public_ | waiting on levithefirst |
 | Demo video (3 min max) | _upload link_ | waiting on recording (Grok Bot) and upload (levithefirst) |
-| CCDExplorer link | _first paid admission tx_ | waiting on Grok Bot's e2e run |
-| Live demo | _preview URL_ | waiting on levithefirst's OK for a public deployment |
+| CCDExplorer link | https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989 | done (first paid admission, fee sponsored) |
+| Live demo | https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/door | live (public preview) |
 | Presentation | _slides link_ | optional, not made yet |
 | Go-live plan | `docs/GO-LIVE.md` in the repo | done |
 | Project image | `public/brand/og-image.png` (1200×630) | done |

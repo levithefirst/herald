@@ -8,7 +8,7 @@ Built on Concordium testnet for the [Concordium Trusted Agents Hackathon](https:
 
 <p align="center"><img src="docs/assets/door.gif" alt="The Herald door on a phone, refusing an agent with no badge" width="320"></p>
 
-<sub>Still from the live door. The 20-second recording replaces this file before submission (see `docs/HANDOFF.md`).</sub>
+<sub>Still from the live door.</sub>
 
 ## Why I built this
 
@@ -58,14 +58,15 @@ The check runs three times: on the claimed sender before verify, on the payer th
 | x402 `exact` with sponsored transactions | Own in-process facilitator with a sponsor account, 402 in CCD, payer binding hooks, settle and finality | [`lib/x402.ts`](lib/x402.ts), [`lib/door.ts`](lib/door.ts) |
 | Registry transactions | `{receive_name, parameter_hex}` → contract update → sign → submit → finalize | [`lib/signing.ts`](lib/signing.ts), [`scripts/`](scripts) |
 
-Herald registers itself as an agent too, with its own badge and card: a doorman with a badge that checks badges. The scripts are ready ([`docs/REGISTER.md`](docs/REGISTER.md)); the registration itself is pending until the testnet accounts exist.
+Herald is registered as an agent too, with its own badge (`JyP9YWaRAYoD7Uj4rKAsi`) and card at [`/.well-known/agent-card.json`](https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/.well-known/agent-card.json): a doorman with a badge that checks badges. How it was done: [`docs/REGISTER.md`](docs/REGISTER.md).
 
 ## Live
 
-- Demo: _pending (preview deployment, see `docs/HANDOFF.md`)_
-- Herald's badge: _pending registration_
-- Registrations, pin, revoke and a paid admission on CCDExplorer: _pending, listed in `docs/HANDOFF.md` once Grok Bot runs `docs/REGISTER.md`_
-- Live e2e evidence: [`docs/evidence/`](docs/evidence)
+- Demo: [herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/door](https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/door). Press the four buttons; no wallet needed.
+- Herald's badge: `JyP9YWaRAYoD7Uj4rKAsi` ([free check](https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/api/check/JyP9YWaRAYoD7Uj4rKAsi))
+- First paid admission on CCDExplorer: [bf32ec8e…](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989). The badged agent pays 1 CCD to Herald, and Herald's sponsor account pays the fee.
+- Registrations, card pins and the revoke: tx table in [`docs/HANDOFF.md`](docs/HANDOFF.md)
+- Live e2e evidence: [`docs/evidence/e2e-2026-11-26.md`](docs/evidence/e2e-2026-11-26.md). Stranger, revoked and borrowed badge refused, badged admitted.
 
 ## Put Herald in front of your API
 
@@ -86,6 +87,8 @@ Or send agents to the door and let Herald take the payment: `GET /api/door/headl
 | Door, refused | nothing | nothing | same as the check |
 | Door, admitted | the price you set (demo: 1 CCD), zero fees | the sponsored transfer fee, paid by your sponsor account | the check plus about 10 s for the payment to finalize |
 
+The fee is real money for whoever runs the door, so I measured it. Concordium prices energy in euros (1/50,000 € per energy). The first paid admission used 635 energy, about €0.013, which came to 5.197665 CCD at testnet's exchange rate ([tx](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989)). So the demo's 1 CCD price is below cost. That's fine with free test CCD, but on mainnet the price has to sit above the fee, which is why go-live prices in EURR or USDR (see `docs/GO-LIVE.md` §3).
+
 Ten seconds per paid request is fine for a pay-per-report API and too slow for a chatty one. For chatty APIs the next step is pay once, get a short-lived access token bound to the badge (see `docs/GO-LIVE.md`).
 
 ## Run it yourself
@@ -104,7 +107,9 @@ Checks: `pnpm typecheck && pnpm lint && pnpm test && pnpm check:secrets && pnpm 
 
 ## Record keeping
 
-Every request that ends in a decision writes a receipt: time, badge, verdict, reasons, the checks, tx hash, explorer link and the Identity Provider's name. No IP addresses, no owner accounts (only a SHA-256 of the owner account, for counting). That's the kind of log the EU AI Act's record-keeping duties point at: who was let in, on whose responsibility, and why, without storing anything personal.
+Every request that ends in a decision writes a receipt: time, badge, verdict, reasons, the checks, tx hash, explorer link and the Identity Provider's name. No IP addresses, no owner accounts (only a SHA-256 of the owner account, for counting). Why a person is on the hook, not just named: a Concordium account credential carries the owner's identity encrypted to independent anonymity revokers. Herald never sees it, but under a lawful order the revokers and the Identity Provider together can tell who stands behind an abusive agent. Herald shows you the Identity Provider's name. The chain keeps the rest locked away. That's what "accountable" means here.
+
+That's the kind of log the EU AI Act's record-keeping duties point at: who was let in, on whose responsibility, and why, without storing anything personal.
 
 ## Judging criteria
 

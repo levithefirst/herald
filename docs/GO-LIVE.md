@@ -23,7 +23,7 @@ On mainnet the Identity Providers are real KYC providers, so "a person stands be
 
 ## 3. Sponsor account and fees
 
-Herald's facilitator sponsors every payment, so paying agents need no CCD for fees. That costs Herald the fee of one sponsored simple transfer per admission. The door already records the sponsor's cost of every settlement from the finalized transaction; I'll publish the measured average from the first 100 mainnet admissions instead of guessing it here.
+Herald's facilitator sponsors every payment, so paying agents need no CCD for fees. That costs Herald the fee of one sponsored simple transfer per admission. The door records the sponsor's cost of every settlement from the finalized transaction. Measured on testnet: 635 energy per sponsored CCD transfer. Fees are pegged in euros (1/50,000 € per energy on both testnet and mainnet), so that's about €0.013 per admission, whatever CCD trades at. At go-live the door will refuse to start if its price is below twice the measured fee. Prices in EURR or USDR make that easy to keep. The demo's 1 CCD price is below cost on purpose, because test CCD is free. I'll publish the measured mainnet average from the first 100 admissions.
 
 - Keep the sponsor account topped up from Herald's own revenue, with an alert below a threshold (the balance is already on `/api/health`).
 - Per-seller limits: when Herald holds the door for other API owners, each seller gets a daily sponsored-fee budget. Over budget, the door asks the agent to pay its own fee (plain x402 without sponsorship) instead of failing.

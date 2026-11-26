@@ -85,3 +85,4 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `git clone` into a temp dir, `pnpm i --frozen-lockfile && pnpm build && pnpm test` | green, 68 tests |
 | `pnpm check:secrets --history` (regex scan of every file in all 9 commits; gitleaks has no npm package and Docker isn't available here) | OK, no secrets |
 | `pnpm brand:check` | OK, 10 files, none placeholder |
+| Lighthouse mobile (Vercel preview, Thu 26 Nov) | same command against the preview | Performance 98 to 99, Accessibility 100, Best practices 100 (`/agents` 96, fixed: code blocks 11.4 px → 13 px), SEO 66 only because Vercel sends `x-robots-tag: noindex` on previews. |

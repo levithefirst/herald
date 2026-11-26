@@ -2,7 +2,7 @@
 
 Three rounds run by me before submission, each from one judge's point of view, aimed only at first place among about 20 serious entries. Scores are 1 to 10 per official criterion. Findings are `must fix`, `should fix` or `ignore`. Every `must fix` was fixed and its checks re-run before the next round.
 
-State while judging: everything builds, 68 tests pass, CI green, the free badge check runs live against testnet. The live paid loop is wired and tested with the official x402 client and facilitator, but has not run on testnet yet because the testnet accounts don't exist yet (waiting on Grok Bot). That caps "working end-to-end" in every round below.
+Claude Code's three rounds ran before the testnet run. Their state line, kept as it was: everything builds, 68 tests pass, CI green, the free badge check runs live against testnet. The live paid loop is wired and tested with the official x402 client and facilitator, but has not run on testnet yet because the testnet accounts don't exist yet (waiting on Grok Bot). That caps "working end-to-end" in every round below.
 
 ## Criteria map
 
@@ -87,4 +87,67 @@ Questions asked: why would I put this in front of my API next month? What does a
 
 ## Grok Bot rounds
 
-_Left empty for Grok Bot's independent rounds._
+Run by Grok Bot on Thu 26 Nov 2026 against the live preview (`herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app`) and the branch, after the testnet run. State going in: six funded testnet accounts, Herald and both demo agents registered and pinned, the revoked agent revoked, `pnpm e2e:testnet` 4 of 4 as expected with a sponsored paid admission ([bf32ec8e…](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989)), `/api/admin/selftest` ok, receipts persisted in Neon, 68 tests green. Aimed only at first place.
+
+### Round G1: Concordium core engineer
+
+Questions asked: does the live chain agree with the code? Is "a real person stands behind it" a fact or a slogan? What breaks if the URLs move? Did the operator box need anything off-protocol?
+
+| Criterion | Before | After |
+|---|---|---|
+| Depth of integration | 8 | 9 |
+| Credible path to production | 7 | 7 |
+| Working end-to-end flow | 8 | 8 |
+| Usefulness | 7 | 7 |
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| G1.1 | Live chain matches the code. Card hashes were re-computed by Herald, the registry and the chain, and all three agree (`verify-served-cards`: 7 of 7). The revoked agent shows `Revoked`, and the badged visitor's IdP is read over gRPC inside Vercel. | ignore (pass) | |
+| G1.2 | "Accountable person" was asserted, never explained. Every Concordium account is IdP-backed, so step 6 alone looks like it always passes. The real reason it matters (identity encrypted to anonymity revokers, which can be opened under a lawful order) wasn't written anywhere. | must fix | README "Record keeping" now explains anonymity revocation, and what Herald does and doesn't see. |
+| G1.3 | The operator box can't reach gRPC on port 20000, so the signing scripts and the visitor CLI failed there. | must fix | `CONCORDIUM_SUBMIT_VIA=wallet-proxy`: nonce, submit and status go through the testnet wallet-proxy REST API, with signing unchanged (`lib/signing.ts`, `lib/visitor.ts`). The default path is still gRPC, and the deployment uses gRPC. |
+| G1.4 | All three `agent_uri`s point at the branch preview alias. Deleting or renaming the branch breaks step 4 for every badge. | should fix | Warned in `docs/HANDOFF.md` ("Keep the card URLs alive"). Moving to a stable domain is a re-pin per agent and needs levithefirst's OK for a domain. |
+
+### Round G2: Encode judge with 20 demos to watch
+
+Questions asked: does the repo, as a judge opens it, prove the thing works without running anything? Are all five submission items there? Would I believe it over a polished video-only entry?
+
+| Criterion | Before | After |
+|---|---|---|
+| Depth of integration | 9 | 9 |
+| Credible path to production | 7 | 7 |
+| Working end-to-end flow | 7 | 9 |
+| Usefulness | 7 | 7 |
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| G2.1 | README "Live" still said demo, badge and explorer links were "pending", and that Herald's registration was pending. A judge reads that as "doesn't work". | must fix | Live demo link, Herald's badge with a free-check link, the CCDExplorer paid-admission link and the evidence file are in the README. The registration line is now past tense. |
+| G2.2 | `docs/ENCODE-COPY.md` links checklist had no CCDExplorer or live-demo link, and the long description never said it runs live. | must fix | Both links filled in, plus one plain sentence on what the live run shows. |
+| G2.3 | Pressing all four `/door` buttons on the live preview streams every check. Badged pays and is admitted in about 15 s with an explorer link, and the receipt lands in Neon. | ignore (pass) | |
+| G2.4 | No demo video, the door GIF is a still, and the repo is private. Three of the five submission items depend on these. | must fix (blocked) | Recording needs a desktop session. Upload and making the repo public need levithefirst. |
+
+### Round G3: skeptical API owner
+
+Questions asked: what does each admission cost me in real money? Does it hold up on a phone? Would I put it in front of my API?
+
+| Criterion | Before | After |
+|---|---|---|
+| Depth of integration | 9 | 9 |
+| Credible path to production | 6 | 8 |
+| Working end-to-end flow | 9 | 9 |
+| Usefulness | 7 | 7 |
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| G3.1 | The measured sponsored fee is 5.197665 CCD (635 energy) on a 1 CCD sale. The door loses money on every admission, and nothing said so. An API owner spots it on the first explorer click. | must fix | README cost section shows the measured fee and the euro peg (1/50,000 € per energy, about €0.013 per admission), and says the demo price is below cost on purpose. GO-LIVE §3 gives the measured number and a price floor of twice the fee, priced in EURR/USDR. |
+| G3.2 | Lighthouse mobile on the preview: `/agents` best practices 96 (code blocks at 11.4 px). | must fix | `.prose-herald pre code` is now 1em (13 px). |
+| G3.3 | SEO 66 on every page comes from Vercel's `x-robots-tag: noindex` header on preview deployments. Production won't send it. | ignore | Platform behaviour. |
+| G3.4 | Nobody outside the project runs Herald in front of a real API yet. Usefulness stays at 7 until one does. | should fix | Best lever left for first place: one real API owner behind the door before 9 Dec (levithefirst). |
+
+### Final scores (after round G3)
+
+| Criterion | Score |
+|---|---|
+| Depth of integration | 9 |
+| Credible path to production | 8 |
+| Working end-to-end flow | 9 (10 with the demo video) |
+| Usefulness | 7 |
