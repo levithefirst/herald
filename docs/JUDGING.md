@@ -1,0 +1,90 @@
+# Judging
+
+Three rounds run by me before submission, each from one judge's point of view, aimed only at first place among about 20 serious entries. Scores are 1 to 10 per official criterion. Findings are `must fix`, `should fix` or `ignore`. Every `must fix` was fixed and its checks re-run before the next round.
+
+State while judging: everything builds, 68 tests pass, CI green, the free badge check runs live against testnet. The live paid loop is wired and tested with the official x402 client and facilitator, but has not run on testnet yet because the testnet accounts don't exist yet (waiting on Grok Bot). That caps "working end-to-end" in every round below.
+
+## Criteria map
+
+| Criterion (official order) | Where Herald scores it | Proof a judge can click |
+|---|---|---|
+| Depth of integration (identity, Agent Registry, payments) | Badge check via hosted MCP + own hash re-check; IdP-backed owner shown; Herald is itself registered; x402 `exact` with own sponsor facilitator; payer bound to the on-chain agentWallet; revoke path | `/door`, `/api/check/{badge}`, `lib/badge.ts`, `lib/x402.ts`, explorer links |
+| Credible path to production | Drop-in `/api/check` + middleware; `GO-LIVE.md` with mainnet switch, PLT pricing, sponsor economics, abuse model, grants | `docs/GO-LIVE.md` |
+| Working end-to-end flow | Four real visitors on testnet from a button; e2e evidence file | `/door`, `docs/evidence/` |
+| Usefulness | Any API owner being scraped or spammed by anonymous agents; agents that want paid access without API keys | README "Who it's for" |
+
+## Round 1: Concordium core engineer
+
+Questions asked: is identity the core of the loop or decoration? Any mainnet value in testnet code? Do the card bytes really match? Is the payer binding airtight? Sponsor abuse limits? Official registry and x402 packages used correctly? Anything mocked in the judged path?
+
+| Criterion | Before | After |
+|---|---|---|
+| Depth of integration | 7 | 8 |
+| Credible path to production | 7 | 7 |
+| Working end-to-end flow | 4 | 4 |
+| Usefulness | 6 | 6 |
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| 1.1 | If gRPC is down, step 6 is a `skip` and the door still asked for payment. Identity was effectively optional on the paid path, which makes it look like decoration. | must fix | The paid door now refuses unless step 6 passes ("I couldn't confirm a person stands behind this agent right now…"). `/api/check` still reports the skip. Test added (`test/door.test.ts`). `lib/door.ts`, `docs/DECISIONS.md` #9. |
+| 1.2 | The brief says to read `contract_info` at build time; only `/api/health` did. | must fix | `prebuild` runs `scripts/check-registry.ts`: a registry outside `TRUSTED_REGISTRIES` fails the build, a network error only warns. |
+| 1.3 | No mainnet values in testnet code. `grep 10082\|10081\|9dd9ca4d lib app scripts agents components` finds nothing. Mainnet appears only in `docs/GO-LIVE.md`. | ignore (pass) | |
+| 1.4 | Card bytes: CI serves a real card through `/cards/*` and `/.well-known/agent-card.json` and the hash matches the file. Herald's own card isn't registered yet. | should fix | Waiting on accounts. `scripts/pin-card.ts` refuses to pin unless the deployed bytes hash to the file. |
+| 1.5 | Payer binding: checked on the claimed sender, on the facilitator-verified payer, and in `onBeforeSettle`. Spoofed sender caught by the facilitator's signature check (`test/x402-integration.test.ts`). Replay blocked by nonce plus a seen-header set. Expiry ≤ 300 s. Unset wallet falls back to owner. | ignore (pass) | |
+| 1.6 | The seen-header set is per serverless instance, so two instances could both verify the same header. | ignore | The chain nonce makes the second submission fail; nobody gets in twice. Documented in DECISIONS #15. |
+| 1.7 | Sponsor abuse: demo runner capped per IP and per day; facilitator endpoints only sponsor payments to Herald's payTo; settle endpoint needs the admin token. | ignore (pass) | |
+| 1.8 | `@x402/next` is installed but `withX402` isn't used; the door drives `x402ResourceServer` directly. | ignore | `withX402` takes static route config; the binding needs per-request context (the badge's wallet). Uses the same core server, hooks and HTTP header encoders. |
+| 1.9 | Nothing mocked in the judged path: real registry, real chain, real facilitator. REPLAY is labelled on screen. | ignore (pass) | |
+
+## Round 2: Encode judge with 20 demos to watch
+
+Questions asked: is the problem obvious in the first 15 seconds of the video and of `/`? Does `/door` work on a phone, first try, no wallet extension? README scannable in 60 s? All five submission items present? Would it beat last year's winner Proctora, whose identity was the product?
+
+| Criterion | Before | After |
+|---|---|---|
+| Depth of integration | 8 | 8 |
+| Credible path to production | 7 | 7 |
+| Working end-to-end flow | 4 | 5 |
+| Usefulness | 6 | 7 |
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| 2.1 | On a deployment without the demo accounts, three of four buttons say "Not set up yet" with no explanation. A judge would think it's broken. | must fix | A plain banner on `/door` explains it, and clicking an unconfigured visitor gives a sentence, not env var names. |
+| 2.2 | README said Herald "is" a registered agent. Not true until the accounts exist. | must fix | Reworded to "registers itself… pending", with a link to the scripts. |
+| 2.3 | On a phone the hero showed the HERALD wordmark twice (header and hero), pushing the pitch below the fold. | must fix | Hero wordmark hidden below `sm`; the pitch is the first thing under the header. |
+| 2.4 | Five submission items: description and go-live plan done; public repo, video and CCDExplorer link waiting on humans. | should fix | Tracked in `docs/HANDOFF.md` and `docs/ENCODE-COPY.md`. |
+| 2.5 | Against Proctora: there, identity was the product. Here identity is one step in a loop, but the loop is the product: a copied badge can't pay. The demo has to show the borrowed-badge refusal clearly. | should fix | Demo script gives it 30 seconds and its own line: "A badge is public. Paying is the proof you hold it." |
+| 2.6 | The paid loop hasn't run on testnet yet. Without it, "working end-to-end" can't go above 5. | must fix (blocked) | Not fixable from here: needs Grok Bot's accounts. Everything else is ready; `pnpm e2e:testnet` writes the evidence file. |
+
+## Round 3: skeptical API owner / investor
+
+Questions asked: why would I put this in front of my API next month? What does a request cost? What happens when the registry is down? Is the go-live plan honest, no invented users? Any AI-sounding copy?
+
+| Criterion | Before | After |
+|---|---|---|
+| Depth of integration | 8 | 8 |
+| Credible path to production | 6 | 7 |
+| Working end-to-end flow | 5 | 5 |
+| Usefulness | 6 | 7 |
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| 3.1 | Nowhere says what a request costs or how slow a paid one is. About 10 s of finality per paid request rules out chatty APIs, and an API owner will notice. | must fix | README "What it costs, and how fast" table. GO-LIVE adds the access-token plan for chatty APIs. |
+| 3.2 | GO-LIVE claimed the sponsored fee was "a fraction of a cent" without a source. | must fix | Replaced with "the door records the sponsor's cost of every settlement; I'll publish the measured average." |
+| 3.3 | Registry down: door refuses with "I couldn't reach the Agent Registry, so I'm keeping the door shut." Chain down: refuses at step 6. | ignore (pass) | |
+| 3.4 | Go-live plan names no users and says so. The Nigeria NIN point is stated as something to confirm, not a fact. | ignore (pass) | |
+| 3.5 | Copy pass: banned-words lint green on README and docs; landing, README intro, demo voice-over, Encode answers and X post all first person. | ignore (pass) | |
+| 3.6 | "Why would I install this next month?" The middleware package doesn't exist yet; today it's a `fetch` to `/api/check`. | should fix | After submission. `docs/GO-LIVE.md` §5. |
+
+## Final scores (after round 3)
+
+| Criterion | Score |
+|---|---|
+| Depth of integration | 8 |
+| Credible path to production | 7 |
+| Working end-to-end flow | 5 (goes to 8 or 9 once the e2e run is in `docs/evidence/`) |
+| Usefulness | 7 |
+
+## Grok Bot rounds
+
+_Left empty for Grok Bot's independent rounds._

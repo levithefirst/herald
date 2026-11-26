@@ -29,6 +29,7 @@ export const REASONS = {
   cardChanged: "The agent's card was changed after it was registered.",
   badgeBroken: "The agent's card doesn't carry a valid Concordium badge.",
   noPerson: "No identity-verified account stands behind this agent.",
+  personUnconfirmed: "I couldn't confirm a person stands behind this agent right now, so I'm keeping the door shut.",
   registryDown: "I couldn't reach the Agent Registry, so I'm keeping the door shut.",
   cardUnreadable: "I couldn't read the agent's card to check it myself.",
   borrowed: "This agent paid with a wallet that isn't the one its owner registered. Looks like a borrowed badge.",

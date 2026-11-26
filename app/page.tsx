@@ -51,8 +51,8 @@ export default function Home() {
       <main id="main" className="mx-auto max-w-5xl px-4">
         <section className="pt-14 pb-12 sm:pt-20">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/herald-wordmark.svg" alt="Herald" width={320} height={56} className="h-10 w-auto sm:h-14" />
-          <h1 className="mt-8 max-w-3xl font-serif text-3xl leading-tight font-semibold text-balance sm:text-5xl sm:leading-[1.1]">
+          <img src="/brand/herald-wordmark.svg" alt="Herald" width={320} height={56} className="hidden h-14 w-auto sm:block" />
+          <h1 className="max-w-3xl sm:mt-8 font-serif text-3xl leading-tight font-semibold text-balance sm:text-5xl sm:leading-[1.1]">
             Herald is the doorman for AI agents. It checks that a real person stands behind the agent at your door, then lets it pay, without ever showing you who that person is.
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-text-2">

@@ -58,7 +58,7 @@ The check runs three times: on the claimed sender before verify, on the payer th
 | x402 `exact` with sponsored transactions | Own in-process facilitator with a sponsor account, 402 in CCD, payer binding hooks, settle and finality | [`lib/x402.ts`](lib/x402.ts), [`lib/door.ts`](lib/door.ts) |
 | Registry transactions | `{receive_name, parameter_hex}` → contract update → sign → submit → finalize | [`lib/signing.ts`](lib/signing.ts), [`scripts/`](scripts) |
 
-Herald is also a registered agent itself, with its own badge and card: a doorman with a badge that checks badges.
+Herald registers itself as an agent too, with its own badge and card: a doorman with a badge that checks badges. The scripts are ready ([`docs/REGISTER.md`](docs/REGISTER.md)); the registration itself is pending until the testnet accounts exist.
 
 ## Live
 
@@ -77,6 +77,16 @@ curl https://<herald>/api/check/<badge>
 ```
 
 Or send agents to the door and let Herald take the payment: `GET /api/door/headline` with `X-Agent-Badge`. You get `403` (refused), `402` (pay 1 CCD, fee sponsored), or `200` with the resource and a receipt.
+
+## What it costs, and how fast
+
+| Call | Cost to the agent | Cost to you | Time |
+|---|---|---|---|
+| `GET /api/check/{badge}` | nothing | nothing (one registry call, cached 60 s per badge) | about 1 s uncached, instant cached |
+| Door, refused | nothing | nothing | same as the check |
+| Door, admitted | the price you set (demo: 1 CCD), zero fees | the sponsored transfer fee, paid by your sponsor account | the check plus about 10 s for the payment to finalize |
+
+Ten seconds per paid request is fine for a pay-per-report API and too slow for a chatty one. For chatty APIs the next step is pay once, get a short-lived access token bound to the badge (see `docs/GO-LIVE.md`).
 
 ## Run it yourself
 

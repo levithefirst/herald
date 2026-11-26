@@ -30,9 +30,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
 
 ## Door behaviour
 
-9. **Step 6 "skip" does not block admission.** If gRPC is unreachable the IdP name can't be read, so step 6 is a visible
-   `skip`, never a `pass`. Admission still needs a settled payment, and settlement needs the same gRPC node, so in practice
-   a chain outage closes the door at step 9 anyway.
+9. **Step 6 "skip" is shown on the free check but closes the paid door.** If gRPC is unreachable the IdP name can't be
+   read, so step 6 is a visible `skip`, never a `pass`. `/api/check` reports that. The paid door refuses before asking
+   for money: "I couldn't confirm a person stands behind this agent right now, so I'm keeping the door shut."
+   (Changed in judging round 1; it used to rely on settlement failing during a chain outage.)
 10. **Step 4 re-hash is fail-closed.** If Herald can't fetch the card itself, it refuses ("I couldn't read the agent's card
     to check it myself") even when the registry says the hash matches. Card URLs must be `https` and public.
 11. **Registry down = door shut.** Any registry error other than 400/404/409 refuses with

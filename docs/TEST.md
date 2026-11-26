@@ -68,3 +68,12 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Banned-words lint over README and docs | `pnpm lint:copy` | OK, 11 files |
 | Character limits | Python `len()` | Encode description 219/280; X launch post 267/280 counting the link as 23 |
 | README claims backed by a link or file | manual pass | every Concordium piece links to its file; live links marked pending, not invented |
+
+## M6 (26 Nov 2026), after the three judging rounds
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck && pnpm lint && pnpm test` | green, 68 tests (new: paid door refuses when step 6 can't pass) |
+| `pnpm build` (now runs `prebuild` → `check-registry`) | "testnet CIS-8004 registry <12802,0> is trusted", build green |
+| Screenshots 412×915 and 1440×900 | 8/8 ok, no horizontal scroll |
+| `pnpm lint:copy` | OK, 12 files |

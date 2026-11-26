@@ -162,6 +162,12 @@ export function DoorClient() {
         })}
       </div>
 
+      {status && !replay && Object.values(status.missing ?? {}).some((m) => m.length) ? (
+        <p className="mt-4 rounded-md border border-divider px-3 py-2 text-sm text-text-2">
+          This deployment isn&apos;t connected to all the demo agents&apos; testnet accounts yet. The Stranger works now; the others light up once their accounts are in.
+        </p>
+      ) : null}
+
       {replay ? (
         <p className="mt-4 rounded-md border border-warn px-3 py-2 text-sm text-warn">
           <strong>REPLAY.</strong> You&apos;re looking at the last real run{replayRow ? ` from ${new Date(replayRow.at).toLocaleString()}` : ""}, not a live one.

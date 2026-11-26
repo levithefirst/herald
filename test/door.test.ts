@@ -169,6 +169,16 @@ describe("the door, four visitors", () => {
     expect(r.body.reasons).toEqual([REASONS.settleFailed]);
   });
 
+  it("Chain unreachable for the IdP name: the paid door refuses before asking for money", async () => {
+    const { deps, fac } = await setup();
+    deps.badge = fakeDeps({ identity: { status: "skip", reason: "Couldn't reach the chain for the Identity Provider name." } });
+    const r = await knock(req({ "x-agent-badge": VALID }), deps);
+    expect(r.status).toBe(403);
+    expect(r.body.reasons).toEqual([REASONS.personUnconfirmed]);
+    expect(r.headers["PAYMENT-REQUIRED"]).toBeUndefined();
+    expect(fac.calls).toEqual({ verify: 0, settle: 0 });
+  });
+
   it("Payment desk not configured: 503 after a passing badge check, never a free pass", async () => {
     const { deps } = await setup({ noFacilitator: true });
     const r = await knock(req({ "x-agent-badge": VALID }), deps);

@@ -39,6 +39,8 @@ Today the price is 1 CCD in atomic units. For real customers the price should be
 2. **An MCP server that wraps any tool**: an MCP tool call goes through the door first, so a tool owner can require a badge and a payment per call.
 3. **An A2A gateway**: Herald sits in front of an A2A agent and checks the calling agent's card and badge before forwarding.
 
+Payment finality is about 10 seconds, so paying per request suits pay-per-report APIs, not chatty ones. For those, the door will issue a short-lived access token after one payment: bound to the badge, signed by Herald, valid for N requests or M minutes. The badge check still runs on every request (cached), so a revoked agent is cut off within a minute.
+
 First three integrations I'd go after: a paid data API that's currently being scraped, an MCP tool server with metered usage, and an agent marketplace that wants accountable sellers. I haven't talked to any of them yet.
 
 ## 6. Abuse model

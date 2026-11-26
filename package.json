@@ -20,7 +20,8 @@
     "brand:check": "tsx scripts/brand-check.ts",
     "lint:copy": "tsx scripts/lint-copy.ts",
     "mcp": "tsx scripts/mcp.ts",
-    "e2e:testnet": "tsx scripts/e2e-testnet.ts"
+    "e2e:testnet": "tsx scripts/e2e-testnet.ts",
+    "prebuild": "tsx scripts/check-registry.ts"
   },
   "dependencies": {
     "@concordium/web-sdk": "12.1.0",

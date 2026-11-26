@@ -91,6 +91,13 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
     };
   }
 
+  // The paid door needs the person check to PASS. A "skip" (chain unreachable) is fine for the free
+  // check's report, but nobody is asked to pay, let alone admitted, without it.
+  const person = checks.find((c) => c.id === "person");
+  if (person?.status !== "pass") {
+    return refuse(REASONS.personUnconfirmed);
+  }
+
   // 7. Payment required
   const rs = await deps.resourceServer().catch(() => null);
   if (!rs || !deps.payTo) {
