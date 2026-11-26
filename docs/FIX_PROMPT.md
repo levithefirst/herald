@@ -39,7 +39,8 @@ Deadline: Wed 9 Dec 2026, 23:59 UTC (Thu 10 Dec, 12:59 AM WAT). Treat the demo v
 - **Measured fee:** a sponsored transfer costs the sponsor about **5.197665 CCD** on testnet (tx `bf32ec8e…a989`, 635 NRG).
 - **New throwaway accounts (public addresses):** agent-llm `4exgFq6kbBFSt8Rf2d7V8NA7twJQVzKumYD1Vxuss3v3rgjuXJ`, publisher-payto `4dGmvZdx8Wyhj9VZ1h7err1ddyDsDoPUPKzbHdFKAdtK17sgy6` (both funded from the faucet). Throwaway Ethereum key for the agent: address `0x45108612cde210a3f6af973a2b9bc0200ea003fb`, uncompressed public key starts `047ac6f9c06a…` (full value in `docs/HANDOFF.md` after Grok Bot runs the link; the private key stays on the box).
 - **Receipts:** the 20 badge-less refusals Tester's flood added today were removed from Neon; paid admissions and one row per demo visitor are kept. Table: `herald_receipts`.
-- **Stable URL:** levithefirst already owns `levithefirst.xyz` on Vercel DNS. The plan is `herald.levithefirst.xyz` assigned to a Git branch (a preview, not a production deploy). That needs levithefirst's OK, so build Fix 6 against an env var.
+- **Stable URL (live):** `https://heraldxyz.vercel.app` is a project domain assigned to Git branch `ccr-fa6a4ebd-3qac2c`, so it serves the branch preview (not a production deploy). It returns 200 for `/`, `/door`, `/.well-known/agent-card.json` and `/api/health`, and serves the same card bytes as the old preview alias. Never use any `levithefirst.xyz` address for Herald. Build Fix 6 against an env var; the re-pin happens after you finish.
+- **AI Gateway:** OIDC is enabled on the project (team issuer), so preview deployments get `VERCEL_OIDC_TOKEN` and the AI SDK gateway provider authenticates with no API key. The gateway answers `/v1/models` with that token, but serving requests needs a credit card on the Vercel team (free credits unlock after that). Until then `POST /api/demo/llm` must show the gateway's error, not canned output.
 
 ## Fix 1: a real Concordium ID zero-knowledge proof at door step 6
 
@@ -114,9 +115,9 @@ Build:
 - `scripts/repin-all.ts` (`pnpm repin:all -- --base <url>`): for each of herald, visitor-badged, visitor-revoked (skip revoked if the contract refuses updates for revoked tokens; check with `is_active` and record), agent-llm: build the new card version (`*-v3.json`, agent-llm `v1` on the new base), verify the served bytes hash (`scripts/verify-served-cards.ts`), then `build_set_agent_uri` + submit with metadata hash; print each tx; finish with `check_badge … badge_valid=true, issues=0` per badge. Dry-run by default, `--send` to submit. Wallet-proxy mode.
 - Keep old card files and routes alive so nothing breaks before the re-pin.
 
-Accept: `pnpm repin:all -- --base https://herald.levithefirst.xyz` dry-run prints four planned updates with the right hashes against a local `next start`.
+Accept: `pnpm repin:all -- --base https://heraldxyz.vercel.app` dry-run prints four planned updates with the right hashes against a local `next start`.
 
-**STOP rule for Fix 6:** don't add the domain or change Vercel settings. HANDOFF gets the exact steps for after levithefirst approves.
+**STOP rule for Fix 6:** don't change Vercel settings or re-pin. The domain `heraldxyz.vercel.app` already exists; Grok Bot re-pins after you finish (HANDOFF step 8).
 
 ## Fix 7: stop receipt-log flooding
 
@@ -157,8 +158,8 @@ Title it **"After FIX_PROMPT: commands Grok Bot runs, in order"**. Every command
 5. `curl $BASE/api/check/JyP9YVUwEXJHHMVD1FZNJ` → step 6 proof with `reverified: true`.
 6. `pnpm e2e:testnet $BASE/api/crawl/payer-binding` → four rows as expected, badged pays 7 CCD to publisher-payto, then a pass reuse with no new tx. Commit `docs/evidence/e2e-<date>.md`.
 7. `pnpm agent:llm -- --base $BASE` (or press "Real AI agent" on `/door`) → a summary and a tx link. Commit the evidence.
-8. After levithefirst approves the stable URL: add `herald.levithefirst.xyz` to the Herald project assigned to Git branch `ccr-fa6a4ebd-3qac2c` (preview, no production deploy), set `HERALD_CARDS_BASE_URL=https://herald.levithefirst.xyz` and `HERALD_PUBLIC_URL` to the same, redeploy the branch, then `pnpm repin:all -- --base https://herald.levithefirst.xyz --send`. Expected: four `FINALIZED` lines and `badge_valid=true, issues=0` for each live badge. Update the Badges table.
+8. Stable URL (domain already added): set `HERALD_CARDS_BASE_URL=https://heraldxyz.vercel.app` and `HERALD_PUBLIC_URL` to the same (Preview scope), redeploy the branch, then `pnpm repin:all -- --base https://heraldxyz.vercel.app --send`. Expected: four `FINALIZED` lines and `badge_valid=true, issues=0` for each live badge. Update the Badges table.
 9. Lighthouse mobile on `/`, `/door`, `/crawl`; paste into `docs/TEST.md`.
 10. Fill the Accounts, Badges and Tx tables with every new address and hash.
 
-Keep the "Things that need levithefirst's explicit OK" list current: repo public, `herald.levithefirst.xyz` (or a production deploy), video upload, Encode submission, X post, any outreach message.
+Keep the "Things that need levithefirst's explicit OK" list current: repo public, any production deploy, video upload, Encode submission, X post.
