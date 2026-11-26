@@ -42,30 +42,34 @@ Wallet exports: every `*_WALLET_EXPORT` accepts a file path; every `*_WALLET_EXP
 
 | Role | Address |
 |---|---|
-| Herald owner | _waiting on Grok Bot_ |
-| Herald payTo | _waiting on Grok Bot_ |
-| Facilitator sponsor | _waiting on Grok Bot_ |
-| Badged visitor | _waiting on Grok Bot_ |
-| Revoked visitor | _waiting on Grok Bot_ |
-| Stranger | _waiting on Grok Bot_ |
+| Herald owner | `34ULL1g7DW7fEneaGv9D3Rvyv3G8CKeaG5GQ3A8zKtTuwSeTou` |
+| Herald payTo | `4J69tUGMme75NL1HnhPKAu38yZRhMvviMa7crwSSYw3rB9fEDc` |
+| Facilitator sponsor | `3Psi9vUQEJPes397w7Hr5ap7Tzy4VoyvXpNPRphQRVXUcUdN5X` |
+| Badged visitor | `4o35tLLKAKios7Cvxh5NDw9QDq8Qi6YVNHsxLsnqwLBCBy2iNn` |
+| Revoked visitor | `4qcUdUGXFWzzWAjtQ4JPxcFptp5XUhcx24XJSkbAd6aPFsQ2s1` |
+| Stranger | `4U3Sein9yRniCdFMrAW3SVYeGw4CVT2PMwUM4Pu1FwdmahBYhm` |
 
 ## Badges and card URLs
 
 | Agent | token_id | Badge | Card URL |
 |---|---|---|---|
-| Herald | | | |
-| Badged visitor | | | |
-| Revoked visitor | | | |
+| Herald | 1525 | `JyP9YWaRAYoD7Uj4rKAsi` | https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/cards/herald-v2.json |
+| Badged visitor | 1524 | `JyP9YVUwEXJHHMVD1FZNJ` | https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/cards/visitor-badged-v2.json |
+| Revoked visitor | 1523 | `JyP9YUPTJVoMTEFUo5pVZ` (Revoked) | https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/cards/visitor-revoked-v2.json |
 
 ## Tx hashes (CCDExplorer)
 
 | What | Tx |
 |---|---|
-| Herald register | |
-| Herald pin v2 | |
-| Badged register / pin | |
-| Revoked register / pin / revoke | |
-| First paid admission | |
+| Herald register | [d6bad80d23…](https://ccdexplorer.io/testnet/transaction/d6bad80d235cc4f15c9cf7e0d4d6204d5419a60eba12c16cd77320dc9dde2285) |
+| Herald pin v2 | [e0014181cb…](https://ccdexplorer.io/testnet/transaction/e0014181cbafcd697fcc433f49f02852aa30bd315eb9956f7e9f0afd502da92f) |
+| Badged register / pin | [0eb2f57e24…](https://ccdexplorer.io/testnet/transaction/0eb2f57e24ec046bbddcadda74558906c3fb3536285e1d8061033fab46a667f6) / [457fb3b014…](https://ccdexplorer.io/testnet/transaction/457fb3b014527d034e31f4cde4fbe610b72f45abf9222a913329f34024f633b1) |
+| Revoked register / pin / revoke | [adcbcac864…](https://ccdexplorer.io/testnet/transaction/adcbcac86477afd3f90c3a97b63ef6fe09627d9df1dcd601368e7a6889344864) / [6bd7f88548…](https://ccdexplorer.io/testnet/transaction/6bd7f88548010d1f7fe1e498afd6863356eec7fb276f85b96597582f6271b304) / [05f40c7a09…](https://ccdexplorer.io/testnet/transaction/05f40c7a09ae4e16ac6ce1953eaabccad23848f4c3f0f12b572859660a64134e) |
+| First paid admission | [bf32ec8e33…](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989) |
+
+## Grok Bot run, Thu 26 Nov 2026
+
+Accounts were created headlessly (test Identity Provider form + credential deployment) and funded from the faucet. This box can't reach gRPC on port 20000, so scripts ran with `CONCORDIUM_SUBMIT_VIA=wallet-proxy` (testnet wallet-proxy REST for nonce, submit and status; signing unchanged). Steps 1 to 6 below are done; evidence in `docs/evidence/e2e-2026-11-26.md`.
 
 ## Waiting on Grok Bot (commands in order, expected output)
 

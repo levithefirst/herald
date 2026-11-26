@@ -54,9 +54,31 @@ export function plan(kind: VisitorKind, s: VisitorSetup): { badge?: string; paye
   }
 }
 
+/**
+ * Operator boxes whose egress blocks gRPC (CONCORDIUM_SUBMIT_VIA=wallet-proxy) read the payer's nonce from the
+ * testnet wallet-proxy instead. CCD payments only need the nonce; signing is unchanged.
+ */
+function walletProxyScheme(payer: LoadedWallet): ExactConcordiumScheme {
+  const scheme = new ExactConcordiumScheme({ accountAddress: payer.address, signer: payer.signer });
+  const proxy = process.env.CONCORDIUM_WALLET_PROXY_URL || "https://wallet-proxy.testnet.concordium.com";
+  (scheme as unknown as { createGrpcClient: () => unknown }).createGrpcClient = () => ({
+    async getNextAccountNonce(addr: { address: string }) {
+      const r = await fetch(`${proxy}/v0/accNonce/${addr.address}`);
+      if (!r.ok) throw new Error(`wallet-proxy nonce lookup failed: ${r.status}`);
+      const { SequenceNumber } = await import("@concordium/web-sdk");
+      return { nonce: SequenceNumber.create(BigInt(((await r.json()) as { nonce: number }).nonce)), allFinal: true };
+    },
+  });
+  return scheme;
+}
+
 export async function signPayment(paymentRequired: PaymentRequired, payer: LoadedWallet, s: VisitorSetup): Promise<string> {
+  const scheme =
+    process.env.CONCORDIUM_SUBMIT_VIA === "wallet-proxy"
+      ? walletProxyScheme(payer)
+      : new ExactConcordiumScheme({ accountAddress: payer.address, signer: payer.signer }, s.grpcUrl ? { grpcUrl: s.grpcUrl } : undefined);
   const client = new x402Client()
-    .register(NETWORK, new ExactConcordiumScheme({ accountAddress: payer.address, signer: payer.signer }, s.grpcUrl ? { grpcUrl: s.grpcUrl } : undefined))
+    .register(NETWORK, scheme)
     .setSpendControls({ allowedAssets: [{ network: NETWORK, asset: "CCD", maxAmountPerPayment: s.maxPayMicroCcd ?? "2000000" }] });
   const payload = await client.createPaymentPayload(paymentRequired);
   return encodePaymentSignatureHeader(payload);
