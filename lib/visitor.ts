@@ -1,0 +1,98 @@
+/**
+ * The visitor agent. Same code for the CLI (over HTTP) and the /door demo runner (in-process, streamed).
+ * Four visitors: stranger (no badge), revoked, borrowed (badged agent's badge, stranger's wallet), badged.
+ */
+import { x402Client } from "@x402/core/client";
+import { decodePaymentRequiredHeader, encodePaymentSignatureHeader } from "@x402/core/http";
+import type { PaymentRequired } from "@x402/core/types";
+import { ExactConcordiumScheme } from "@x402/concordium/exact/client";
+import type { LoadedWallet } from "./wallet";
+import { NETWORK } from "./x402";
+
+export const VISITORS = ["stranger", "revoked", "borrowed", "badged"] as const;
+export type VisitorKind = (typeof VISITORS)[number];
+
+export interface TransportResponse {
+  status: number;
+  headers: Record<string, string>;
+  body: Record<string, unknown>;
+}
+export type Transport = (headers: Record<string, string>) => Promise<TransportResponse>;
+
+export interface VisitorSetup {
+  badges: { badged?: string; revoked?: string };
+  wallets: { badged?: LoadedWallet; revoked?: LoadedWallet; stranger?: LoadedWallet };
+  grpcUrl?: string;
+  maxPayMicroCcd?: string;
+  /** Override for tests; defaults to the official @x402/concordium client scheme. */
+  sign?: (pr: PaymentRequired, payer: LoadedWallet, s: VisitorSetup) => Promise<string>;
+}
+
+export type VisitEvent = { type: "knock"; withPayment: boolean } | { type: "payment_required"; amount: string; asset: string } | { type: "paying"; from: "own wallet" | "someone else's wallet" };
+
+export interface VisitResult {
+  visitor: VisitorKind;
+  final: TransportResponse;
+  paid: boolean;
+}
+
+export function plan(kind: VisitorKind, s: VisitorSetup): { badge?: string; payer?: LoadedWallet; missing: string[] } {
+  const missing: string[] = [];
+  const need = <T>(v: T | undefined, name: string) => {
+    if (!v) missing.push(name);
+    return v;
+  };
+  switch (kind) {
+    case "stranger":
+      return { missing };
+    case "revoked":
+      return { badge: need(s.badges.revoked, "VISITOR_REVOKED_BADGE"), payer: s.wallets.revoked, missing };
+    case "borrowed":
+      return { badge: need(s.badges.badged, "VISITOR_BADGED_BADGE"), payer: need(s.wallets.stranger, "VISITOR_STRANGER_WALLET_EXPORT"), missing };
+    case "badged":
+      return { badge: need(s.badges.badged, "VISITOR_BADGED_BADGE"), payer: need(s.wallets.badged, "VISITOR_BADGED_WALLET_EXPORT"), missing };
+  }
+}
+
+export async function signPayment(paymentRequired: PaymentRequired, payer: LoadedWallet, s: VisitorSetup): Promise<string> {
+  const client = new x402Client()
+    .register(NETWORK, new ExactConcordiumScheme({ accountAddress: payer.address, signer: payer.signer }, s.grpcUrl ? { grpcUrl: s.grpcUrl } : undefined))
+    .setSpendControls({ allowedAssets: [{ network: NETWORK, asset: "CCD", maxAmountPerPayment: s.maxPayMicroCcd ?? "2000000" }] });
+  const payload = await client.createPaymentPayload(paymentRequired);
+  return encodePaymentSignatureHeader(payload);
+}
+
+export async function visit(kind: VisitorKind, transport: Transport, s: VisitorSetup, onEvent?: (e: VisitEvent) => void | Promise<void>): Promise<VisitResult> {
+  const p = plan(kind, s);
+  if (p.missing.length) throw new Error(`visitor "${kind}" is not set up: missing ${p.missing.join(", ")}`);
+  const headers: Record<string, string> = {};
+  if (p.badge) headers["x-agent-badge"] = p.badge;
+  await onEvent?.({ type: "knock", withPayment: false });
+  const first = await transport(headers);
+  if (first.status !== 402 || !p.payer) return { visitor: kind, final: first, paid: false };
+
+  const raw = first.headers["payment-required"] ?? first.headers["PAYMENT-REQUIRED"];
+  const pr: PaymentRequired = raw ? decodePaymentRequiredHeader(raw) : (first.body.x402 as PaymentRequired);
+  const req = pr.accepts[0]!;
+  await onEvent?.({ type: "payment_required", amount: req.amount, asset: req.asset });
+  await onEvent?.({ type: "paying", from: kind === "borrowed" ? "someone else's wallet" : "own wallet" });
+  const sig = await (s.sign ?? signPayment)(pr, p.payer, s);
+  await onEvent?.({ type: "knock", withPayment: true });
+  const second = await transport({ ...headers, "payment-signature": sig });
+  return { visitor: kind, final: second, paid: second.status === 200 };
+}
+
+export function httpTransport(url: string): Transport {
+  return async (headers) => {
+    const res = await fetch(url, { headers });
+    const h: Record<string, string> = {};
+    res.headers.forEach((v, k) => (h[k.toLowerCase()] = v));
+    let body: Record<string, unknown> = {};
+    try {
+      body = (await res.json()) as Record<string, unknown>;
+    } catch {
+      body = {};
+    }
+    return { status: res.status, headers: h, body };
+  };
+}

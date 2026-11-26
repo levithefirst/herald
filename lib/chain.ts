@@ -34,3 +34,16 @@ export async function balanceMicroCcd(address: string, c: ConcordiumGRPCNodeClie
   const info = await c.getAccountInfo(AccountAddress.fromBase58(address));
   return info.accountAvailableBalance.microCcdAmount;
 }
+
+/** Who paid the fee of a finalized transaction: sender cost and sponsor cost, from the block item summary. */
+export async function settleFacts(txHash: string, c: ConcordiumGRPCNodeClient = grpc()) {
+  const { TransactionHash } = await import("@concordium/web-sdk");
+  const st = await c.getBlockItemStatus(TransactionHash.fromHexString(txHash));
+  if (st.status !== "finalized") return null;
+  const s = st.outcome.summary as unknown as { cost?: bigint; sponsor?: { sponsor: { address: string }; cost: bigint } };
+  return {
+    senderCostMicroCcd: s.cost !== undefined ? s.cost.toString() : null,
+    sponsor: s.sponsor?.sponsor?.address ?? null,
+    sponsorCostMicroCcd: s.sponsor?.cost !== undefined ? s.sponsor.cost.toString() : null,
+  };
+}

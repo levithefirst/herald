@@ -36,3 +36,16 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Card is ERC-8004 + A2A, badge only in extensions, no trailing newline | `pnpm test` (`test/card.test.ts`) | green |
 | Served bytes == file bytes | CI-only sample card, `next start`, `pnpm tsx scripts/verify-served-cards.ts http://localhost:3100` | `/cards/ci-sample-v0.json` and `/.well-known/agent-card.json` both hash `a509fd57…` = file |
 | Live registration | Grok Bot, `docs/REGISTER.md` | waiting on accounts |
+
+## M3 (26 Nov 2026)
+
+| Check | Command | Result |
+|---|---|---|
+| Four visitors through the real door code (fake facilitator) | `pnpm test` (`test/door.test.ts`, `test/visitor.test.ts`) | Stranger 403 step 1, no payment asked; Revoked 403 step 3; Borrowed 403 step 8, settle never called; Badged 200 with tx hash, explorer links, fee 0 |
+| Real `@x402/concordium` client + real facilitator verify (all 9 rules, ed25519 sender signature) + binding hooks, gRPC faked with throwaway keys | `pnpm test` (`test/x402-integration.test.ts`) | Badged admitted and submitted once; Borrowed (validly signed by the stranger) refused at step 8, nothing submitted; spoofed sender (stranger's key, agentWallet's address) rejected with `invalid_sender_signature`, nothing submitted |
+| Replay of a used PAYMENT-SIGNATURE | `pnpm test` | 403, facilitator not called again |
+| Amount/payee tampering | `pnpm test` | 403 "The payment didn't check out", verify never called |
+| Binding hooks on the real `x402ResourceServer` | `pnpm test` | verify aborts with `payer_not_agent_wallet`, settle throws, nothing settled |
+| Live door, no badge | `curl localhost:3100/api/door/headline` on `next start` | 403 refused step 1, receipt written (in-memory, `persisted: false`) |
+| Live door, valid badge, no sponsor key | same with `X-Agent-Badge: JyP9YSCVSSoVnymrwPth6` | steps 1 to 5 pass, 6 skip (no gRPC in sandbox), 7 fail: 503 "payment desk isn't configured yet". Never a free pass. |
+| Live four-visitor run on testnet | `CONCORDIUM_NETWORK=testnet pnpm e2e:testnet https://<preview>/api/door/headline` | waiting on Grok Bot (accounts, keys, deployment) |

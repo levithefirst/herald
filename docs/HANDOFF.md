@@ -6,6 +6,7 @@ Kept current after every milestone. Public data only. Never paste a key, export 
 
 - M0: Next.js 16 + Tailwind 4 skeleton, brand tokens, fonts, brand files vectorized from the supplied logo, `.gitignore`, `.env.example`, `check:secrets`, CI, testnet-only config, MIT licence.
 - M1: registry client with zod schemas and 429 retry, tools/list drift check, badge pipeline (steps 1 to 6), `/api/check/{badge}` live against testnet, `/api/health`.
+- M3: in-process x402 facilitator (sponsor = Herald's testnet account), door `/api/door/headline` with all 10 steps, payer binding, receipts (Neon or labelled in-memory), visitor CLI `agents/visitor.ts`, `pnpm e2e:testnet`, `/api/admin/selftest` for gRPC checks inside the deployment.
 - M2: card composition (ERC-8004 + A2A), versioned `public/cards/`, verbatim card route, signing scripts (`build-card`, `register-agent`, `pin-card`, `set-agent-wallet`, `revoke-agent`, `sign-and-send`) with dry-run and out-payload modes, `docs/REGISTER.md`.
 
 ## Env vars
@@ -67,6 +68,8 @@ Wallet exports: every `*_WALLET_EXPORT` accepts a file path; every `*_WALLET_EXP
 1. Create the five testnet accounts, fund them from the faucet, export them. Put the `_B64` values in Vercel as Sensitive env vars. Expected: none printed anywhere.
 2. Run the sequence in `docs/REGISTER.md` sections 1 to 3 on the box. Expected: each `register-agent` prints `FINALIZED tx …`, a `token_id` and a badge; each `pin-card` ends with `check_badge …: badge_valid=true, issues=0`; `revoke-agent` prints `FINALIZED`.
 3. Fill the three tables above with public addresses, badges and tx hashes.
+4. On a preview deployment with all env vars set: `curl -H "authorization: Bearer $HERALD_ADMIN_TOKEN" $BASE/api/admin/selftest`. Expected: `ok: true`, block height, IdP list, balances.
+5. `CONCORDIUM_NETWORK=testnet pnpm e2e:testnet $BASE/api/door/headline` with the three visitor exports and two badges in the box env. Expected: 4 rows, all `as expected`, a tx hash for `badged`. It writes `docs/evidence/e2e-<date>.md`; commit that file.
 
 ## Waiting on levithefirst
 

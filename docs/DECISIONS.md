@@ -37,3 +37,17 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     to check it myself") even when the registry says the hash matches. Card URLs must be `https` and public.
 11. **Registry down = door shut.** Any registry error other than 400/404/409 refuses with
     "I couldn't reach the Agent Registry, so I'm keeping the door shut."
+
+## Payments
+
+12. **The facilitator runs in-process.** The door talks to `x402Facilitator` through a `LocalFacilitatorClient`
+    (no HTTP hop). `/api/facilitator/{verify,supported}` expose the same instance; `/api/facilitator/settle` needs the
+    admin token, and both only accept payments to Herald's own `payTo`, so nobody can spend the sponsor's fees on someone else's payee.
+13. **Payer binding happens three times.** Before verify (cheap refusal on the claimed sender), after verify (on the
+    payer the facilitator authenticated against the account's on-chain keys), and in `onBeforeSettle` (last gate before funds move).
+14. **402 responses don't write receipts.** A 402 isn't a decision; the receipt is written when the visitor is refused or admitted.
+15. **Single-use PAYMENT-SIGNATURE.** Concordium nonces already make a settled transaction unreplayable; Herald also keeps
+    a 15-minute set of seen payment headers so it never verifies or settles the same signed payment twice.
+16. **The `/door` demo runner calls the door in-process.** It runs the same `visit()` code as the CLI, with a transport that
+    calls the same `knock()` the HTTP route calls, so each check can be streamed to the browser as it resolves.
+    The CLI and `pnpm e2e:testnet` go over real HTTP.
