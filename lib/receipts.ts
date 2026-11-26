@@ -28,6 +28,23 @@ export interface ReceiptStore {
   list(limit: number): Promise<Receipt[]>;
   get(id: string): Promise<Receipt | null>;
   countSince(sinceIso: string, sourcePrefix: string): Promise<number>;
+  /** Newest receipt with exactly this source (indexed lookup, so a flood of other rows can't evict it). */
+  lastBySource(source: string): Promise<Receipt | null>;
+  /** Cursor page, newest first. Cursor is the last row's `${at}|${id}`. */
+  page(limit: number, cursor?: string | null): Promise<{ rows: Receipt[]; next: string | null }>;
+}
+
+export function cursorOf(r: Receipt) {
+  return `${r.at}|${r.id}`;
+}
+
+export function parseCursor(c: string | null | undefined): { at: string; id: string } | null {
+  if (!c) return null;
+  const i = c.lastIndexOf("|");
+  if (i < 0) return null;
+  const at = c.slice(0, i);
+  const id = c.slice(i + 1);
+  return /^\d{4}-\d{2}-\d{2}T/.test(at) && /^[0-9a-f-]{36}$/i.test(id) ? { at, id } : null;
 }
 
 export function ownerHash(owner: string | null): string | null {
@@ -41,9 +58,20 @@ export function newReceipt(p: Omit<Receipt, "id" | "at">): Receipt {
 export class MemoryReceiptStore implements ReceiptStore {
   readonly persisted = false;
   private rows: Receipt[] = [];
+  private lastSource = new Map<string, Receipt>();
   async add(r: Receipt) {
     this.rows.unshift(r);
     this.rows = this.rows.slice(0, 500);
+    this.lastSource.set(r.source, r);
+  }
+  async lastBySource(source: string) {
+    return this.lastSource.get(source) ?? null;
+  }
+  async page(limit: number, cursor?: string | null) {
+    const c = parseCursor(cursor);
+    const from = c ? this.rows.findIndex((r) => r.at === c.at && r.id === c.id) + 1 : 0;
+    const rows = this.rows.slice(from, from + limit);
+    return { rows, next: rows.length === limit && from + limit < this.rows.length ? cursorOf(rows.at(-1)!) : null };
   }
   async list(limit: number) {
     return this.rows.slice(0, limit);
@@ -84,6 +112,7 @@ export class NeonReceiptStore implements ReceiptStore {
         owner_hash text
       )`;
       await sql`create index if not exists herald_receipts_at on herald_receipts (at desc)`;
+      await sql`create index if not exists herald_receipts_source_at on herald_receipts (source, at desc)`;
     })();
     return this.ready;
   }
@@ -107,6 +136,24 @@ export class NeonReceiptStore implements ReceiptStore {
     const sql = await this.sql();
     const rows = await sql`select * from herald_receipts where id = ${id}`;
     return rows[0] ? fromRow(rows[0]) : null;
+  }
+
+  async lastBySource(source: string) {
+    await this.init();
+    const sql = await this.sql();
+    const rows = await sql`select * from herald_receipts where source = ${source} order by at desc limit 1`;
+    return rows[0] ? fromRow(rows[0]) : null;
+  }
+
+  async page(limit: number, cursor?: string | null) {
+    await this.init();
+    const sql = await this.sql();
+    const c = parseCursor(cursor);
+    const rows = c
+      ? await sql`select * from herald_receipts where (at, id) < (${c.at}::timestamptz, ${c.id}) order by at desc, id desc limit ${limit}`
+      : await sql`select * from herald_receipts order by at desc, id desc limit ${limit}`;
+    const out = rows.map(fromRow);
+    return { rows: out, next: out.length === limit ? cursorOf(out.at(-1)!) : null };
   }
 
   async countSince(sinceIso: string, prefix: string) {

@@ -138,3 +138,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm repin:all -- --base https://useherald.vercel.app --check-against http://localhost:3100` (dry run, `next start`) | three planned `CIS-8004.setAgentURI` updates (herald 1525, visitor-badged 1524, visitor-revoked 1523 marked REVOKED) with their v3 hashes, served bytes match for all three; agent-llm reported as not registered yet with its v1 card URL on the base |
 | `pnpm tsx scripts/verify-served-cards.ts http://localhost:3100` | 11 served cards hash-identical to their files (v1, v2 and v3 all still served) |
+
+## Fix 7, receipt-log flooding (26 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/flood.test.ts`) | 50 badge-less requests write 0 receipt rows and bump the counter 50 times; a badged refusal is still a receipt; the demo's badge-less visitor keeps its replay row; replay for all four visitors resolves after a 1000-row flood; cursor pages walk the log with no repeats; fixed windows count per key; `apiLimit` answers 429 JSON with `Retry-After` |
+| Live on `next start`: 61 anonymous requests to `/api/door/headline` | 61st is `429`, `retry-after: 30`, JSON `rate_limited`; `/api/receipts` still empty (no rows written for badge-less refusals) |
+| Live `/api/demo/last?visitor=badged` with an empty store | the pinned first paid admission `bf32ec8e…a989` |

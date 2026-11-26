@@ -101,3 +101,8 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     and builds each `setAgentURI`. Dry run by default; `--send` submits (wallet-proxy works). The revoked token is still
     planned; a contract refusal for a revoked token is recorded, not fatal, and its card doesn't matter at the door
     anyway (step 3 refuses before step 4 reads the card). Old v1/v2 files stay so the current pins keep working.
+33. **Flood control without a new paid service.** Per-IP fixed windows in Neon (`herald_windows`, hashed keys):
+    door and crawl 60/min, MCP 60/min, `/api/id/*` 20/min, the AI agent 5/hour plus the demo's daily cap. 429 JSON with
+    `Retry-After`. Badge-less refusals are counted in `herald_counters` instead of written as receipts (the demo
+    runner's own badge-less visitor still writes one, so its REPLAY works). `/api/demo/last?visitor=` is one indexed
+    lookup by source, and the badged visitor falls back to the pinned first paid admission. `/receipts` pages by cursor.

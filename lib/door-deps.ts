@@ -5,6 +5,7 @@ import { pricing } from "./pricing";
 import { passSecret, passStore } from "./pass";
 import { RESOURCES } from "./headline";
 import { record } from "./receipts";
+import { bumpCounter } from "./counters";
 import { settleFacts } from "./chain";
 
 export function doorDeps(): DoorDeps {
@@ -18,6 +19,7 @@ export function doorDeps(): DoorDeps {
     priceGuard: pricing(),
     pass: { secret: passSecret(), store: passStore(), minutes: pricing().pass.minutes, maxUses: pricing().pass.maxUses },
     record,
+    countBadgeless: (scope) => bumpCounter(scope, "refused", "no_badge"),
     settleFacts: (h) => settleFacts(h),
   };
 }

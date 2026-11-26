@@ -2,6 +2,7 @@ import { z } from "zod";
 import { challenge } from "@/lib/idattest";
 import { attestDeps } from "@/lib/deps";
 import { parseBadge } from "@/lib/badge";
+import { apiLimit, limited } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,6 +11,8 @@ const Body = z.object({ badge: z.string().min(8).max(200) });
 
 /** Step 1 of proving who stands behind a badge: get a single-use challenge (10 minutes). */
 export async function POST(req: Request) {
+  const lim = await apiLimit(req, "id");
+  if (!lim.ok) return limited(lim);
   const b = Body.safeParse(await req.json().catch(() => null));
   if (!b.success) return Response.json({ error: "bad_request", message: "Send {\"badge\": \"<badge>\"}." }, { status: 400 });
   let short: string;

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { knock } from "@/lib/door";
 import { doorDeps } from "@/lib/door-deps";
 import { config } from "@/lib/config";
+import { apiLimit, limited } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,6 +14,8 @@ export const maxDuration = 60;
  */
 export async function GET(req: Request, ctx: { params: Promise<{ resource: string }> }) {
   config(); // refuses to boot off testnet
+  const lim = await apiLimit(req, "door");
+  if (!lim.ok) return limited(lim, { "access-control-allow-origin": "*" });
   const { resource } = await ctx.params;
   const h = (k: string) => req.headers.get(k) ?? undefined;
   const r = await knock(

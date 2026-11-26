@@ -50,6 +50,8 @@ export interface DoorDeps {
   /** Pay-once pass. Without a secret, no passes are issued and every request pays. */
   pass?: { secret: string | null; store: PassStore; minutes: number; maxUses: number };
   record: (r: Receipt, owner: string | null) => Promise<boolean>;
+  /** Badge-less refusals are counted, never written as receipt rows (so floods can't fill the log). */
+  countBadgeless?: (scope: string) => Promise<void>;
   /** Reads the finalized summary to prove who paid the fee. Optional; null when the chain can't be read. */
   settleFacts?: (txHash: string) => Promise<SettleFacts | null>;
 }
@@ -81,6 +83,16 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
 
   const v = await runFreeChecks({ badge: req.headers["x-agent-badge"], cardUrl: req.headers["x-agent-card"] }, deps.badge, onCheck);
   const checks = v.checks;
+  // Badged refusals and every admission are receipts. Badge-less refusals are only counted, unless they come from
+  // the demo runner (one row per demo visitor keeps its REPLAY working).
+  const writeOrCount = async (receipt: Receipt): Promise<string | null> => {
+    if (!v.badge && !req.source.startsWith("demo:") && deps.countBadgeless) {
+      await deps.countBadgeless(passScope(req.resource)).catch(() => undefined);
+      return null;
+    }
+    await deps.record(receipt, v.ownerAccount);
+    return receipt.id;
+  };
   const add = async (c: Omit<Check, "label">) => {
     const full = { label: STEP_LABELS[c.id], ...c, step: stepOf(c.id) } as Check;
     checks.push(full);
@@ -89,22 +101,22 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
   const refuse = async (reason: string, extra: Partial<Receipt> = {}) => {
     v.reasons.push(reason);
     const receipt = newReceipt({ badge: v.badge, verdict: "refused", reasons: v.reasons, checks, txHash: null, explorerUrl: null, idpName: v.idpName, resource: req.resource, source: req.source, ...extra });
-    await deps.record(receipt, v.ownerAccount);
+    const receiptId = await writeOrCount(receipt);
     return {
       status: 403,
       headers: { "cache-control": "no-store" },
-      body: { verdict: "refused", reasons: v.reasons, checks, receiptId: receipt.id, badge: v.badge, idpName: v.idpName, costToYou: "0 CCD" },
+      body: { verdict: "refused", reasons: v.reasons, checks, receiptId, badge: v.badge, idpName: v.idpName, costToYou: "0 CCD" },
       receipt,
     };
   };
 
   if (!v.passed) {
     const receipt = newReceipt({ badge: v.badge, verdict: "refused", reasons: v.reasons, checks, txHash: null, explorerUrl: null, idpName: v.idpName, resource: req.resource, source: req.source });
-    await deps.record(receipt, v.ownerAccount);
+    const receiptId = await writeOrCount(receipt);
     return {
       status: 403,
       headers: { "cache-control": "no-store" },
-      body: { verdict: "refused", reasons: v.reasons, checks, receiptId: receipt.id, badge: v.badge, idpName: v.idpName, costToYou: "0 CCD" },
+      body: { verdict: "refused", reasons: v.reasons, checks, receiptId, badge: v.badge, idpName: v.idpName, costToYou: "0 CCD" },
       receipt,
     };
   }

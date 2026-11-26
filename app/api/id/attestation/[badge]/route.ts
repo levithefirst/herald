@@ -2,13 +2,16 @@ import { idStore } from "@/lib/idstore";
 import { parseBadge } from "@/lib/badge";
 import { parsePresentation, verifyOnChain } from "@/lib/idproof";
 import { grpc } from "@/lib/chain";
+import { apiLimit, limited } from "@/lib/ratelimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 /** The stored proof for a badge, re-verified against the chain right now. Public: it reveals nothing but the statement. */
-export async function GET(_req: Request, ctx: { params: Promise<{ badge: string }> }) {
+export async function GET(req: Request, ctx: { params: Promise<{ badge: string }> }) {
+  const lim = await apiLimit(req, "id");
+  if (!lim.ok) return limited(lim);
   const { badge } = await ctx.params;
   let short: string;
   try {
