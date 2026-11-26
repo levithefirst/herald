@@ -1,0 +1,8 @@
+{
+  "name": "Herald Test Dollar",
+  "symbol": "HTUSD",
+  "decimals": 6,
+  "description": "Testnet-only stand-in for a USD stablecoin, used to price Herald's x402 door in a protocol-level token. It has no value and is never on mainnet. Issued for levithefirst's Concordium Trusted Agents hackathon entry.",
+  "thumbnail": { "url": "https://useherald.vercel.app/brand/icon-192.png" },
+  "display": { "url": "https://useherald.vercel.app/brand/herald-logo.png" }
+}

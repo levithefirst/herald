@@ -148,6 +148,11 @@ Herald as an MCP tool, CIS-8 linked Ethereum key, ZK "18+" gate. The core loop (
 
 Audits: Sensei 32/40, Promptah panel 0/6 for top 3, Tester 77/100. Claude Code prompt: `docs/FIX_PROMPT_R2.md`. Grok Bot prep: a legacy web3-id presentation (browser-wallet format) generated headless, saved as the public fixture `test/fixtures/legacy-vp-visitor-badged.json` (fixed test challenge, birthday not revealed); a local Ollama model (`qwen2.5:3b`, OpenAI-compatible API on 127.0.0.1:11434, box only) for a LIVE CLI agent run with no card; tool calling checked. Start it with `OLLAMA_HOST=127.0.0.1:11434 nohup ~/.local/ollama/bin/ollama serve > ~/.local/ollama/serve.log 2>&1 &` if it isn't running (the Ollama registry download is blocked on this box; the model was built from the Hugging Face GGUF in `~/.local/ollama/models`).
 
+## Live LLM and test stablecoin (Thu 26 Nov 2026, 9:15 PM WAT)
+
+- Gemini free-tier key verified (tool calling works on `gemini-3.1-flash-lite`; second turn needs the native `@ai-sdk/google` provider for thought signatures). Vercel Preview env for branch `ccr-fa6a4ebd-3qac2c`, Sensitive: `HERALD_LLM_PROVIDER=google`, `HERALD_LLM_API_KEY`, `HERALD_LLM_MODEL=gemini-3.1-flash-lite`, `HERALD_LLM_BASE_URL`, `HERALD_LLM_LABEL`, `HERALD_LLM_ORDER=google,mistral`. Key file on the box: `/workspace/herald-secrets/llm.key`.
+- Test stablecoin request (levithefirst approved asking; he submits): Concordium PLT issuance form https://docs.google.com/forms/d/e/1FAIpQLScjTvpdAYeWO9VEYitaXR46Fb5flT70zi5U88dVsjLIKWAKXA/viewform (linked from https://docs.concordium.com/en/mainnet/tutorials/plt/request-plt.html). Metadata: https://useherald.vercel.app/plt/htusd.json. For existing EURR/USDR test balances there is no faucet; ask in the Concordium Discord (https://discord.com/invite/GpKGE2hCFx).
+
 ## Grok Bot run after FIX_PROMPT, Thu 26 Nov 2026 (done)
 
 Evidence: `docs/evidence/grokbot-run-2026-11-26-after-fixes.md`, `docs/evidence/e2e-2026-11-26-crawl.md`, `docs/evidence/agent-2026-11-26.md`.
