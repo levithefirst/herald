@@ -1,0 +1,55 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # CI holds no secrets. Dummy values only, used to prove they never reach the client bundle.
+    env:
+      CONCORDIUM_NETWORK: testnet
+      HERALD_ADMIN_TOKEN: dummy-admin-token-ci-7f3a
+      DATABASE_URL: postgres://ci:dummy-db-password-ci-9b1c@localhost/ci # check-secrets:allow (dummy)
+      FACILITATOR_SPONSOR_WALLET_EXPORT_B64: ZHVtbXktc3BvbnNvci1leHBvcnQtY2k=
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm check:secrets
+      - run: pnpm check:secrets --history
+      - run: pnpm brand:check
+      - run: pnpm lint:copy
+      - run: pnpm build
+      - name: No secret values in the client bundle
+        run: |
+          for v in dummy-admin-token-ci-7f3a dummy-db-password-ci-9b1c ZHVtbXktc3BvbnNvci1leHBvcnQtY2k; do
+            if grep -rq "$v" .next/static; then echo "secret value leaked into .next/static"; exit 1; fi
+          done
+          echo "client bundle clean"
+      - name: Served card bytes equal the file bytes
+        run: |
+          pnpm start -p 3100 & 
+          for i in $(seq 1 30); do curl -sf http://localhost:3100/api/health/live >/dev/null && break; sleep 1; done
+          pnpm tsx scripts/verify-served-cards.ts http://localhost:3100
+      - name: Screenshots at 412x915 and 1440x900
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          SCREENSHOT_BASE=http://localhost:3100 pnpm tsx scripts/screenshots.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/

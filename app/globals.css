@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* Tokens from docs/BRAND.md. Light "vellum" on :root, dark "hall" on .dark. */
+:root {
+  --bg: #f7f3ed;
+  --surface: #ffffff;
+  --surface-2: #f1ebe3;
+  --border: #857c7a;
+  --divider: #e6dfd8;
+  --text: #1a1416;
+  --text-2: #5c5355;
+  --seal: #9e1c2b;
+  --seal-hover: #b32838;
+  --on-seal: #f7f3ed;
+  --link: #8a1020;
+  --ok: #1c7a42;
+  --warn: #8b6700;
+  --no: #a8321a;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #120e10;
+  --surface: #1c1618;
+  --surface-2: #261e21;
+  --border: #6f6766;
+  --divider: #322a2c;
+  --text: #f6f1ec;
+  --text-2: #b3aaa8;
+  --seal: #e1535a;
+  --seal-hover: #e8666c;
+  --on-seal: #16080a;
+  --link: #ff8a8e;
+  --ok: #5edb81;
+  --warn: #f0cf4c;
+  --no: #f97c3d;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-divider: var(--divider);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-seal: var(--seal);
+  --color-seal-hover: var(--seal-hover);
+  --color-on-seal: var(--on-seal);
+  --color-link: var(--link);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-no: var(--no);
+  --font-serif: var(--font-source-serif), "Newsreader", Georgia, serif;
+  --font-sans: var(--font-plex-sans), Inter, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 50;
+  background: var(--surface);
+  padding: 0.5rem 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.check-in {
+  animation: check-in 220ms ease-out both;
+}
