@@ -77,3 +77,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm build` (now runs `prebuild` → `check-registry`) | "testnet CIS-8004 registry <12802,0> is trusted", build green |
 | Screenshots 412×915 and 1440×900 | 8/8 ok, no horizontal scroll |
 | `pnpm lint:copy` | OK, 12 files |
+
+## M7 (26 Nov 2026), clean clone
+
+| Check | Result |
+|---|---|
+| `git clone` into a temp dir, `pnpm i --frozen-lockfile && pnpm build && pnpm test` | green, 68 tests |
+| `pnpm check:secrets --history` (regex scan of every file in all 9 commits; gitleaks has no npm package and Docker isn't available here) | OK, no secrets |
+| `pnpm brand:check` | OK, 10 files, none placeholder |
