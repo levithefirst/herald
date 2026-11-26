@@ -71,3 +71,7 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     `/door` demo runner both call the package; the old `/api/door/headline` still works for old links and evidence.
 21. **The publisher is paid, not Herald.** `/api/crawl/*` pays `HERALD_PUBLISHER_PAYTO_ADDRESS`; the facilitator routes
     accept either payee (Herald's or the publisher's) and nothing else.
+22. **The anonymous visitor now meets the free tier, not a 403.** On the Dispatch it gets a teaser (200, `X-Herald-Lane: free`)
+    and, after the hourly allowance, a 429. The e2e run and `/door` expect that instead of "refused at step 1". The old
+    `/api/door/headline` route has no free tier and still refuses at step 1.
+23. **The e2e run matches by check id, not step number**, so renumbering steps (Fix 4) never breaks the evidence run.

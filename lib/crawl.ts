@@ -2,7 +2,8 @@
  * The Herald Dispatch: a tiny publisher that charges AI crawlers per article, built on @herald/door.
  * This is the same code the README snippet shows.
  */
-import { heraldDoor, type Resource } from "@herald/door";
+import { heraldDoor, type Decision, type Mode, type Resource } from "@herald/door";
+import { bumpCounter, hashKey, hitWindow } from "./counters";
 import { article, type Article } from "./articles";
 import { heraldEngine } from "./engine";
 import { priceMicroCcd } from "./x402";
@@ -38,11 +39,29 @@ export function publisherPayTo(): string {
 }
 
 /** The door in front of /api/crawl/[slug]. */
-export function crawlDoor(opts: { source?: string; onCheck?: (c: Check) => void | Promise<void> } = {}) {
+export function doorMode(): Mode {
+  return process.env.HERALD_DOOR_MODE === "log-only" ? "log-only" : "enforce";
+}
+
+export function freeTierPerHour(): number {
+  const n = Number(process.env.HERALD_FREE_TIER_PER_HOUR ?? 3);
+  return Number.isFinite(n) && n >= 0 ? n : 3;
+}
+
+/** Every decision on the Dispatch is counted (no IPs) for the "share of traffic with a valid badge" report. */
+export async function countDecision(d: Decision) {
+  const verdict = d.badgeValid === null ? "no_badge" : d.badgeValid ? "valid_badge" : "invalid_badge";
+  await bumpCounter("crawl", d.lane, verdict);
+}
+
+export function crawlDoor(opts: { source?: string; onCheck?: (c: Check) => void | Promise<void>; mode?: Mode } = {}) {
   return heraldDoor({
     engine: heraldEngine({ onCheck: opts.onCheck }),
     priceMicroCcd: priceMicroCcd(),
     payTo: publisherPayTo(),
+    mode: opts.mode ?? doorMode(),
+    freeTier: { perHour: freeTierPerHour(), counter: { hit: (key, windowMs) => hitWindow(hashKey("free", key), windowMs) } },
+    onDecision: countDecision,
     source: opts.source ?? "api",
   });
 }

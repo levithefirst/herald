@@ -41,7 +41,13 @@ Today the price is 1 CCD in atomic units. For real customers the price should be
 
 Payment finality is about 10 seconds, so paying per request suits pay-per-report APIs, not chatty ones. For those, the door will issue a short-lived access token after one payment: bound to the badge, signed by Herald, valid for N requests or M minutes. The badge check still runs on every request (cached), so a revoked agent is cut off within a minute.
 
-First three integrations I'd go after: a paid data API that's currently being scraped, an MCP tool server with metered usage, and an agent marketplace that wants accountable sellers. I haven't talked to any of them yet.
+Three segments I'd go after, in this order. None of them is a partner; I haven't talked to anyone yet.
+
+1. **Indie and news publishers** who are being crawled by AI agents and want paid access for the accountable ones without losing their free readers. That's what The Herald Dispatch demonstrates.
+2. **Paid data and API sellers already on x402**, who have the payment part and lack a way to know who's paying.
+3. **Metered MCP tool servers**, where every tool call costs the owner money and a badge plus a pass is a cleaner gate than an API key.
+
+The install path for all three is log-only first: a week of numbers on how much of their agent traffic already carries a valid badge, then enforce.
 
 ## 6. Abuse model
 

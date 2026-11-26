@@ -4,6 +4,8 @@
 
 **Herald is the doorman for AI agents. It checks that a real person stands behind the agent at your door, then lets it pay, without ever showing you who that person is.**
 
+Stop guessing which AI crawlers to block. Let the accountable ones pay you per page, and leave everyone else on your free tier.
+
 Built on Concordium testnet for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon).
 
 <p align="center"><img src="docs/assets/door.gif" alt="The Herald door on a phone, refusing an agent with no badge" width="320"></p>
@@ -99,6 +101,25 @@ export const GET = door.next(async (_req, ctx) => {
 ```
 
 The same door is available as Express middleware (`door.express(...)`, [`examples/express.ts`](packages/door/examples/express.ts)). Today the engine runs inside a Herald deployment (Node runtime, with a funded sponsor account); the package holds the policy and the adapters.
+
+## Install it in log-only mode first
+
+You don't have to block anyone on day one. In log-only mode Herald never blocks: it runs the free checks on every badge it sees, records what it would have decided, and serves the content as usual. After a week, `GET /api/crawl/report` (or the report on `/crawl`) tells you what share of your agent traffic carried a valid badge.
+
+```ts
+const door = heraldDoor({
+  engine: heraldEngine,
+  priceMicroCcd: 7_000_000,
+  payTo: "<your account>",
+  mode: "log-only",   // watch first; switch to "enforce" when the numbers say so
+});
+```
+
+On this deployment the Dispatch's mode comes from `HERALD_DOOR_MODE` (`enforce` or `log-only`).
+
+## A fast lane, not a wall
+
+Visitors without a badge keep the free tier (on the Dispatch: 3 requests an hour per address, each a teaser with the title and first paragraph, then a `429` that explains the fast lane). Badged agents skip API-key sign-up and pay per page for the full text. A badge that fails a check (revoked, card swapped, no Concordium ID proof, wrong payer) gets a `403` with the failing step: a bad badge is worse than none.
 
 ## What it costs, and how fast
 

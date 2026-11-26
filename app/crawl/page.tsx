@@ -6,9 +6,16 @@ import { articles } from "@/lib/articles";
 import { publisherPayTo } from "@/lib/crawl";
 import { priceMicroCcd } from "@/lib/x402";
 import { receipts } from "@/lib/receipts";
+import { readCounters, report } from "@/lib/counters";
+import { doorMode, freeTierPerHour } from "@/lib/crawl";
 
 export const metadata: Metadata = { title: "The Herald Dispatch", description: "A tiny publisher that charges AI crawlers per article, with Herald at the door." };
 export const dynamic = "force-dynamic";
+
+async function weekReport() {
+  const since = new Date(Date.now() - 6 * 86400_000).toISOString().slice(0, 10);
+  return report(await readCounters(since, "crawl").catch(() => []));
+}
 
 async function todayCounts() {
   try {
@@ -25,6 +32,8 @@ export default async function Crawl() {
   const list = articles();
   const price = Number(priceMicroCcd()) / 1e6;
   const counts = await todayCounts();
+  const week = await weekReport();
+  const mode = doorMode();
   const payTo = publisherPayTo();
   const base = (process.env.HERALD_PUBLIC_URL || "https://useherald.vercel.app").replace(/\/$/, "");
   return (
@@ -52,6 +61,18 @@ export default async function Crawl() {
             Payments go to the publisher&apos;s own account, <a href={`https://ccdexplorer.io/testnet/account/${payTo}`}>{payTo.slice(0, 8)}…</a>, not to Herald.
           </p>
         ) : null}
+
+        <section aria-labelledby="report-h" className="mt-8 rounded-lg border border-divider bg-surface p-4">
+          <h2 id="report-h" className="font-serif text-xl font-semibold">
+            This week at the door <span className="text-sm font-normal text-text-2">(mode: {mode})</span>
+          </h2>
+          <p className="mt-2">
+            {week.total ? `${week.pctValidOfAll}% of agent traffic this week carried a valid badge (${week.validBadge} of ${week.total} requests).` : "No traffic recorded this week yet."}
+          </p>
+          <p className="mt-1 text-sm text-text-2">
+            Free tier: {freeTierPerHour()} teasers per address per hour, then a 429. Lanes: {Object.entries(week.byLane).map(([k, v]) => `${k} ${v}`).join(", ") || "none yet"}. Raw numbers: <Link href="/api/crawl/report">/api/crawl/report</Link>.
+          </p>
+        </section>
 
         <h2 className="mt-10 font-serif text-2xl font-semibold">Articles</h2>
         <ul className="mt-4 flex flex-col gap-4">

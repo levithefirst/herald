@@ -103,3 +103,12 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm test` (`test/door-package.test.ts`, `test/articles.test.ts`) | engine gets price, payTo and resource; lanes and headers; Next and Express adapters; 404 JSON; logging failures never change the answer; five articles, slug path tricks refused, teaser vs full text |
 | Live on `next start`: `GET /api/crawl` | index with five articles and price |
 | Live: badged `GET /api/crawl/payer-binding` with the real badge `JyP9YVUwEXJHHMVD1FZNJ` | steps 1 to 5 pass against testnet, step 6 refuses until the owner proves 18+ |
+
+## Fix 3, fast lane and log-only (26 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/fast-lane.test.ts`) | free tier counts per IP, teaser then 429 with Retry-After and a fast-lane body; bad badge refused (never free tier); valid badge refused at payment still counts as valid; log-only never blocks and records every decision; engine error in log-only still serves; report math (share of all and of badged traffic, empty week = 0%) |
+| Live, anonymous ×4 on `/api/crawl/payer-binding` | 200 free, 200 free, 200 free, 429 throttled with `Retry-After` |
+| Live `/api/crawl/report` | counts the four requests by lane, 0% valid badge |
+| Live, `HERALD_DOOR_MODE=log-only`, revoked badge | 200 with the content, `x-herald-would: refuse` |

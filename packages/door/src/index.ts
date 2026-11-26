@@ -66,6 +66,8 @@ export interface Decision {
   lane: Lane;
   status: number;
   badge: string | null;
+  /** true: the badge passed the free checks; false: a badge was shown and failed; null: no badge. */
+  badgeValid: boolean | null;
   reasons: string[];
   mode: Mode;
 }
@@ -96,6 +98,9 @@ export interface DoorOptions {
   source?: string;
 }
 
+/** Check ids of the paid part of the door; a refusal there still means the badge itself was fine. */
+const PAYMENT_STEPS = new Set(["payment", "payer", "settle"]);
+
 export function hasAgentCredentials(h: Record<string, string | undefined>): boolean {
   return !!(h["x-agent-badge"] || h["x-agent-card"] || h["payment-signature"] || h["x-payment"] || h["x-herald-pass"]);
 }
@@ -121,12 +126,16 @@ export function heraldDoor(opts: DoorOptions) {
   const price = String(opts.priceMicroCcd);
   const source = opts.source ?? "api";
 
-  async function decide(resource: Resource, res: DoorResponse, badge: string | null, reasons: string[]): Promise<DoorResponse> {
+  const freeTier = opts.freeTier || null;
+  const counter = freeTier ? (freeTier.counter ?? new MemoryFreeTierCounter()) : null;
+  const windowMs = freeTier?.windowMs ?? 3600_000;
+
+  async function decide(resource: Resource, res: DoorResponse, badge: string | null, badgeValid: boolean | null, reasons: string[]): Promise<DoorResponse> {
     res.headers["x-herald-lane"] = res.lane;
     res.headers["x-herald-mode"] = mode;
     if (opts.onDecision) {
       try {
-        await opts.onDecision({ at: new Date().toISOString(), resource: resource.name, lane: res.lane, status: res.status, badge, reasons, mode });
+        await opts.onDecision({ at: new Date().toISOString(), resource: resource.name, lane: res.lane, status: res.status, badge, badgeValid, reasons, mode });
       } catch {
         /* a logging failure never changes the answer */
       }
@@ -134,8 +143,57 @@ export function heraldDoor(opts: DoorOptions) {
     return res;
   }
 
+  /** Fast lane explanation sent with the free tier's 429. */
+  function fastLaneHelp(retryAfter: number) {
+    return {
+      error: "free_tier_used",
+      message: `That's the free tier for this hour (${freeTier?.perHour} requests). Come back in ${Math.ceil(retryAfter / 60)} minutes, or take the fast lane.`,
+      fastLane: {
+        how: "Send X-Agent-Badge with a Verified by Concordium badge. Herald checks the badge, then asks for an x402 payment from the badge's agentWallet. Paid requests get the full content.",
+        price: { amountMicroCcd: price, asset: "CCD" },
+        register: "/agents",
+      },
+      retryAfter,
+    };
+  }
+
   async function handle(req: DoorRequest, resource: Resource, sourceOverride?: string): Promise<DoorResponse> {
     const h = req.headers;
+    const badged = hasAgentCredentials(h);
+
+    // Log-only: never block. Run the free checks on any badge, record what would have happened, serve the content.
+    if (mode === "log-only") {
+      let badgeValid: boolean | null = null;
+      let badge: string | null = null;
+      let reasons: string[] = [];
+      if (h["x-agent-badge"] || h["x-agent-card"]) {
+        try {
+          const c = await opts.engine.check(h, opts.trustedRegistries);
+          badgeValid = c.passed;
+          badge = c.badge;
+          reasons = c.reasons;
+        } catch {
+          badgeValid = null;
+        }
+      }
+      const res: DoorResponse = { status: 200, headers: { "x-herald-would": badgeValid === null ? "free" : badgeValid ? "fast" : "refuse" }, body: await resource.produce(), lane: "log" };
+      return decide(resource, res, badge, badgeValid, reasons);
+    }
+
+    // No badge and a free tier: teaser while it lasts, then a 429 that explains the fast lane.
+    if (!badged && freeTier && counter) {
+      const n = await counter.hit(`${resource.name.split(":")[0]}|${req.ip}`, windowMs);
+      if (n <= freeTier.perHour) {
+        const body = resource.teaser ? await resource.teaser() : { message: "Free tier." };
+        const res: DoorResponse = { status: 200, headers: { "x-herald-free-remaining": String(freeTier.perHour - n) }, body, lane: "free" };
+        return decide(resource, res, null, null, []);
+      }
+      const retryAfter = Math.max(1, Math.ceil((windowMs - (Date.now() % windowMs)) / 1000));
+      const res: DoorResponse = { status: 429, headers: { "retry-after": String(retryAfter) }, body: fastLaneHelp(retryAfter), lane: "throttled" };
+      return decide(resource, res, null, null, ["free tier used"]);
+    }
+
+    // Badge (or no free tier): the full door. A bad badge is refused with the failing step: worse than none.
     const r = await opts.engine.knock({
       resource: resource.name,
       description: resource.description,
@@ -147,8 +205,12 @@ export function heraldDoor(opts: DoorOptions) {
       source: sourceOverride ?? source,
       trustedRegistries: opts.trustedRegistries,
     });
-    const b = r.body as { badge?: string | null; reasons?: string[] };
-    return decide(resource, { status: r.status, headers: { ...r.headers }, body: r.body, lane: laneOf(r.status) }, b.badge ?? null, b.reasons ?? []);
+    const b = r.body as { badge?: string | null; reasons?: string[]; checks?: { id?: string; status: string }[] };
+    const lane = laneOf(r.status);
+    const failedId = b.checks?.find((c) => c.status === "fail")?.id ?? null;
+    // A badge counts as valid if it got past the free checks: admitted, asked to pay, or refused only at payment.
+    const badgeValid = !badged ? null : lane === "fast" || lane === "payment_required" || (failedId !== null && PAYMENT_STEPS.has(failedId));
+    return decide(resource, { status: r.status, headers: { ...r.headers }, body: r.body, lane }, b.badge ?? null, badgeValid, b.reasons ?? []);
   }
 
   type Resolver<Ctx> = (req: Request, ctx: Ctx) => Promise<Resource | null> | Resource | null;

@@ -39,7 +39,7 @@ export async function POST(req: Request) {
       };
       try {
         const r = await visit(visitor, transport, visitorSetupFromEnv(), (e) => send({ type: "event", event: e }));
-        send({ type: "done", status: r.final.status, body: r.final.body });
+        send({ type: "done", status: r.final.status, lane: r.final.headers["x-herald-lane"] ?? null, body: r.final.body });
       } catch (e) {
         send({ type: "error", message: e instanceof Error ? e.message : "the run failed" });
       } finally {

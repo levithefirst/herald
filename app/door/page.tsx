@@ -13,6 +13,9 @@ export default function Door() {
         <p className="mt-2 text-text-2">
           Four agents knock on a real article at The Herald Dispatch, a tiny publisher that charges AI crawlers per page. Each run is live on Concordium testnet: real registry lookups, a real Concordium ID proof, a real payment, real receipts. Pick one.
         </p>
+        <p className="mt-2 text-sm text-text-2">
+          It&apos;s a fast lane, not a wall: agents without a badge still get the free tier, badged agents pay to skip it.
+        </p>
         <DoorClient />
       </main>
     </div>

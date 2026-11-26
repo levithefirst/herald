@@ -15,6 +15,7 @@ const VISITORS: { id: Visitor; name: string; blurb: string }[] = [
 
 type Done = {
   status: number;
+  lane?: string | null;
   body: {
     verdict?: string;
     reasons?: string[];
@@ -105,7 +106,7 @@ export function DoorClient() {
               e.type === "knock" ? (e.withPayment ? "Knocking again, payment attached." : "Knocking.") : e.type === "payment_required" ? `Herald asks for ${Number(e.amount) / 1e6} CCD.` : `Signing a sponsored payment from ${e.from}.`;
             setLog((l) => [...l, text]);
           } else if (msg.type === "done") {
-            setDone({ status: msg.status, body: msg.body });
+            setDone({ status: msg.status, lane: msg.lane, body: msg.body });
           } else if (msg.type === "error") {
             setError(msg.message);
           }
@@ -122,7 +123,19 @@ export function DoorClient() {
 
   const replayRow = replay && visitor ? lastRuns[visitor] : null;
   const shownChecks = replay ? (replayRow?.checks ?? []) : checks;
-  const verdict = replay ? replayRow?.verdict : done ? (done.status === 200 ? "admitted" : done.status === 403 ? "refused" : "unavailable") : null;
+  const verdict = replay
+    ? replayRow?.verdict
+    : done
+      ? done.lane === "free"
+        ? "free"
+        : done.status === 429
+          ? "throttled"
+          : done.status === 200
+            ? "admitted"
+            : done.status === 403
+              ? "refused"
+              : "unavailable"
+      : null;
   const reasons = replay ? replayRow?.reasons : done?.body.reasons;
   const txHash = replay ? replayRow?.txHash : done?.body.receipt?.txHash;
   const ccdexplorer = replay ? replayRow?.explorerUrl : done?.body.receipt?.explorer.ccdexplorer;
@@ -183,6 +196,16 @@ export function DoorClient() {
             <p className="font-serif text-5xl font-semibold tracking-wide text-ok sm:text-6xl">ADMITTED</p>
           ) : verdict === "refused" ? (
             <p className="font-serif text-5xl font-semibold tracking-wide text-no sm:text-6xl">REFUSED</p>
+          ) : verdict === "free" ? (
+            <>
+              <p className="font-serif text-4xl font-semibold tracking-wide text-warn sm:text-5xl">FREE TIER</p>
+              <p className="mt-2 text-base">No badge, so it gets the teaser: the title and the first paragraph. The full article is for the fast lane.</p>
+            </>
+          ) : verdict === "throttled" ? (
+            <>
+              <p className="font-serif text-4xl font-semibold tracking-wide text-no sm:text-5xl">FREE TIER USED</p>
+              <p className="mt-2 text-base">429. The free tier for this hour is used up. The answer explains how to take the fast lane.</p>
+            </>
           ) : verdict === "unavailable" ? (
             <p className="font-serif text-3xl font-semibold text-warn">Door closed</p>
           ) : (

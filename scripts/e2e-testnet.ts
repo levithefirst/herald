@@ -7,11 +7,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { httpTransport, visit, VISITORS } from "../lib/visitor";
 import { visitorSetupFromEnv } from "../lib/visitor-setup";
 
-const EXPECT: Record<string, { status: number; step: number | null }> = {
-  stranger: { status: 403, step: 1 },
-  revoked: { status: 403, step: 3 },
-  borrowed: { status: 403, step: 8 },
-  badged: { status: 200, step: null },
+// By check id, not step number, so renumbering steps never breaks the evidence run.
+const EXPECT: Record<string, { status: number[]; failedId: string | null; lane?: string[] }> = {
+  stranger: { status: [200, 429], failedId: null, lane: ["free", "throttled"] }, // free tier teaser, never the full article
+  revoked: { status: [403], failedId: "active" },
+  borrowed: { status: [403], failedId: "payer" },
+  badged: { status: [200], failedId: null, lane: ["fast"] },
 };
 
 async function main() {
@@ -31,10 +32,14 @@ async function main() {
     try {
       const r = await visit(v, httpTransport(url), setup);
       const b = r.final.body as { verdict?: string; reasons?: string[]; checks?: { step: number; status: string }[]; receipt?: { txHash?: string } };
-      const failed = b.checks?.find((c) => c.status === "fail")?.step ?? null;
-      const pass = r.final.status === EXPECT[v]!.status && failed === EXPECT[v]!.step;
+      const failedCheck = b.checks?.find((c) => c.status === "fail") as { step: number; id?: string } | undefined;
+      const failed = failedCheck?.step ?? null;
+      const lane = r.final.headers["x-herald-lane"] ?? "";
+      const e = EXPECT[v]!;
+      const fullText = typeof (b as { data?: { text?: string } }).data?.text === "string";
+      const pass = e.status.includes(r.final.status) && (failedCheck?.id ?? null) === e.failedId && (!e.lane || e.lane.includes(lane)) && (v === "badged" ? fullText : !fullText);
       ok &&= pass;
-      rows.push([v, String(r.final.status), (b.verdict ?? "").toUpperCase(), failed ? `step ${failed}` : "-", b.reasons?.join(" ") ?? "", b.receipt?.txHash ?? "-", pass ? "as expected" : "UNEXPECTED"]);
+      rows.push([v, String(r.final.status), (b.verdict ?? lane).toUpperCase(), failed ? `step ${failed}` : "-", b.reasons?.join(" ") ?? "", b.receipt?.txHash ?? "-", pass ? "as expected" : "UNEXPECTED"]);
     } catch (e) {
       ok = false;
       rows.push([v, "error", "", "", e instanceof Error ? e.message : String(e), "-", "UNEXPECTED"]);
