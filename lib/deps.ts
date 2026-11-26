@@ -1,5 +1,5 @@
 /** Wires the real registry, chain identity, ID proofs and card fetcher together for route handlers. */
-import { config } from "./config";
+import { config, parseTrustedRegistries } from "./config";
 import { registry } from "./registry";
 import { grpc } from "./chain";
 import { createIdpSource, createPersonSource, type IdentitySource } from "./identity";
@@ -28,8 +28,9 @@ export function personSource(): IdentitySource {
   return identity;
 }
 
-export function badgeDeps(): BadgeDeps {
-  return { registry: registry(), identity: personSource(), fetchCard: defaultCardFetcher, trusted: config().trustedRegistries };
+export function badgeDeps(trustedOverride?: string[]): BadgeDeps {
+  const trusted = trustedOverride?.length ? parseTrustedRegistries(trustedOverride.join(";")) : config().trustedRegistries;
+  return { registry: registry(), identity: personSource(), fetchCard: defaultCardFetcher, trusted };
 }
 
 import type { AttestDeps } from "./idattest";

@@ -22,7 +22,8 @@
     "mcp": "tsx scripts/mcp.ts",
     "e2e:testnet": "tsx scripts/e2e-testnet.ts",
     "prebuild": "tsx scripts/check-registry.ts",
-    "id:attest": "tsx scripts/id-attest.ts"
+    "id:attest": "tsx scripts/id-attest.ts",
+    "typecheck:door": "tsc -p packages/door"
   },
   "dependencies": {
     "@concordium/web-sdk": "12.1.0",
@@ -36,7 +37,8 @@
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@herald/door": "workspace:*"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
@@ -50,12 +52,5 @@
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "protobufjs",
-      "sharp"
-    ]
   }
 }

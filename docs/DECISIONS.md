@@ -65,3 +65,9 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     It would cost a sponsor transaction per attestation; I left it out until the rest is live. `anchorTx` stays null.
 19. **The parser fixture is a real ZK presentation from a throwaway seed** generated in the sandbox, with made-up
     values. It parses and its binding checks run, but it can't verify on chain because its credential doesn't exist.
+20. **`@herald/door` holds the policy and the adapters; the engine stays in the app.** The package (no dependencies) has
+    `heraldDoor()`, the Next.js wrapper, the Express middleware, lanes, free tier and log-only. The engine that talks to
+    the registry, Concordium ID and x402 is `lib/engine.ts`, the same `knock()` as before. `/api/crawl/[slug]` and the
+    `/door` demo runner both call the package; the old `/api/door/headline` still works for old links and evidence.
+21. **The publisher is paid, not Herald.** `/api/crawl/*` pays `HERALD_PUBLISHER_PAYTO_ADDRESS`; the facilitator routes
+    accept either payee (Herald's or the publisher's) and nothing else.

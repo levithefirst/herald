@@ -94,3 +94,12 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm test` (`test/idproof.test.ts`) | request building (incl. leap day), parsing a real presentation fixture, every binding failure (wrong badge in ResourceID, unknown/expired/reused nonce, stale/unfinalized/unknown block, credential not on owner account, weak statement), attest flow (stored, single use, nonce for another badge, on-chain failure, chain down = 503), step 6 source (none, expired, owner changed, re-verify failed, re-verify unknown) |
 | Live `/api/check/JyP9YVUwEXJHHMVD1FZNJ` on `next dev` before any attestation | steps 1 to 5 pass, step 6 refuses "Nobody has proved a real person stands behind this badge yet." |
 | `pnpm id:attest` from the sandbox with a throwaway seed | challenge issued, 3.1 KB proof built, attest answered 503 (no gRPC here). The real run is Grok Bot's HANDOFF step 4. |
+
+## Fix 2, `@herald/door` and the pay-per-crawl API (26 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm typecheck:door` (README snippet and Express example compile) | green, also a CI step |
+| `pnpm test` (`test/door-package.test.ts`, `test/articles.test.ts`) | engine gets price, payTo and resource; lanes and headers; Next and Express adapters; 404 JSON; logging failures never change the answer; five articles, slug path tricks refused, teaser vs full text |
+| Live on `next start`: `GET /api/crawl` | index with five articles and price |
+| Live: badged `GET /api/crawl/payer-binding` with the real badge `JyP9YVUwEXJHHMVD1FZNJ` | steps 1 to 5 pass against testnet, step 6 refuses until the owner proves 18+ |

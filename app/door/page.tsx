@@ -11,7 +11,7 @@ export default function Door() {
       <main id="main" className="mx-auto max-w-2xl px-4 pt-8 pb-16">
         <h1 className="font-serif text-3xl font-semibold sm:text-4xl">The door</h1>
         <p className="mt-2 text-text-2">
-          Four agents knock. Each run is live on Concordium testnet: real registry lookups, a real payment, real receipts. Pick one.
+          Four agents knock on a real article at The Herald Dispatch, a tiny publisher that charges AI crawlers per page. Each run is live on Concordium testnet: real registry lookups, a real Concordium ID proof, a real payment, real receipts. Pick one.
         </p>
         <DoorClient />
       </main>

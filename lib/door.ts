@@ -16,6 +16,8 @@ export interface DoorRequest {
   url: string;
   headers: Record<string, string | undefined>;
   source: string;
+  /** Per-route terms (from @herald/door options). Falls back to the deps' defaults. */
+  terms?: { payTo?: string; priceMicroCcd?: string; description?: string; produce?: () => Promise<unknown> };
 }
 
 export interface DoorResponse {
@@ -58,7 +60,10 @@ export function resetSeenPayments() {
 }
 
 export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Check) => void | Promise<void>): Promise<DoorResponse> {
-  const resource = deps.resources[req.resource];
+  const known = deps.resources[req.resource];
+  const resource = req.terms?.produce ? { description: req.terms.description ?? req.resource, produce: req.terms.produce } : known;
+  const payTo = req.terms?.payTo ?? deps.payTo;
+  const priceMicroCcd = req.terms?.priceMicroCcd ?? deps.priceMicroCcd;
   if (!resource) return { status: 404, headers: {}, body: { error: "no_such_resource", resources: Object.keys(deps.resources) }, receipt: null };
 
   const v = await runFreeChecks({ badge: req.headers["x-agent-badge"], cardUrl: req.headers["x-agent-card"] }, deps.badge, onCheck);
@@ -100,7 +105,7 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
 
   // 7. Payment required
   const rs = await deps.resourceServer().catch(() => null);
-  if (!rs || !deps.payTo) {
+  if (!rs || !payTo) {
     await add({ step: 7, id: "payment", status: "fail", detail: "Herald's payment desk isn't configured yet." });
     return {
       status: 503,
@@ -113,8 +118,8 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
   const requirements = await rs.buildPaymentRequirements({
     scheme: "exact",
     network: NETWORK,
-    payTo: deps.payTo,
-    price: { amount: deps.priceMicroCcd, asset: "CCD" },
+    payTo,
+    price: { amount: priceMicroCcd, asset: "CCD" },
     maxTimeoutSeconds: 300,
   });
   const resourceInfo = { url: req.url, description: resource.description, mimeType: "application/json", serviceName: "Herald" };
@@ -127,8 +132,8 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
       step: 7,
       id: "payment",
       status: "pass",
-      detail: `402: pay ${Number(deps.priceMicroCcd) / 1e6} CCD. The fee is sponsored by Herald.`,
-      evidence: { amountMicroCcd: deps.priceMicroCcd, asset: "CCD", network: NETWORK, feePayer: typeof feePayer === "string" ? feePayer : null },
+      detail: `402: pay ${Number(priceMicroCcd) / 1e6} CCD. The fee is sponsored by Herald.`,
+      evidence: { amountMicroCcd: priceMicroCcd, payTo, asset: "CCD", network: NETWORK, feePayer: typeof feePayer === "string" ? feePayer : null },
     });
     return {
       status: 402,

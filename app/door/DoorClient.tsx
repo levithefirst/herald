@@ -7,10 +7,10 @@ import { CheckList } from "@/components/CheckList";
 type Visitor = "stranger" | "revoked" | "borrowed" | "badged";
 
 const VISITORS: { id: Visitor; name: string; blurb: string }[] = [
-  { id: "stranger", name: "Stranger", blurb: "No badge at all" },
-  { id: "revoked", name: "Revoked", blurb: "Its owner pulled the badge" },
+  { id: "badged", name: "Badged crawler", blurb: "Registered, pays from its own wallet" },
+  { id: "revoked", name: "Revoked crawler", blurb: "Its owner pulled the badge" },
   { id: "borrowed", name: "Borrowed badge", blurb: "Someone else's badge, its own wallet" },
-  { id: "badged", name: "Badged", blurb: "Registered, pays from its own wallet" },
+  { id: "stranger", name: "Anonymous scraper", blurb: "No badge at all" },
 ];
 
 type Done = {
@@ -133,8 +133,8 @@ export function DoorClient() {
     <div className="mt-6">
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-text-2">
-          {status?.balances.badgedCcd != null ? <>Badged visitor: {status.balances.badgedCcd.toFixed(2)} CCD · </> : null}
-          {status?.balances.sponsorCcd != null ? <>Fee sponsor: {status.balances.sponsorCcd.toFixed(2)} CCD</> : null}
+          {status?.balances.badgedCcd != null ? <>Badged crawler: {status.balances.badgedCcd.toFixed(2)} testnet CCD · </> : null}
+          {status?.balances.sponsorCcd != null ? <>Fee sponsor: {status.balances.sponsorCcd.toFixed(2)} testnet CCD</> : null}
         </p>
         <label className="flex shrink-0 items-center gap-2 text-sm">
           <input type="checkbox" checked={replay} onChange={(e) => setReplay(e.target.checked)} className="h-4 w-4 accent-[var(--seal)]" />
@@ -164,7 +164,7 @@ export function DoorClient() {
 
       {status && !replay && Object.values(status.missing ?? {}).some((m) => m.length) ? (
         <p className="mt-4 rounded-md border border-divider px-3 py-2 text-sm text-text-2">
-          This deployment isn&apos;t connected to all the demo agents&apos; testnet accounts yet. The Stranger works now; the others light up once their accounts are in.
+          This deployment isn&apos;t connected to all the demo agents&apos; testnet accounts yet. The Anonymous scraper works now; the others light up once their accounts are in.
         </p>
       ) : null}
 

@@ -16,5 +16,6 @@ export function facilitatorOr503() {
 
 /** Herald's facilitator only sponsors payments to Herald's own payTo, so nobody else can spend the sponsor's fees. */
 export function payToAllowed(reqs: Record<string, unknown>): boolean {
-  return !!process.env.HERALD_PAYTO_ADDRESS && reqs.payTo === process.env.HERALD_PAYTO_ADDRESS;
+  const allowed = [process.env.HERALD_PAYTO_ADDRESS, process.env.HERALD_PUBLISHER_PAYTO_ADDRESS].filter(Boolean);
+  return typeof reqs.payTo === "string" && allowed.includes(reqs.payTo);
 }

@@ -78,7 +78,27 @@ curl https://<herald>/api/check/<badge>
 # 200 {"verdict":"pass", "idpName": "...", "checks": [...]}   or   403 {"verdict":"refused","reasons":[...]}
 ```
 
-Or send agents to the door and let Herald take the payment: `GET /api/door/headline` with `X-Agent-Badge`. You get `403` (refused), `402` (pay 1 CCD, fee sponsored), or `200` with the resource and a receipt.
+Or put the whole door in front of a route with `@herald/door` ([`packages/door`](packages/door)). This is the code that runs the demo publisher, [The Herald Dispatch](app/api/crawl/%5Bslug%5D/route.ts), and CI compiles it from [`packages/door/examples/next-route.ts`](packages/door/examples/next-route.ts):
+
+```ts
+import { heraldDoor } from "@herald/door";
+
+const door = heraldDoor({
+  engine: heraldEngine,            // Herald's engine: registry, Concordium ID, x402 (lib/engine.ts)
+  priceMicroCcd: 7_000_000,
+  payTo: "4dGmvZdx8Wyhj9VZ1h7err1ddyDsDoPUPKzbHdFKAdtK17sgy6",
+  mode: "enforce",                 // or "log-only"
+  freeTier: { perHour: 3 },        // unbadged visitors keep a free tier
+});
+
+export const GET = door.next(async (_req, ctx) => {
+  const a = await loadArticle((await ctx.params).slug);
+  return a && { name: `articles:${a.slug}`, description: a.title,
+    produce: async () => a, teaser: async () => ({ title: a.title, teaser: a.firstParagraph }) };
+});
+```
+
+The same door is available as Express middleware (`door.express(...)`, [`examples/express.ts`](packages/door/examples/express.ts)). Today the engine runs inside a Herald deployment (Node runtime, with a funded sponsor account); the package holds the policy and the adapters.
 
 ## What it costs, and how fast
 

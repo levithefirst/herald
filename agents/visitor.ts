@@ -1,6 +1,6 @@
 /**
  * CLI visitor agent. Knocks on a Herald door over HTTP, pays with x402 when asked.
- *   CONCORDIUM_NETWORK=testnet pnpm tsx agents/visitor.ts --as badged --url https://<herald>/api/door/headline
+ *   CONCORDIUM_NETWORK=testnet pnpm tsx agents/visitor.ts --as badged --url https://<herald>/api/crawl/payer-binding
  * Keys: VISITOR_<ROLE>_WALLET_EXPORT(_B64). Badges: VISITOR_BADGED_BADGE, VISITOR_REVOKED_BADGE. Prints public data only.
  */
 import { httpTransport, visit, VISITORS, type VisitorKind } from "../lib/visitor";

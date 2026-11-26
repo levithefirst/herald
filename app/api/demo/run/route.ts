@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { knock } from "@/lib/door";
-import { doorDeps } from "@/lib/door-deps";
+import { crawlDoor, resolveArticle } from "@/lib/crawl";
 import { visit, VISITORS, type Transport } from "@/lib/visitor";
 import { visitorSetupFromEnv } from "@/lib/visitor-setup";
 import { checkLimit, ipKey } from "@/lib/ratelimit";
@@ -10,6 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 90;
 
+const DEMO_SLUG = "payer-binding";
 const Body = z.object({ visitor: z.enum(VISITORS) });
 
 /**
@@ -29,11 +29,13 @@ export async function POST(req: Request) {
     async start(controller) {
       const send = (data: unknown) => controller.enqueue(enc.encode(`data: ${JSON.stringify(data)}\n\n`));
       send({ type: "start", visitor, remainingHour: limit.remainingHour });
-      const deps = doorDeps();
-      const url = new URL("/api/door/headline", req.url).toString();
+      const url = new URL(`/api/crawl/${DEMO_SLUG}`, req.url).toString();
+      const door = crawlDoor({ source: `demo:${visitor}`, onCheck: (check) => send({ type: "check", check }) });
+      const resource = resolveArticle(DEMO_SLUG)!;
+      // Same @herald/door handler the /api/crawl route uses, called in-process so each check can stream.
       const transport: Transport = async (headers) => {
-        const r = await knock({ resource: "headline", url, source: `demo:${visitor}`, headers }, deps, (check) => send({ type: "check", check }));
-        return { status: r.status, headers: Object.fromEntries(Object.entries(r.headers).map(([k, v]) => [k.toLowerCase(), v])), body: r.body };
+        const r = await door.handle({ url, headers, ip: "demo" }, resource);
+        return { status: r.status, headers: Object.fromEntries(Object.entries(r.headers).map(([k, v]) => [k.toLowerCase(), v])), body: r.body as Record<string, unknown> };
       };
       try {
         const r = await visit(visitor, transport, visitorSetupFromEnv(), (e) => send({ type: "event", event: e }));

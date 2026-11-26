@@ -14,6 +14,9 @@ importers:
       '@grpc/grpc-js':
         specifier: 1.14.7
         version: 1.14.7
+      '@herald/door':
+        specifier: workspace:*
+        version: link:packages/door
       '@neondatabase/serverless':
         specifier: 1.2.1
         version: 1.2.1
@@ -78,6 +81,8 @@ importers:
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@22.20.7)(vite@8.4.0(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
+
+  packages/door: {}
 
 packages:
 

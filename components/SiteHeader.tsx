@@ -12,6 +12,9 @@ export function SiteHeader({ dark = false }: { dark?: boolean }) {
           <Link href="/door" className="text-text no-underline hover:underline">
             Door
           </Link>
+          <Link href="/crawl" className="text-text no-underline hover:underline">
+            Dispatch
+          </Link>
           <Link href="/receipts" className="text-text no-underline hover:underline">
             Receipts
           </Link>

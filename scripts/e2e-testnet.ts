@@ -1,6 +1,6 @@
 /**
  * Live four-visitor run against a deployed Herald door. Needs the visitor keys and badges in env.
- *   CONCORDIUM_NETWORK=testnet pnpm e2e:testnet https://<herald>/api/door/headline
+ *   CONCORDIUM_NETWORK=testnet pnpm e2e:testnet https://<herald>/api/crawl/payer-binding
  * Prints a 4-row table and writes docs/evidence/e2e-<date>.md (public data only).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -19,7 +19,7 @@ async function main() {
     console.error("Refusing: set CONCORDIUM_NETWORK=testnet.");
     process.exit(2);
   }
-  const url = process.argv[2] ?? (process.env.HERALD_PUBLIC_URL ? `${process.env.HERALD_PUBLIC_URL.replace(/\/$/, "")}/api/door/headline` : "");
+  const url = process.argv[2] ?? (process.env.HERALD_PUBLIC_URL ? `${process.env.HERALD_PUBLIC_URL.replace(/\/$/, "")}/api/crawl/payer-binding` : "");
   if (!url) {
     console.error("usage: e2e-testnet.ts <door url>");
     process.exit(2);

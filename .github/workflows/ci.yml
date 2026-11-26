@@ -22,6 +22,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - name: README middleware snippet compiles
+        run: pnpm typecheck:door
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm check:secrets
