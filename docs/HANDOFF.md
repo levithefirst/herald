@@ -146,7 +146,7 @@ Herald as an MCP tool, CIS-8 linked Ethereum key, ZK "18+" gate. The core loop (
 
 ## Round 2 (Thu 26 Nov 2026, 9:20 PM WAT)
 
-Audits: Sensei 32/40, Promptah panel 0/6 for top 3, Tester 77/100. Claude Code prompt: `docs/FIX_PROMPT_R2.md`. Grok Bot prep: a legacy web3-id presentation (browser-wallet format) generated headless, saved as the public fixture `test/fixtures/legacy-vp-visitor-badged.json` (fixed test challenge, birthday not revealed); a local Ollama model (`qwen2.5:3b`, OpenAI-compatible API on 127.0.0.1:11434, box only) for a LIVE CLI agent run with no card.
+Audits: Sensei 32/40, Promptah panel 0/6 for top 3, Tester 77/100. Claude Code prompt: `docs/FIX_PROMPT_R2.md`. Grok Bot prep: a legacy web3-id presentation (browser-wallet format) generated headless, saved as the public fixture `test/fixtures/legacy-vp-visitor-badged.json` (fixed test challenge, birthday not revealed); a local Ollama model (`qwen2.5:3b`, OpenAI-compatible API on 127.0.0.1:11434, box only) for a LIVE CLI agent run with no card; tool calling checked. Start it with `OLLAMA_HOST=127.0.0.1:11434 nohup ~/.local/ollama/bin/ollama serve > ~/.local/ollama/serve.log 2>&1 &` if it isn't running (the Ollama registry download is blocked on this box; the model was built from the Hugging Face GGUF in `~/.local/ollama/models`).
 
 ## Grok Bot run after FIX_PROMPT, Thu 26 Nov 2026 (done)
 
