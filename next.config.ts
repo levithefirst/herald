@@ -8,7 +8,6 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   outputFileTracingIncludes: {
     "/.well-known/agent-card.json": ["./public/cards/**/*"],
-    "/cards/[file]": ["./public/cards/**/*"],
     "/agents": ["./docs/REGISTER.md"],
   },
 };

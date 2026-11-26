@@ -32,6 +32,8 @@ jobs:
       - run: pnpm check:secrets --history
       - run: pnpm brand:check
       - run: pnpm lint:copy
+      - name: CI-only sample card (proves verbatim serving)
+        run: pnpm tsx scripts/ci-sample-card.ts
       - run: pnpm build
       - name: No secret values in the client bundle
         run: |

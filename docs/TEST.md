@@ -25,3 +25,14 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Live `/api/check/JyP9YSCVSSoVnymrwPth6` (someone else's valid agent) | same | `200 pass`, steps 1 to 5 pass, step 6 `skip` (sandbox has no gRPC) |
 | Live revoked `JyP9U6SVHZgayqA5XfHfA` | same | `403`, step 3 "revoked by its owner" |
 | Live untrusted `KLLYYkKhESVcDPjy7nGZh` (contract 9999) | same | `403`, step 2 "registry I don't trust" |
+
+## M2 (26 Nov 2026)
+
+| Check | Command | Result |
+|---|---|---|
+| sign-and-send dry run, no key | `CONCORDIUM_NETWORK=testnet pnpm tsx scripts/sign-and-send.ts --file <recorded build_register> --dry-run` | contract `<12802,0>`, entrypoint `register`, max energy 30000, parameter 78 bytes |
+| Scripts refuse non-testnet | `pnpm tsx scripts/sign-and-send.ts …` without `CONCORDIUM_NETWORK` | exit 2, "Refusing to run" |
+| Update tx builds + signs with a throwaway key (not sent) | `pnpm test` (`test/signing.test.ts`) | green; mainnet payloads and other contracts refused |
+| Card is ERC-8004 + A2A, badge only in extensions, no trailing newline | `pnpm test` (`test/card.test.ts`) | green |
+| Served bytes == file bytes | CI-only sample card, `next start`, `pnpm tsx scripts/verify-served-cards.ts http://localhost:3100` | `/cards/ci-sample-v0.json` and `/.well-known/agent-card.json` both hash `a509fd57…` = file |
+| Live registration | Grok Bot, `docs/REGISTER.md` | waiting on accounts |
