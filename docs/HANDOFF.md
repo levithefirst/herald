@@ -144,6 +144,10 @@ The pinned cards live at the branch preview alias `herald-git-ccr-fa6a4ebd-3qac2
 Herald as an MCP tool, CIS-8 linked Ethereum key, ZK "18+" gate. The core loop (four visitors, payer binding, sponsored payment, explorer links, card-hash check) comes first and is done in code.
 
 
+## Round 2 (Thu 26 Nov 2026, 9:20 PM WAT)
+
+Audits: Sensei 32/40, Promptah panel 0/6 for top 3, Tester 77/100. Claude Code prompt: `docs/FIX_PROMPT_R2.md`. Grok Bot prep: a legacy web3-id presentation (browser-wallet format) generated headless, saved as the public fixture `test/fixtures/legacy-vp-visitor-badged.json` (fixed test challenge, birthday not revealed); a local Ollama model (`qwen2.5:3b`, OpenAI-compatible API on 127.0.0.1:11434, box only) for a LIVE CLI agent run with no card.
+
 ## Grok Bot run after FIX_PROMPT, Thu 26 Nov 2026 (done)
 
 Evidence: `docs/evidence/grokbot-run-2026-11-26-after-fixes.md`, `docs/evidence/e2e-2026-11-26-crawl.md`, `docs/evidence/agent-2026-11-26.md`.
