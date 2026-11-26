@@ -121,7 +121,7 @@ export const defaultCardFetcher: CardFetcher = async (url) => {
 };
 
 export interface BadgeDeps {
-  registry: Pick<RegistryClient, "checkBadge" | "getAgentWallet" | "agentOf" | "ownerOfKey">;
+  registry: Pick<RegistryClient, "checkBadge" | "getAgentWallet" | "agentOf" | "ownerOfKey"> & Partial<Pick<RegistryClient, "revokeTx">>;
   identity: IdentitySource;
   fetchCard: CardFetcher;
   trusted: { index: bigint; subindex: bigint }[];
@@ -149,6 +149,8 @@ export interface FreeVerdict {
 export interface BadgeInput {
   badge?: string | null;
   cardUrl?: string | null;
+  /** Where the badge came from, shown as step 1 evidence: "URL path", "query", or the header (default). */
+  source?: "URL path" | "query" | "X-Agent-Badge header";
 }
 
 // 60 s cache of the registry-derived facts per badge (respects the registry's rate limit).
@@ -198,7 +200,7 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
 
   // 1. Badge present
   let badgeStr = input.badge?.trim() || null;
-  let source = "X-Agent-Badge header";
+  let source: string = input.source ?? "X-Agent-Badge header";
   if (!badgeStr && input.cardUrl) {
     source = "X-Agent-Card";
     try {
@@ -274,7 +276,14 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
   v.tokenId = String(cb.token_id);
   v.ownerAccount = cb.on_chain.owner_account;
   if (cb.on_chain.status !== "Active" || cb.checks.status_active === false) {
-    return refuse(3, "active", REASONS.revoked, { tokenId: v.tokenId, status: cb.on_chain.status });
+    const revokeTx = deps.registry.revokeTx ? await deps.registry.revokeTx(v.tokenId).catch(() => null) : null;
+    return refuse(3, "active", REASONS.revoked, {
+      tokenId: v.tokenId,
+      status: cb.on_chain.status,
+      revokeTx,
+      ccdexplorer: revokeTx ? `https://ccdexplorer.io/testnet/transaction/${revokeTx}` : null,
+      registryEntry: `https://agent-registry-mcp.concordium.com/v1/badge-check/${parsed.short}`,
+    });
   }
   await push({ step: 3, id: "active", status: "pass", evidence: { tokenId: v.tokenId, status: cb.on_chain.status } });
 

@@ -146,3 +146,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm test` (`test/flood.test.ts`) | 50 badge-less requests write 0 receipt rows and bump the counter 50 times; a badged refusal is still a receipt; the demo's badge-less visitor keeps its replay row; replay for all four visitors resolves after a 1000-row flood; cursor pages walk the log with no repeats; fixed windows count per key; `apiLimit` answers 429 JSON with `Retry-After` |
 | Live on `next start`: 61 anonymous requests to `/api/door/headline` | 61st is `429`, `retry-after: 30`, JSON `rate_limited`; `/api/receipts` still empty (no rows written for badge-less refusals) |
 | Live `/api/demo/last?visitor=badged` with an empty store | the pinned first paid admission `bf32ec8e…a989` |
+
+## Fix 8, front door, BYO badge, copy and Tester's bugs (26 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `SMOKE_BASE=http://localhost:3100 pnpm test:smoke` (Playwright, also a CI step) | 12/12: JSON 404, B-7 `/api/check/` JSON 400, malformed badge JSON 400, B-2 unencoded CAIP-19 path and `?badge=`, B-3 step-1 source "URL path"/"query", `/` counter and REPLAY, B-6 "Paste a badge first", BYO badge shows 402 or a clear refusal, B-4 only the badged crawler pays, `/receipts` at 390 px no horizontal scroll, B-5 "0. Accounts" |
+| Screenshots 412×915 and 1440×900 | no horizontal scroll on any page |
+| `docs/ENCODE-COPY.md` | numbered list fixed (six steps, no orphan), description 227/280 characters |

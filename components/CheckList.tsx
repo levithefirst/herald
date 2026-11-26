@@ -35,8 +35,8 @@ function short(v: unknown): string {
   return /^[0-9a-f]{64}$/.test(s) ? `${s.slice(0, 10)}…${s.slice(-6)}` : s;
 }
 
-const LINK_KEYS = new Set(["ccdexplorer", "ccdscan", "attestation", "howToProve"]);
-const LINK_TEXT: Record<string, string> = { ccdexplorer: "CCDExplorer", ccdscan: "CCDScan", attestation: "Proof, re-verified live", howToProve: "How to prove it" };
+const LINK_KEYS = new Set(["ccdexplorer", "ccdscan", "attestation", "howToProve", "registryEntry"]);
+const LINK_TEXT: Record<string, string> = { ccdexplorer: "CCDExplorer", ccdscan: "CCDScan", attestation: "Proof, re-verified live", howToProve: "How to prove it", registryEntry: "Registry entry" };
 const HIDE_KEYS = new Set(["source", "chain", "badge"]);
 
 export function CheckList({ checks, steps = ALL_STEPS, running = false, compact = false }: { checks: Check[]; steps?: { step: number; label: string }[]; running?: boolean; compact?: boolean }) {

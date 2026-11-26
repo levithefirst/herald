@@ -320,6 +320,12 @@ export class RegistryClient {
     return AgentWalletSchema.parse(await this.callTool("get_agent_wallet", { token_id: String(tokenId) }));
   }
 
+  /** The tx hash of the agent's Revoked event, from agent_history, or null. */
+  async revokeTx(tokenId: string | number): Promise<string | null> {
+    const r = (await this.callTool("agent_history", { token_id: String(tokenId), limit: 50 })) as { events?: { event_name?: string; tx_hash?: string }[] };
+    return r.events?.filter((e) => e.event_name === "Revoked").at(-1)?.tx_hash ?? null;
+  }
+
   async agentOf(tokenId: string | number) {
     const r = await this.callTool("agent_of", { token_id: String(tokenId) });
     return r === null || r === "null" ? null : AgentRecordSchema.parse(r);

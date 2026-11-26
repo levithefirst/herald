@@ -56,6 +56,8 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           SCREENSHOT_BASE=http://localhost:3100 pnpm tsx scripts/screenshots.ts
+      - name: Smoke test (front door, BYO badge, receipts at 390 px, JSON 404s, Tester bugs)
+        run: SMOKE_BASE=http://localhost:3100 pnpm test:smoke
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Check } from "@/lib/badge";
 import { CheckList } from "@/components/CheckList";
 import { AgentPanel } from "./AgentPanel";
+import { ByoBadge } from "./ByoBadge";
 
 type Visitor = "stranger" | "revoked" | "borrowed" | "badged";
 
 const VISITORS: { id: Visitor; name: string; blurb: string }[] = [
-  { id: "badged", name: "Badged crawler", blurb: "Registered, pays from its own wallet" },
+  { id: "badged", name: "Badged crawler", blurb: "Registered, proved 18+, the only one that pays" },
   { id: "revoked", name: "Revoked crawler", blurb: "Its owner pulled the badge" },
-  { id: "borrowed", name: "Borrowed badge", blurb: "Someone else's badge, its own wallet" },
+  { id: "borrowed", name: "Borrowed badge", blurb: "Someone else's badge, its own wallet. Never pays." },
   { id: "stranger", name: "Anonymous scraper", blurb: "No badge at all" },
 ];
 
@@ -106,7 +107,9 @@ export function DoorClient() {
           } else if (msg.type === "event") {
             const e = msg.event as { type: string; amount?: string; from?: string; withPayment?: boolean; withPass?: boolean };
             const text =
-              e.type === "knock" ? (e.withPass ? "Knocking again with the pass it just bought." : e.withPayment ? "Knocking again, payment attached." : "Knocking.") : e.type === "payment_required" ? `Herald asks for ${Number(e.amount) / 1e6} CCD.` : `Signing a sponsored payment from ${e.from}.`;
+              e.type === "knock" ? (e.withPass ? "Knocking again with the pass it just bought." : e.withPayment ? "Knocking again, payment attached." : "Knocking.") : e.type === "payment_required" ? `Herald asks for ${Number(e.amount) / 1e6} CCD.` : e.from === "someone else's wallet"
+                    ? "Signing a sponsored payment from its own wallet (not the badge owner's). No money moves unless Herald accepts it."
+                    : "Signing a sponsored payment from its own wallet, the one its owner registered.";
             setLog((l) => [...l, text]);
           } else if (msg.type === "done") {
             setDone({ status: msg.status, lane: msg.lane, body: msg.body });
@@ -258,6 +261,7 @@ export function DoorClient() {
         </div>
       </section>
       <AgentPanel ready={!!status?.agent?.ready} liveModel={!!status?.agent?.liveModel} />
+      <ByoBadge />
       {status && !status.receiptsPersisted ? <p className="mt-3 text-xs text-warn">Receipts are kept in memory on this deployment: not persisted.</p> : null}
     </div>
   );

@@ -24,8 +24,14 @@ const FIRST_PAID: Receipt = {
   source: "demo:badged",
 };
 
+const KNOWN = [...VISITORS, "llm"] as const;
+
 async function last(v: string): Promise<Receipt | null> {
   try {
+    if (v === "llm") {
+      const [live, scripted] = await Promise.all([receipts().lastBySource("demo:llm"), receipts().lastBySource("demo:llm-scripted")]);
+      return [live, scripted].filter((x): x is Receipt => !!x).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null;
+    }
     return (await receipts().lastBySource(`demo:${v}`)) ?? (v === "badged" ? FIRST_PAID : null);
   } catch {
     return v === "badged" ? FIRST_PAID : null;
@@ -35,9 +41,9 @@ async function last(v: string): Promise<Receipt | null> {
 export async function GET(req: Request) {
   const one = new URL(req.url).searchParams.get("visitor");
   if (one) {
-    if (!(VISITORS as readonly string[]).includes(one)) return Response.json({ error: "bad_request", message: `visitor must be one of ${VISITORS.join(", ")}` }, { status: 400 });
+    if (!(KNOWN as readonly string[]).includes(one)) return Response.json({ error: "bad_request", message: `visitor must be one of ${KNOWN.join(", ")}` }, { status: 400 });
     return Response.json({ visitor: one, last: await last(one) }, { headers: { "cache-control": "no-store" } });
   }
-  const entries = await Promise.all(VISITORS.map(async (v) => [v, await last(v)] as const));
+  const entries = await Promise.all(KNOWN.map(async (v) => [v, await last(v)] as const));
   return Response.json({ last: Object.fromEntries(entries) }, { headers: { "cache-control": "no-store" } });
 }

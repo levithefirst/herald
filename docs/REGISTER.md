@@ -32,7 +32,7 @@ Roles: `herald` (HERALD_OWNER), `badged` (VISITOR_BADGED), `revoked` (VISITOR_RE
 
 `BASE` below is the deployment that hosts the cards, e.g. `https://herald-xxxx.vercel.app`. It must be publicly reachable (Deployment Protection off for that deployment, or a public alias) so the registry can fetch and hash the cards.
 
-### 0. Accounts (Grok Bot)
+### 0. Accounts
 
 Create five throwaway testnet accounts in the Concordium wallet with the test Identity Provider, fund each from the testnet faucet, and export each as a wallet export JSON. Herald owner also receives payments (`HERALD_PAYTO_ADDRESS`), or use a sixth account.
 

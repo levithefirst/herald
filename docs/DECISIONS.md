@@ -106,3 +106,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     `Retry-After`. Badge-less refusals are counted in `herald_counters` instead of written as receipts (the demo
     runner's own badge-less visitor still writes one, so its REPLAY works). `/api/demo/last?visitor=` is one indexed
     lookup by source, and the badged visitor falls back to the pinned first paid admission. `/receipts` pages by cursor.
+34. **`/` opens on the door.** The dark "hall" panel replays the last real run of each visitor (labelled REPLAY, cycling
+    unless you pick one, still under reduced motion) and shows a live counter from receipts plus counted badge-less
+    refusals. The pitch and the badge checker sit below. The page keeps one `h1` (visually hidden) for structure.
+35. **`/api/check` is an optional catch-all** (`[[...badge]]`): short form, unencoded CAIP-19 in the path, or `?badge=`.
+    Malformed badges are a JSON 400. `skipTrailingSlashRedirect` plus `app/api/[...rest]` make every unknown or odd
+    `/api/*` path answer JSON, never HTML or a 308.
+36. **Revoked refusals link to the revoke transaction** (from `agent_history`) and to the registry's badge-check entry.

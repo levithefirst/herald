@@ -30,6 +30,8 @@ export interface ReceiptStore {
   countSince(sinceIso: string, sourcePrefix: string): Promise<number>;
   /** Newest receipt with exactly this source (indexed lookup, so a flood of other rows can't evict it). */
   lastBySource(source: string): Promise<Receipt | null>;
+  /** All-time totals for the live counter: admitted, refused, newest receipt time. */
+  stats(): Promise<{ admitted: number; refused: number; lastAt: string | null }>;
   /** Cursor page, newest first. Cursor is the last row's `${at}|${id}`. */
   page(limit: number, cursor?: string | null): Promise<{ rows: Receipt[]; next: string | null }>;
 }
@@ -66,6 +68,9 @@ export class MemoryReceiptStore implements ReceiptStore {
   }
   async lastBySource(source: string) {
     return this.lastSource.get(source) ?? null;
+  }
+  async stats() {
+    return { admitted: this.rows.filter((r) => r.verdict === "admitted").length, refused: this.rows.filter((r) => r.verdict === "refused").length, lastAt: this.rows[0]?.at ?? null };
   }
   async page(limit: number, cursor?: string | null) {
     const c = parseCursor(cursor);
@@ -143,6 +148,13 @@ export class NeonReceiptStore implements ReceiptStore {
     const sql = await this.sql();
     const rows = await sql`select * from herald_receipts where source = ${source} order by at desc limit 1`;
     return rows[0] ? fromRow(rows[0]) : null;
+  }
+
+  async stats() {
+    await this.init();
+    const sql = await this.sql();
+    const r = (await sql`select count(*) filter (where verdict = 'admitted')::int as admitted, count(*) filter (where verdict = 'refused')::int as refused, max(at) as last_at from herald_receipts`)[0] as { admitted: number; refused: number; last_at: string | null } | undefined;
+    return { admitted: Number(r?.admitted ?? 0), refused: Number(r?.refused ?? 0), lastAt: r?.last_at ? new Date(r.last_at).toISOString() : null };
   }
 
   async page(limit: number, cursor?: string | null) {

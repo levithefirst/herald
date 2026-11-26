@@ -16,13 +16,19 @@ export function BadgeChecker({ example }: { example?: string }) {
   async function check(e: React.FormEvent) {
     e.preventDefault();
     const b = badge.trim();
-    if (!b) return;
+    if (!b) {
+      setResult(null);
+      setError("Paste a badge first.");
+      return;
+    }
     setBusy(true);
     setError(null);
     setResult(null);
     try {
-      const res = await fetch(`/api/check/${encodeURIComponent(b)}`);
-      setResult((await res.json()) as Result);
+      const res = await fetch(`/api/check?badge=${encodeURIComponent(b)}`);
+      const j = await res.json();
+      if (res.status === 400) setError(j.message ?? "That isn't a valid badge.");
+      else setResult(j as Result);
     } catch {
       setError("Couldn't reach Herald. Try again.");
     } finally {

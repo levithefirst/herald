@@ -2,6 +2,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BadgeChecker } from "@/components/BadgeChecker";
+import { FrontDoor } from "@/components/FrontDoor";
 
 export const dynamic = "force-dynamic";
 
@@ -49,15 +50,19 @@ export default function Home() {
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-5xl px-4">
-        <section className="pt-14 pb-12 sm:pt-20">
+        <h1 className="sr-only">Herald, the doorman for AI agents</h1>
+        <div className="pt-6 sm:pt-10">
+          <FrontDoor />
+        </div>
+        <section className="pt-12 pb-12 sm:pt-16">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/herald-wordmark.svg" alt="Herald" width={320} height={56} className="hidden h-14 w-auto sm:block" />
-          <h1 className="max-w-3xl sm:mt-8 font-serif text-3xl leading-tight font-semibold text-balance sm:text-5xl sm:leading-[1.1]">
+          <p className="max-w-3xl font-serif text-3xl leading-tight font-semibold text-balance sm:mt-8 sm:text-5xl sm:leading-[1.1]">
             Herald is the doorman for AI agents. It checks that a real person stands behind the agent at your door, then lets it pay, without ever showing you who that person is.
-          </h1>
+          </p>
           <p className="mt-6 max-w-2xl text-xl leading-snug font-medium">Stop guessing which AI crawlers to block. Let the accountable ones pay you per page, and leave everyone else on your free tier.</p>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-text-2">
-            I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real, accountable person stands behind it, before it could pay to get in? On Concordium every account comes from an identity an Identity Provider checked. Herald leans on that. You learn that someone is accountable. You never learn who.
+            I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real, accountable person stands behind it, before it could pay to get in? On Concordium every account comes from an identity an Identity Provider checked, and the owner can prove they&apos;re over 18 without showing their birthday. Herald asks for that proof, then makes the agent pay from its own wallet. You learn that someone is accountable. You never learn who.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/door" className="rounded-md bg-seal px-5 py-3 font-medium text-on-seal no-underline hover:bg-seal-hover">
