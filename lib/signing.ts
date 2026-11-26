@@ -74,10 +74,55 @@ export interface SendResult {
   blockHash: string;
 }
 
-export async function signAndSend(b: BuilderOutput, wallet: { address: AccountAddress.Type; signer: AccountSigner }, client: ConcordiumGRPCNodeClient): Promise<SendResult> {
+const WALLET_PROXY = process.env.CONCORDIUM_WALLET_PROXY_URL || "https://wallet-proxy.testnet.concordium.com";
+
+/** True when transactions should go through the testnet wallet-proxy REST API instead of gRPC
+ * (for operator boxes whose egress blocks gRPC on port 20000). */
+export function useWalletProxy() {
+  return process.env.CONCORDIUM_SUBMIT_VIA === "wallet-proxy";
+}
+
+/** Same as signAndSend, but nonce, submission and finalization go through the testnet wallet-proxy. */
+export async function signAndSendViaWalletProxy(b: BuilderOutput, wallet: { address: AccountAddress.Type; signer: AccountSigner }): Promise<SendResult> {
+  if (!WALLET_PROXY.includes("testnet")) throw new Error("refusing: wallet-proxy fallback is testnet only");
+  const n = await fetch(`${WALLET_PROXY}/v0/accNonce/${wallet.address.address}`);
+  if (!n.ok) throw new Error(`wallet-proxy nonce lookup failed: ${n.status}`);
+  const { nonce } = (await n.json()) as { nonce: number };
+  const tx = buildUpdate(b, wallet.address, SequenceNumber.create(BigInt(nonce)));
+  const finalized = await Transaction.signAndFinalize(tx, wallet.signer);
+  const raw = Transaction.serializeBlockItem(finalized);
+  const r = await fetch(`${WALLET_PROXY}/v0/submitRawTransaction`, { method: "PUT", body: Buffer.from(raw) });
+  const text = await r.text();
+  if (!r.ok) throw new Error(`wallet-proxy submit failed: ${r.status} ${text.slice(0, 200)}`);
+  const txHash = (JSON.parse(text) as { submissionId: string }).submissionId;
+  const deadline = Date.now() + 120_000;
+  for (;;) {
+    const st = (await (await fetch(`${WALLET_PROXY}/v0/submissionStatus/${txHash}`)).json()) as {
+      status: string; outcome?: string; rejectReason?: unknown; blockHashes?: string[];
+    };
+    if (st.status === "finalized") {
+      const links = explorerTx(txHash);
+      const rejected = st.outcome !== "success";
+      return {
+        txHash,
+        explorerUrl: links.ccdexplorer,
+        ccdscanUrl: links.ccdscan,
+        outcome: rejected ? "rejected" : "success",
+        rejectReason: rejected ? JSON.stringify(st.rejectReason ?? st.outcome) : undefined,
+        blockHash: st.blockHashes?.[0] ?? "",
+      };
+    }
+    if (st.status === "absent" && Date.now() > deadline - 100_000) throw new Error(`transaction ${txHash} not found by wallet-proxy`);
+    if (Date.now() > deadline) throw new Error(`timed out waiting for ${txHash} to finalize`);
+    await new Promise((res) => setTimeout(res, 2_000));
+  }
+}
+
+export async function signAndSend(b: BuilderOutput, wallet: { address: AccountAddress.Type; signer: AccountSigner }, client?: ConcordiumGRPCNodeClient): Promise<SendResult> {
   if (b.sender && b.sender !== wallet.address.address) {
     throw new Error(`refusing: payload was built for sender ${b.sender} but the loaded wallet is ${wallet.address.address}`);
   }
+  if (useWalletProxy() || !client) return signAndSendViaWalletProxy(b, wallet);
   const { nonce } = await client.getNextAccountNonce(wallet.address);
   const tx = buildUpdate(b, wallet.address, nonce);
   const finalized = await Transaction.signAndFinalize(tx, wallet.signer);
