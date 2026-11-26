@@ -1,0 +1,228 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { Check } from "@/lib/badge";
+import { CheckList } from "@/components/CheckList";
+
+type Visitor = "stranger" | "revoked" | "borrowed" | "badged";
+
+const VISITORS: { id: Visitor; name: string; blurb: string }[] = [
+  { id: "stranger", name: "Stranger", blurb: "No badge at all" },
+  { id: "revoked", name: "Revoked", blurb: "Its owner pulled the badge" },
+  { id: "borrowed", name: "Borrowed badge", blurb: "Someone else's badge, its own wallet" },
+  { id: "badged", name: "Badged", blurb: "Registered, pays from its own wallet" },
+];
+
+type Done = {
+  status: number;
+  body: {
+    verdict?: string;
+    reasons?: string[];
+    idpName?: string | null;
+    receipt?: { txHash: string; explorer: { ccdexplorer: string; ccdscan: string }; feePaidByYou: string; idpName: string | null };
+    data?: { fact?: string };
+  };
+};
+
+type Status = { missing: Record<Visitor, string[]>; facilitator: boolean; balances: { badgedCcd: number | null; sponsorCcd: number | null }; receiptsPersisted: boolean };
+
+type ReplayRow = { at: string; verdict: "admitted" | "refused"; reasons: string[]; checks: Check[]; txHash: string | null; explorerUrl: string | null; idpName: string | null };
+
+export function DoorClient() {
+  const [visitor, setVisitor] = useState<Visitor | null>(null);
+  const [checks, setChecks] = useState<Check[]>([]);
+  const [log, setLog] = useState<string[]>([]);
+  const [done, setDone] = useState<Done | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [running, setRunning] = useState(false);
+  const [status, setStatus] = useState<Status | null>(null);
+  const [replay, setReplay] = useState(false);
+  const [lastRuns, setLastRuns] = useState<Record<string, ReplayRow | null>>({});
+  const verdictRef = useRef<HTMLDivElement>(null);
+
+  async function loadStatus() {
+    try {
+      setStatus((await (await fetch("/api/demo/status", { cache: "no-store" })).json()) as Status);
+    } catch {
+      /* status is optional */
+    }
+  }
+  useEffect(() => {
+    fetch("/api/demo/status", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: Status) => setStatus(d))
+      .catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    if (!replay) return;
+    fetch("/api/demo/last", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { last: Record<string, ReplayRow | null> }) => setLastRuns(d.last ?? {}))
+      .catch(() => setLastRuns({}));
+  }, [replay]);
+
+  async function run(v: Visitor) {
+    setVisitor(v);
+    setChecks([]);
+    setLog([]);
+    setDone(null);
+    setError(null);
+    if (replay) return;
+    if (status?.missing?.[v]?.length) {
+      setError("This visitor isn't set up on this deployment yet. Its testnet account or badge is missing.");
+      return;
+    }
+    setRunning(true);
+    try {
+      const res = await fetch("/api/demo/run", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ visitor: v }) });
+      if (!res.ok || !res.body) {
+        const j = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(j.error ?? `The run couldn't start (HTTP ${res.status}).`);
+        return;
+      }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      for (;;) {
+        const { value, done: end } = await reader.read();
+        if (end) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          const chunk = buf.slice(0, i);
+          buf = buf.slice(i + 2);
+          const line = chunk.split("\n").find((l) => l.startsWith("data: "));
+          if (!line) continue;
+          const msg = JSON.parse(line.slice(6));
+          if (msg.type === "check") {
+            const c = msg.check as Check;
+            // The paid retry re-runs steps 1 to 6 (cached). Keep one row per step, newest wins.
+            setChecks((prev) => [...prev.filter((p) => p.step !== c.step), c].sort((a, b) => a.step - b.step));
+          } else if (msg.type === "event") {
+            const e = msg.event as { type: string; amount?: string; from?: string; withPayment?: boolean };
+            const text =
+              e.type === "knock" ? (e.withPayment ? "Knocking again, payment attached." : "Knocking.") : e.type === "payment_required" ? `Herald asks for ${Number(e.amount) / 1e6} CCD.` : `Signing a sponsored payment from ${e.from}.`;
+            setLog((l) => [...l, text]);
+          } else if (msg.type === "done") {
+            setDone({ status: msg.status, body: msg.body });
+          } else if (msg.type === "error") {
+            setError(msg.message);
+          }
+        }
+      }
+    } catch {
+      setError("The connection dropped. Try again.");
+    } finally {
+      setRunning(false);
+      void loadStatus();
+      verdictRef.current?.focus({ preventScroll: true });
+    }
+  }
+
+  const replayRow = replay && visitor ? lastRuns[visitor] : null;
+  const shownChecks = replay ? (replayRow?.checks ?? []) : checks;
+  const verdict = replay ? replayRow?.verdict : done ? (done.status === 200 ? "admitted" : done.status === 403 ? "refused" : "unavailable") : null;
+  const reasons = replay ? replayRow?.reasons : done?.body.reasons;
+  const txHash = replay ? replayRow?.txHash : done?.body.receipt?.txHash;
+  const ccdexplorer = replay ? replayRow?.explorerUrl : done?.body.receipt?.explorer.ccdexplorer;
+  const ccdscan = txHash ? `https://testnet.ccdscan.io/?dcount=1&dentity=transaction&dhash=${txHash}` : null;
+  const idp = replay ? replayRow?.idpName : (done?.body.receipt?.idpName ?? done?.body.idpName);
+
+  return (
+    <div className="mt-6">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm text-text-2">
+          {status?.balances.badgedCcd != null ? <>Badged visitor: {status.balances.badgedCcd.toFixed(2)} CCD · </> : null}
+          {status?.balances.sponsorCcd != null ? <>Fee sponsor: {status.balances.sponsorCcd.toFixed(2)} CCD</> : null}
+        </p>
+        <label className="flex shrink-0 items-center gap-2 text-sm">
+          <input type="checkbox" checked={replay} onChange={(e) => setReplay(e.target.checked)} className="h-4 w-4 accent-[var(--seal)]" />
+          Replay last run
+        </label>
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Choose a visitor">
+        {VISITORS.map((v) => {
+          const missing = status?.missing?.[v.id] ?? [];
+          const selected = visitor === v.id;
+          return (
+            <button
+              key={v.id}
+              onClick={() => run(v.id)}
+              disabled={running}
+              aria-pressed={selected}
+              className={`min-h-[76px] rounded-lg border p-3 text-left transition-colors disabled:opacity-60 ${selected ? "border-seal bg-surface-2" : "border-border bg-surface hover:bg-surface-2"}`}
+            >
+              <span className="block font-medium">{v.name}</span>
+              <span className="mt-0.5 block text-sm text-text-2">{v.blurb}</span>
+              {!replay && missing.length ? <span className="mt-1 block text-xs text-warn">Not set up yet</span> : null}
+            </button>
+          );
+        })}
+      </div>
+
+      {replay ? (
+        <p className="mt-4 rounded-md border border-warn px-3 py-2 text-sm text-warn">
+          <strong>REPLAY.</strong> You&apos;re looking at the last real run{replayRow ? ` from ${new Date(replayRow.at).toLocaleString()}` : ""}, not a live one.
+        </p>
+      ) : null}
+
+      <section aria-labelledby="verdict-h" className="mt-6 rounded-xl border border-divider bg-surface p-4 sm:p-6">
+        <div ref={verdictRef} tabIndex={-1} className="min-h-[124px] outline-none" aria-live="polite">
+          <h2 id="verdict-h" className="sr-only">
+            Verdict
+          </h2>
+          {verdict === "admitted" ? (
+            <p className="font-serif text-5xl font-semibold tracking-wide text-ok sm:text-6xl">ADMITTED</p>
+          ) : verdict === "refused" ? (
+            <p className="font-serif text-5xl font-semibold tracking-wide text-no sm:text-6xl">REFUSED</p>
+          ) : verdict === "unavailable" ? (
+            <p className="font-serif text-3xl font-semibold text-warn">Door closed</p>
+          ) : (
+            <p className="font-serif text-3xl font-semibold text-text-2">{running ? "Checking…" : replay && visitor && !replayRow ? "No real run yet" : "Waiting for a knock"}</p>
+          )}
+          {reasons?.length ? <p className="mt-2 text-base">{reasons.join(" ")}</p> : null}
+          {verdict === "admitted" ? (
+            <div className="mt-2 space-y-1 text-sm text-text-2">
+              <p>Fee paid by you: {replay ? "0 CCD (sponsored)" : (done?.body.receipt?.feePaidByYou ?? "0 CCD")}</p>
+              <p>Who stands behind this agent: a person verified by {idp ?? "a Concordium Identity Provider"}. Herald never learns who.</p>
+              {done?.body.data?.fact ? <p>What it got: {done.body.data.fact}</p> : null}
+            </div>
+          ) : null}
+          {txHash ? (
+            <p className="mt-3 font-mono text-xs break-all text-text-2">
+              tx {txHash}
+              <br />
+              {ccdexplorer ? (
+                <a href={ccdexplorer} target="_blank" rel="noreferrer">
+                  CCDExplorer
+                </a>
+              ) : null}
+              {" · "}
+              {ccdscan ? (
+                <a href={ccdscan} target="_blank" rel="noreferrer">
+                  CCDScan
+                </a>
+              ) : null}
+            </p>
+          ) : null}
+          {error ? <p className="mt-2 text-sm text-no">{error}</p> : null}
+        </div>
+
+        {log.length && !replay ? (
+          <ol className="mt-4 border-t border-divider pt-3 text-sm text-text-2">
+            {log.map((l, i) => (
+              <li key={i}>{l}</li>
+            ))}
+          </ol>
+        ) : null}
+
+        <div className="mt-4 border-t border-divider pt-4">
+          <CheckList checks={shownChecks} running={running} />
+        </div>
+      </section>
+      {status && !status.receiptsPersisted ? <p className="mt-3 text-xs text-warn">Receipts are kept in memory on this deployment: not persisted.</p> : null}
+    </div>
+  );
+}

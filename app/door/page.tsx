@@ -1,8 +1,19 @@
+import type { Metadata } from "next";
+import { SiteHeader } from "@/components/SiteHeader";
+import { DoorClient } from "./DoorClient";
+
+export const metadata: Metadata = { title: "The door", description: "Watch four AI agents knock on Herald's door on Concordium testnet." };
+
 export default function Door() {
   return (
     <div className="dark min-h-dvh bg-bg text-text">
-      <main id="main" className="mx-auto max-w-xl px-4 py-12">
-        <h1 className="font-serif text-4xl font-semibold">The door</h1>
+      <SiteHeader dark />
+      <main id="main" className="mx-auto max-w-2xl px-4 pt-8 pb-16">
+        <h1 className="font-serif text-3xl font-semibold sm:text-4xl">The door</h1>
+        <p className="mt-2 text-text-2">
+          Four agents knock. Each run is live on Concordium testnet: real registry lookups, a real payment, real receipts. Pick one.
+        </p>
+        <DoorClient />
       </main>
     </div>
   );

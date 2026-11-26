@@ -7,13 +7,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    # CI holds no secrets. Dummy values only, used to prove they never reach the client bundle.
+    timeout-minutes: 25
     env:
       CONCORDIUM_NETWORK: testnet
-      HERALD_ADMIN_TOKEN: dummy-admin-token-ci-7f3a
-      DATABASE_URL: postgres://ci:dummy-db-password-ci-9b1c@localhost/ci # check-secrets:allow (dummy)
-      FACILITATOR_SPONSOR_WALLET_EXPORT_B64: ZHVtbXktc3BvbnNvci1leHBvcnQtY2k=
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
@@ -34,19 +30,27 @@ jobs:
       - run: pnpm lint:copy
       - name: CI-only sample card (proves verbatim serving)
         run: pnpm tsx scripts/ci-sample-card.ts
-      - run: pnpm build
+      # CI holds no secrets. These dummy values exist only to prove none of them reach the client bundle.
+      - name: Build with dummy secrets
+        run: pnpm build
+        env:
+          HERALD_ADMIN_TOKEN: dummy-admin-token-ci-7f3a
+          DATABASE_URL: postgres://ci:dummy-db-password-ci-9b1c@localhost/ci # check-secrets:allow (dummy)
+          FACILITATOR_SPONSOR_WALLET_EXPORT_B64: ZHVtbXktc3BvbnNvci1leHBvcnQtY2k=
+          VISITOR_BADGED_WALLET_EXPORT_B64: ZHVtbXktYmFkZ2VkLWV4cG9ydC1jaQ==
       - name: No secret values in the client bundle
         run: |
-          for v in dummy-admin-token-ci-7f3a dummy-db-password-ci-9b1c ZHVtbXktc3BvbnNvci1leHBvcnQtY2k; do
-            if grep -rq "$v" .next/static; then echo "secret value leaked into .next/static"; exit 1; fi
+          for v in dummy-admin-token-ci-7f3a dummy-db-password-ci-9b1c ZHVtbXktc3BvbnNvci1leHBvcnQtY2k ZHVtbXktYmFkZ2VkLWV4cG9ydC1jaQ; do
+            if grep -rq "$v" .next/static; then echo "secret value leaked into .next/static: $v"; exit 1; fi
           done
           echo "client bundle clean"
-      - name: Served card bytes equal the file bytes
+      - name: Start the production server
         run: |
-          pnpm start -p 3100 & 
+          pnpm start -p 3100 &
           for i in $(seq 1 30); do curl -sf http://localhost:3100/api/health/live >/dev/null && break; sleep 1; done
-          pnpm tsx scripts/verify-served-cards.ts http://localhost:3100
-      - name: Screenshots at 412x915 and 1440x900
+      - name: Served card bytes equal the file bytes
+        run: pnpm tsx scripts/verify-served-cards.ts http://localhost:3100
+      - name: Screenshots at 412x915 and 1440x900 (fails on horizontal scroll)
         run: |
           pnpm exec playwright install --with-deps chromium
           SCREENSHOT_BASE=http://localhost:3100 pnpm tsx scripts/screenshots.ts

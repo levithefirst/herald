@@ -1,0 +1,49 @@
+import { z } from "zod";
+import { knock } from "@/lib/door";
+import { doorDeps } from "@/lib/door-deps";
+import { visit, VISITORS, type Transport } from "@/lib/visitor";
+import { visitorSetupFromEnv } from "@/lib/visitor-setup";
+import { checkLimit, ipKey } from "@/lib/ratelimit";
+import { config } from "@/lib/config";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 90;
+
+const Body = z.object({ visitor: z.enum(VISITORS) });
+
+/**
+ * Server-side demo runner. Streams each check as it actually resolves (server-sent events).
+ * Same visit() code as the CLI; the transport calls the same knock() the HTTP door route calls.
+ */
+export async function POST(req: Request) {
+  config();
+  const parsed = Body.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: "visitor must be one of " + VISITORS.join(", ") }, { status: 400 });
+  const visitor = parsed.data.visitor;
+  const limit = await checkLimit(ipKey(req));
+  if (!limit.ok) return Response.json({ error: limit.reason }, { status: 429, headers: { "retry-after": String(limit.retryAfter) } });
+
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (data: unknown) => controller.enqueue(enc.encode(`data: ${JSON.stringify(data)}\n\n`));
+      send({ type: "start", visitor, remainingHour: limit.remainingHour });
+      const deps = doorDeps();
+      const url = new URL("/api/door/headline", req.url).toString();
+      const transport: Transport = async (headers) => {
+        const r = await knock({ resource: "headline", url, source: `demo:${visitor}`, headers }, deps, (check) => send({ type: "check", check }));
+        return { status: r.status, headers: Object.fromEntries(Object.entries(r.headers).map(([k, v]) => [k.toLowerCase(), v])), body: r.body };
+      };
+      try {
+        const r = await visit(visitor, transport, visitorSetupFromEnv(), (e) => send({ type: "event", event: e }));
+        send({ type: "done", status: r.final.status, body: r.final.body });
+      } catch (e) {
+        send({ type: "error", message: e instanceof Error ? e.message : "the run failed" });
+      } finally {
+        controller.close();
+      }
+    },
+  });
+  return new Response(stream, { headers: { "content-type": "text/event-stream", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });
+}

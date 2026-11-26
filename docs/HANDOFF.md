@@ -6,6 +6,7 @@ Kept current after every milestone. Public data only. Never paste a key, export 
 
 - M0: Next.js 16 + Tailwind 4 skeleton, brand tokens, fonts, brand files vectorized from the supplied logo, `.gitignore`, `.env.example`, `check:secrets`, CI, testnet-only config, MIT licence.
 - M1: registry client with zod schemas and 429 retry, tools/list drift check, badge pipeline (steps 1 to 6), `/api/check/{badge}` live against testnet, `/api/health`.
+- M4: `/` (vellum), `/door` (hall, streamed checks, REPLAY toggle, balances), `/receipts`, `/agents`, demo runner `POST /api/demo/run` with per-IP and daily limits, `/api/demo/status`, `/api/demo/last`.
 - M3: in-process x402 facilitator (sponsor = Herald's testnet account), door `/api/door/headline` with all 10 steps, payer binding, receipts (Neon or labelled in-memory), visitor CLI `agents/visitor.ts`, `pnpm e2e:testnet`, `/api/admin/selftest` for gRPC checks inside the deployment.
 - M2: card composition (ERC-8004 + A2A), versioned `public/cards/`, verbatim card route, signing scripts (`build-card`, `register-agent`, `pin-card`, `set-agent-wallet`, `revoke-agent`, `sign-and-send`) with dry-run and out-payload modes, `docs/REGISTER.md`.
 
@@ -74,6 +75,8 @@ Wallet exports: every `*_WALLET_EXPORT` accepts a file path; every `*_WALLET_EXP
 ## Waiting on levithefirst
 
 1. Approve the one public exception: the Vercel deployment that hosts `/.well-known/agent-card.json` and `/cards/*` needs Deployment Protection off (or a public alias) so the registry can hash the cards. Until then everything is built and tested against recorded fixtures.
+
+6. Run Lighthouse (mobile) against the preview for `/` and `/door` and paste the four scores into `docs/TEST.md`. Local runs: a11y/BP/SEO 100, performance 83 to 94 (sandbox CPU noise).
 
 ## Things that need levithefirst's explicit OK
 

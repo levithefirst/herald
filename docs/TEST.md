@@ -49,3 +49,14 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Live door, no badge | `curl localhost:3100/api/door/headline` on `next start` | 403 refused step 1, receipt written (in-memory, `persisted: false`) |
 | Live door, valid badge, no sponsor key | same with `X-Agent-Badge: JyP9YSCVSSoVnymrwPth6` | steps 1 to 5 pass, 6 skip (no gRPC in sandbox), 7 fail: 503 "payment desk isn't configured yet". Never a free pass. |
 | Live four-visitor run on testnet | `CONCORDIUM_NETWORK=testnet pnpm e2e:testnet https://<preview>/api/door/headline` | waiting on Grok Bot (accounts, keys, deployment) |
+
+## M4 (26 Nov 2026)
+
+| Check | Command | Result |
+|---|---|---|
+| Pages render, no horizontal scroll at 412 px | `SCREENSHOT_BASE=http://localhost:3100 pnpm tsx scripts/screenshots.ts` | `/`, `/door`, `/receipts`, `/agents` at 412×915 and 1440×900, all ok (also runs in CI, uploaded as artifacts) |
+| `/door` streams a live run in a browser | Playwright at 412×915, click "Stranger" | checks stream in, verdict REFUSED "No badge. Nobody has vouched for this agent." |
+| Unconfigured visitors | click "Badged" without keys | plain message, no env var values shown |
+| Lighthouse mobile (local `next start`, sandbox CPU) | `npx lighthouse@12.8.2 … --only-categories=performance,accessibility,best-practices,seo` | Accessibility 100, Best practices 96 to 100, SEO 100 on all four pages. Performance 83 to 94 and noisy run to run on this shared CPU (same page 84 then 91). Re-measure on the Vercel preview; see HANDOFF. |
+| No secret values in the client bundle | build with dummy secret env values, grep `.next/static` | clean (also a CI step) |
+| Live four-visitor run from the `/door` buttons | Vercel preview with keys | waiting on Grok Bot |

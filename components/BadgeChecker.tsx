@@ -1,0 +1,67 @@
+"use client";
+
+import { useState } from "react";
+import type { Check } from "@/lib/badge";
+import { ALL_STEPS, CheckList } from "./CheckList";
+
+type Result = { verdict: "pass" | "refused"; reasons: string[]; checks: Check[]; idpName: string | null };
+
+export function BadgeChecker({ example }: { example?: string }) {
+  const [badge, setBadge] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<Result | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function check(e: React.FormEvent) {
+    e.preventDefault();
+    const b = badge.trim();
+    if (!b) return;
+    setBusy(true);
+    setError(null);
+    setResult(null);
+    try {
+      const res = await fetch(`/api/check/${encodeURIComponent(b)}`);
+      setResult((await res.json()) as Result);
+    } catch {
+      setError("Couldn't reach Herald. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <form onSubmit={check} className="flex flex-col gap-2 sm:flex-row">
+        <label htmlFor="badge" className="sr-only">
+          Agent badge
+        </label>
+        <input
+          id="badge"
+          value={badge}
+          onChange={(e) => setBadge(e.target.value)}
+          placeholder={example ? `e.g. ${example}` : "Paste a badge, e.g. JyP9…"}
+          autoComplete="off"
+          spellCheck={false}
+          className="min-w-0 flex-1 rounded-md border border-border bg-surface px-3 py-2.5 font-mono text-sm text-text placeholder:text-text-2"
+        />
+        <button type="submit" disabled={busy} className="rounded-md border border-text px-4 py-2.5 text-sm font-medium text-text hover:bg-surface-2 disabled:opacity-60">
+          {busy ? "Checking…" : "Check a badge"}
+        </button>
+      </form>
+      <div className="mt-4 min-h-6">
+        {error ? <p className="text-sm text-no">{error}</p> : null}
+        {result ? (
+          <div className="rounded-lg border border-divider bg-surface p-4">
+            <p className="font-serif text-2xl font-semibold" style={{ color: result.verdict === "pass" ? "var(--ok)" : "var(--no)" }}>
+              {result.verdict === "pass" ? "Would be let in to pay" : "REFUSED"}
+            </p>
+            {result.reasons.length ? <p className="mt-1 text-sm">{result.reasons.join(" ")}</p> : null}
+            <div className="mt-4">
+              <CheckList checks={result.checks} steps={ALL_STEPS.slice(0, 6)} compact />
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}

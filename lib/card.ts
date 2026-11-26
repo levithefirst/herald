@@ -8,7 +8,8 @@ import { readFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { BADGE_EXTENSION_URI, TESTNET_CHAIN } from "./config";
 
-export const CARDS_DIR = path.join(process.cwd(), "public", "cards");
+// Traced explicitly via outputFileTracingIncludes in next.config.ts.
+export const CARDS_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), "public", "cards");
 export const ERC8004_TYPE = "https://eips.ethereum.org/EIPS/eip-8004#registration-v1";
 
 export interface ComposeOptions {
@@ -62,7 +63,7 @@ export interface CardIndex {
 }
 
 export function readIndex(dir = CARDS_DIR): CardIndex {
-  const p = path.join(dir, "index.json");
+  const p = path.join(/* turbopackIgnore: true */ dir, "index.json");
   return existsSync(p) ? (JSON.parse(readFileSync(p, "utf8")) as CardIndex) : {};
 }
 
@@ -72,6 +73,6 @@ export function currentCardBytes(name: string, dir = CARDS_DIR): { bytes: Buffer
   if (!idx) return null;
   const v = idx.versions[String(idx.current)];
   if (!v) return null;
-  const bytes = readFileSync(path.join(dir, v.file));
+  const bytes = readFileSync(path.join(/* turbopackIgnore: true */ dir, v.file));
   return { bytes, sha256: sha256(bytes), file: v.file };
 }
