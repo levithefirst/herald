@@ -85,12 +85,12 @@ Nothing to register. Its account just needs 1 CCD. Set `VISITOR_STRANGER_WALLET_
 pnpm tsx scripts/mcp.ts contract_info                    # <12802,0>
 pnpm tsx scripts/sign-and-send.ts --file out-payloads/<x>.json --dry-run   # decode any payload, no key
 pnpm tsx scripts/verify-served-cards.ts $BASE             # served bytes hash == file hash
-curl $BASE/api/check/<badge>                              # Herald's free check, steps 1 to 6
+curl $BASE/api/check/<badge>                              # Herald's free check, steps 1 to 7
 ```
 
 <h2 id="prove">Prove a person stands behind it</h2>
 
-Door step 6 passes only when the badge's owner has proved with Concordium ID that they're over 18. The proof is zero-knowledge: Herald learns the statement, never the birthday.
+Door step 7 passes only when the badge's owner has proved with Concordium ID that they're over 18. The proof is zero-knowledge: Herald learns the statement, never the birthday.
 
 1. `POST /api/id/challenge {"badge": "<badge>"}` returns a single-use nonce (10 minutes) and the request: statement `dob` in range up to today minus 18 years, `ConnectionID` = `herald`, `ResourceID` = `badge:<badge>`, requested `BlockHash`.
 2. Build a `VerifiablePresentationV1` account proof from the owner account's credential with that context and a recent finalized block hash. A Concordium wallet that supports Verify and Access can do this; so can `pnpm id:attest` with the identity seed.

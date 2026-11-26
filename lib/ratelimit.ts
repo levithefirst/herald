@@ -35,3 +35,31 @@ export async function checkLimit(key: string): Promise<{ ok: true; remainingHour
   memDaily = memDaily.day === today ? { day: today, n: memDaily.n + 1 } : { day: today, n: 1 };
   return { ok: true, remainingHour: PER_IP_PER_HOUR - list.length, remainingToday: DAILY_CAP - used - 1 };
 }
+
+/** Per-IP fixed-window limits per API family. Neon-backed (survives cold starts); IPs are hashed, never stored. */
+export const API_LIMITS: Record<string, { perWindow: number; windowMs: number }> = {
+  door: { perWindow: 60, windowMs: 60_000 },
+  crawl: { perWindow: 60, windowMs: 60_000 },
+  mcp: { perWindow: 60, windowMs: 60_000 },
+  id: { perWindow: 20, windowMs: 60_000 },
+  llm: { perWindow: 5, windowMs: 3600_000 },
+};
+
+export async function apiLimit(req: Request, scope: keyof typeof API_LIMITS): Promise<{ ok: true } | { ok: false; reason: string; retryAfter: number }> {
+  const { hashKey, hitWindow } = await import("./counters");
+  const l = API_LIMITS[scope]!;
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+  let n: number;
+  try {
+    n = await hitWindow(hashKey(`rl-${scope}`, ip), l.windowMs);
+  } catch {
+    return { ok: true };
+  }
+  if (n <= l.perWindow) return { ok: true };
+  const now = Date.now();
+  return { ok: false, reason: `Too many requests to ${scope} from your address. Slow down.`, retryAfter: Math.max(1, Math.ceil((l.windowMs - (now % l.windowMs)) / 1000)) };
+}
+
+export function limited(r: { reason: string; retryAfter: number }, extraHeaders: Record<string, string> = {}) {
+  return Response.json({ error: "rate_limited", message: r.reason, retryAfter: r.retryAfter }, { status: 429, headers: { "retry-after": String(r.retryAfter), ...extraHeaders } });
+}

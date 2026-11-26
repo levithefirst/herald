@@ -10,7 +10,26 @@ import { AgentCardBuildSchema } from "../lib/registry";
 import { CARDS_DIR, cardBytes, composeCard, readIndex, sha256 } from "../lib/card";
 import { args, fail, need, registryClient, requireTestnet, roleAddress } from "./_common";
 
-const PROFILES: Record<string, { title: string; description: string; skills: { id: string; name: string; description: string; tags: string[] }[]; x402: boolean }> = {
+const AGENT_ETH = "0x45108612cde210a3f6af973a2b9bc0200ea003fb";
+
+const PROFILES: Record<
+  string,
+  { title: string; description: string; skills: { id: string; name: string; description: string; tags: string[] }[]; x402: boolean; extraServices?: (base: string) => Record<string, unknown>[] }
+> = {
+  "agent-llm": {
+    title: "Herald demo crawler (AI agent)",
+    description:
+      "An AI research agent with a Concordium wallet. It reads The Herald Dispatch, decides whether a price fits its budget, and pays per article through Herald's MCP door. Also runs as an Ethereum address, linked with CIS-8.",
+    skills: [
+      { id: "research", name: "Research and summarize", description: "Finds an article, pays for it if the price fits the budget, and writes a three-sentence summary with the payment link.", tags: ["ai", "x402", "mcp"] },
+    ],
+    x402: true,
+    extraServices: (base) => [
+      { name: "MCP", endpoint: `${base}/api/mcp`, version: "2025-06-18" },
+      { name: "MCP-door (local, stdio)", endpoint: "pnpm mcp:door", tools: ["knock_and_pay", "whoami"] },
+      { name: "ethereum", endpoint: `eip155:1:${AGENT_ETH}`, linkedVia: "CIS-8 <12801,0>" },
+    ],
+  },
   herald: {
     title: "Herald",
     description:
@@ -40,9 +59,9 @@ async function main() {
   const a = args();
   const name = need(a, "name", "herald | visitor-badged | visitor-revoked");
   const profile = PROFILES[name] ?? fail(`unknown --name ${name}`);
-  const role = a.role ?? (name === "herald" ? "herald" : name.replace("visitor-", ""));
+  const role = a.role ?? (name === "herald" ? "herald" : name === "agent-llm" ? "agent" : name.replace("visitor-", ""));
   const baseUrl = need(a, "base-url", "public Herald URL, e.g. https://herald-xxx.vercel.app").replace(/\/$/, "");
-  const owner = roleAddress(role, a) ?? fail(`no owner address: set the ${role} wallet export, or pass --sender <address>`);
+  const owner = (name === "agent-llm" && !a.sender ? process.env.AGENT_LLM_ADDRESS : undefined) ?? roleAddress(role, a) ?? fail(`no owner address: set the ${role} wallet export, or pass --sender <address>`);
   const tokenId = a["token-id"] ?? null;
   const idx = readIndex();
   const prev = idx[name]?.current ?? 0;
@@ -70,6 +89,7 @@ async function main() {
     x402: profile.x402,
     providerOrg: "levithefirst",
     providerUrl: baseUrl,
+    extraServices: profile.extraServices?.(baseUrl),
   });
   const bytes = cardBytes(card);
   const hash = sha256(bytes);

@@ -11,7 +11,7 @@ async function main() {
   const a = args();
   const name = need(a, "name", "herald | visitor-badged | visitor-revoked");
   const tokenId = need(a, "token-id", "on-chain token id");
-  const role = a.role ?? (name === "herald" ? "herald" : name.replace("visitor-", ""));
+  const role = a.role ?? (name === "herald" ? "herald" : name === "agent-llm" ? "agent" : name.replace("visitor-", ""));
   const entry = readIndex()[name] ?? fail(`no card for ${name}`);
   const v = entry.versions[String(entry.current)]!;
   if (v.tokenId !== tokenId) fail(`current card v${entry.current} of ${name} was built for token ${v.tokenId}, not ${tokenId}. Rebuild with --token-id ${tokenId}.`);

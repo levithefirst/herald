@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Check } from "@/lib/badge";
 import { CheckList } from "@/components/CheckList";
+import { AgentPanel } from "./AgentPanel";
 
 type Visitor = "stranger" | "revoked" | "borrowed" | "badged";
 
@@ -25,7 +26,7 @@ type Done = {
   };
 };
 
-type Status = { missing: Record<Visitor, string[]>; facilitator: boolean; balances: { badgedCcd: number | null; sponsorCcd: number | null }; receiptsPersisted: boolean };
+type Status = { missing: Record<Visitor, string[]>; agent?: { ready: boolean; liveModel: boolean }; facilitator: boolean; balances: { badgedCcd: number | null; sponsorCcd: number | null }; receiptsPersisted: boolean };
 
 type ReplayRow = { at: string; verdict: "admitted" | "refused"; reasons: string[]; checks: Check[]; txHash: string | null; explorerUrl: string | null; idpName: string | null };
 
@@ -98,7 +99,7 @@ export function DoorClient() {
           const msg = JSON.parse(line.slice(6));
           if (msg.type === "check") {
             const c = msg.check as Check;
-            // The paid retry re-runs steps 1 to 6 (cached). Keep one row per step, newest wins.
+            // The paid retry re-runs the free steps (cached). Keep one row per step, newest wins.
             setChecks((prev) => [...prev.filter((p) => p.step !== c.step), c].sort((a, b) => a.step - b.step));
           } else if (msg.type === "event") {
             const e = msg.event as { type: string; amount?: string; from?: string; withPayment?: boolean };
@@ -251,6 +252,7 @@ export function DoorClient() {
           <CheckList checks={shownChecks} running={running} />
         </div>
       </section>
+      <AgentPanel ready={!!status?.agent?.ready} liveModel={!!status?.agent?.liveModel} />
       {status && !status.receiptsPersisted ? <p className="mt-3 text-xs text-warn">Receipts are kept in memory on this deployment: not persisted.</p> : null}
     </div>
   );

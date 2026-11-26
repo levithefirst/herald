@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Check } from "@/lib/badge";
 import { ALL_STEPS, CheckList } from "./CheckList";
+import { FREE_STEPS } from "@/lib/steps";
 
 type Result = { verdict: "pass" | "refused"; reasons: string[]; checks: Check[]; idpName: string | null };
 
@@ -57,7 +58,7 @@ export function BadgeChecker({ example }: { example?: string }) {
             </p>
             {result.reasons.length ? <p className="mt-1 text-sm">{result.reasons.join(" ")}</p> : null}
             <div className="mt-4">
-              <CheckList checks={result.checks} steps={ALL_STEPS.slice(0, 6)} compact />
+              <CheckList checks={result.checks} steps={ALL_STEPS.slice(0, FREE_STEPS)} compact />
             </div>
           </div>
         ) : null}

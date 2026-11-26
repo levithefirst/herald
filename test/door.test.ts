@@ -109,7 +109,7 @@ describe("the door, four visitors", () => {
     expect(pr.accepts[0]!.extra.feePayer).toBe(SPONSOR);
   });
 
-  it("Borrowed badge: passes 1-6, refused at step 8, nothing verified or settled", async () => {
+  it("Borrowed badge: passes 1-7, refused at step 9 (payer), nothing verified or settled", async () => {
     const { deps, fac, receipts } = await setup();
     const first = await knock(req({ "x-agent-badge": VALID }), deps);
     const accepted = decodePaymentRequiredHeader(first.headers["PAYMENT-REQUIRED"]!).accepts[0]!;
@@ -117,7 +117,7 @@ describe("the door, four visitors", () => {
     expect(r.status).toBe(403);
     expect(r.body.reasons).toEqual([REASONS.borrowed]);
     const steps = (r.body.checks as { step: number; status: string }[]).map((c) => `${c.step}:${c.status}`);
-    expect(steps).toEqual(["1:pass", "2:pass", "3:pass", "4:pass", "5:pass", "6:pass", "7:pass", "8:fail"]);
+    expect(steps).toEqual(["1:pass", "2:pass", "3:pass", "4:pass", "5:pass", "6:pass", "7:pass", "8:pass", "9:fail"]);
     expect(fac.calls.settle).toBe(0);
     expect(receipts.at(-1)).toMatchObject({ verdict: "refused", txHash: null });
   });

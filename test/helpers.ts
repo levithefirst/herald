@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { CheckBadgeSchema, RegistryError } from "@/lib/registry";
+import { AgentRecordSchema, CheckBadgeSchema, Cis8RegistrationSchema, RegistryError } from "@/lib/registry";
 import type { BadgeDeps, CardFetcher } from "@/lib/badge";
 import type { PersonResult } from "@/lib/identity";
 import { TESTNET_REGISTRY } from "@/lib/config";
@@ -22,7 +22,7 @@ const byBadge: Record<string, string> = {
   [NOT_FOUND]: "check-badge-not-found",
 };
 
-export function fakeDeps(over: { identity?: PersonResult; cardBytes?: Uint8Array | null; registryDown?: boolean; httpStatus?: number } = {}): BadgeDeps {
+export function fakeDeps(over: { identity?: PersonResult; linked?: "none" | "ok" | "revoked" | "mismatch" | "gone"; cardBytes?: Uint8Array | null; registryDown?: boolean; httpStatus?: number } = {}): BadgeDeps {
   const card = fixture<{ url: string; bytes_b64: string }>("card-valid");
   const fetchCard: CardFetcher = async (url) => {
     if (over.cardBytes === null) throw new Error("network");
@@ -42,6 +42,18 @@ export function fakeDeps(over: { identity?: PersonResult; cardBytes?: Uint8Array
       },
       async getAgentWallet() {
         return fixture<{ response: { agent_wallet: string } }>("agent-wallet-valid").response;
+      },
+      async agentOf() {
+        if (!over.linked || over.linked === "none") return AgentRecordSchema.parse(fixture<{ response: unknown }>("agent-of-unlinked").response);
+        // The real external reference of token 1519 (live CIS-8 link on testnet), attached to our test badge.
+        return AgentRecordSchema.parse(fixture<{ response: unknown }>("agent-of-linked").response);
+      },
+      async ownerOfKey() {
+        if (over.linked === "gone") return null;
+        const reg = Cis8RegistrationSchema.parse(fixture<{ response: unknown }>("owner-of-key-linked").response);
+        // Re-point the registration at the fixture badge's owner, or at someone else for the mismatch case.
+        const owner = over.linked === "mismatch" ? reg.owner : "45GYzCjNUQurQEN8TRmWDjdYhfKJgrusZ6jUGs373NamwjmRh6";
+        return { ...reg, owner, status: over.linked === "revoked" ? "Revoked" : "Active" };
       },
     },
     identity: {

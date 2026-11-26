@@ -21,6 +21,8 @@ export interface ComposeOptions {
   x402: boolean;
   providerOrg: string;
   providerUrl: string;
+  /** Extra ERC-8004 services, e.g. the MCP door or an Ethereum address. */
+  extraServices?: Record<string, unknown>[];
 }
 
 type Card = Record<string, unknown> & { capabilities?: { extensions?: { uri: string }[] } };
@@ -41,6 +43,7 @@ export function composeCard(registryCardJson: string, o: ComposeOptions): Card {
     services: [
       { name: "web", endpoint: o.providerUrl },
       { name: "A2A", endpoint: o.cardUrl, version: "1.0" },
+      ...(o.extraServices ?? []),
     ],
     x402Support: o.x402,
     active: true,

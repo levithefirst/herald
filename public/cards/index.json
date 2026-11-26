@@ -49,5 +49,16 @@
         "tokenId": "1523"
       }
     }
+  },
+  "agent-llm": {
+    "current": 1,
+    "versions": {
+      "1": {
+        "file": "agent-llm-v1.json",
+        "sha256": "e483f543d32161090e697b303b30b8a2f5bf4f662cb478dcfb518bea207a2e0d",
+        "url": "https://useherald.vercel.app/cards/agent-llm-v1.json",
+        "tokenId": null
+      }
+    }
   }
 }

@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Free badge check: steps 1 to 6 of the door, no payment. Call it from any stack:
+ * Free badge check: steps 1 to 7 of the door, no payment. Call it from any stack:
  *   curl https://<herald>/api/check/<badge>
  * 200 with verdict "pass" when every step passed, 403 with verdict "refused" otherwise.
  */

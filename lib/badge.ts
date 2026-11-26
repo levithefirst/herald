@@ -5,11 +5,13 @@
 import { createHash } from "node:crypto";
 import { tokenAddressFromBase58 } from "@concordium/web-sdk";
 import { BADGE_EXTENSION_URI, TESTNET_CHAIN } from "./config";
-import { RegistryError, type CheckBadge, type RegistryClient } from "./registry";
+import { RegistryError, type CheckBadge, type ExternalReference, type RegistryClient } from "./registry";
+import { checkLinkedKey, LINKED_MESSAGES, shortAddress } from "./linkedkey";
 import type { IdentitySource } from "./identity";
 
 export type CheckStatus = "pass" | "fail" | "skip";
-export type StepId = "badge" | "registry" | "active" | "card" | "wellformed" | "person" | "payment" | "payer" | "settle" | "admitted";
+import { STEP_LABELS, stepOf, type StepId } from "./steps";
+export { STEP_LABELS, STEP_ORDER, stepOf, FREE_STEPS, type StepId } from "./steps";
 
 export interface Check {
   step: number;
@@ -37,18 +39,8 @@ export const REASONS = {
   settleFailed: "The payment couldn't be settled on chain.",
 } as const;
 
-export const STEP_LABELS: Record<StepId, string> = {
-  badge: "Badge present",
-  registry: "Trusted registry",
-  active: "Registered and active",
-  card: "Card untouched",
-  wellformed: "Badge well-formed",
-  person: "A person stands behind it",
-  payment: "Payment required",
-  payer: "Payer is the badge holder",
-  settle: "Settled on chain",
-  admitted: "Admitted",
-};
+
+
 
 export interface ParsedBadge {
   /** Short Base58Check token address, e.g. JyP9YSCVSSoVnymrwPth6 */
@@ -129,7 +121,7 @@ export const defaultCardFetcher: CardFetcher = async (url) => {
 };
 
 export interface BadgeDeps {
-  registry: Pick<RegistryClient, "checkBadge" | "getAgentWallet">;
+  registry: Pick<RegistryClient, "checkBadge" | "getAgentWallet" | "agentOf" | "ownerOfKey">;
   identity: IdentitySource;
   fetchCard: CardFetcher;
   trusted: { index: bigint; subindex: bigint }[];
@@ -145,6 +137,8 @@ export interface FreeVerdict {
   tokenId: string | null;
   idpName: string | null;
   proof: import("./identity").PersonProof | null;
+  /** Ethereum address the agent also runs as (CIS-8), if linked. Public. */
+  linkedAddress: string | null;
   /** Server-only. Never returned to clients or written to public receipts. */
   ownerAccount: string | null;
   /** Server-only. The account that must sign the payment (agentWallet, fallback owner). */
@@ -158,7 +152,16 @@ export interface BadgeInput {
 }
 
 // 60 s cache of the registry-derived facts per badge (respects the registry's rate limit).
-type CacheEntry = { at: number; cb: CheckBadge; wallet: string | null; ownHash: string | null; ownStatus: number | null; ownError: string | null };
+type CacheEntry = {
+  at: number;
+  cb: CheckBadge;
+  wallet: string | null;
+  ownHash: string | null;
+  ownStatus: number | null;
+  ownError: string | null;
+  externalRef: ExternalReference | null;
+  externalRefError: boolean;
+};
 const CACHE_MS = 60_000;
 const cache = new Map<string, CacheEntry>();
 export function clearBadgeCache() {
@@ -176,12 +179,13 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
     tokenId: null,
     idpName: null,
     proof: null,
+    linkedAddress: null,
     ownerAccount: null,
     expectedPayer: null,
     expectedPayerSource: null,
   };
   const push = async (c: Omit<Check, "label"> & { label?: string }) => {
-    const full: Check = { label: STEP_LABELS[c.id], ...c };
+    const full: Check = { label: STEP_LABELS[c.id], ...c, step: stepOf(c.id) };
     checks.push(full);
     if (onCheck) await onCheck(full);
     return full;
@@ -231,7 +235,14 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
       let ownHash: string | null = null;
       let ownStatus: number | null = null;
       let ownError: string | null = null;
+      let externalRef: ExternalReference | null = null;
+      let externalRefError = false;
       if (cb.on_chain && cb.token_id !== undefined) {
+        try {
+          externalRef = (await deps.registry.agentOf(String(cb.token_id)))?.external_reference ?? null;
+        } catch {
+          externalRefError = true;
+        }
         try {
           wallet = (await deps.registry.getAgentWallet(String(cb.token_id))).agent_wallet;
         } catch {
@@ -248,7 +259,7 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
           }
         }
       }
-      entry = { at: now(), cb, wallet, ownHash, ownStatus, ownError };
+      entry = { at: now(), cb, wallet, ownHash, ownStatus, ownError, externalRef, externalRefError };
       cache.set(parsed.short, entry);
     } catch (e) {
       if (e instanceof RegistryError && e.status === 404) return refuse(3, "active", REASONS.noAgent, { badge: parsed.short });
@@ -296,7 +307,26 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
     evidence: { badge_valid: true, warnings: warnings.length },
   });
 
-  // 6. A person stands behind it: the owner proved 18+ with Concordium ID, bound to this badge.
+  // 6. Linked key: if the agent says it also runs as an Ethereum key (CIS-8), that link must hold on chain.
+  if (entry.externalRefError) return refuse(6, "linked", LINKED_MESSAGES.unreadable, { why: "unreadable" });
+  const lk = await checkLinkedKey(entry.externalRef, { owner: cb.on_chain.owner_account, agentWallet: entry.wallet }, (k) => deps.registry.ownerOfKey(k));
+  if (lk.status === "fail") return refuse(6, "linked", lk.reason, { why: lk.why });
+  if (!lk.linked) {
+    await push({ step: 6, id: "linked", status: "pass", detail: "Not linked to a key elsewhere. That's fine.", evidence: { linked: false } });
+  } else {
+    v.linkedAddress = lk.address;
+    await push({
+      step: 6,
+      id: "linked",
+      status: "pass",
+      detail: lk.address
+        ? `Also runs as ${shortAddress(lk.address)} on Ethereum (CIS-8, signature-checked on chain).`
+        : `Also runs as a ${lk.keyType} key on ${lk.namespace} (CIS-8, signature-checked on chain).`,
+      evidence: { linked: true, address: lk.address, namespace: lk.namespace, registry: "<12801,0>", boundTo: lk.boundTo },
+    });
+  }
+
+  // 7. A person stands behind it: the owner proved 18+ with Concordium ID, bound to this badge.
   const idr = await deps.identity.lookup(cb.on_chain.owner_account, parsed.short);
   if (idr.status === "fail") {
     return refuse(6, "person", idr.reason, { why: idr.why, howToProve: "/agents#prove" });
@@ -336,6 +366,7 @@ export function publicVerdict(v: FreeVerdict) {
     tokenId: v.tokenId,
     idpName: v.idpName,
     proof: v.proof,
+    linkedAddress: v.linkedAddress,
     reasons: v.reasons,
     checks: v.checks,
   };

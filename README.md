@@ -30,14 +30,15 @@ Visitor agent (CLI script or the /door demo runner)
 Herald door (Next.js route handler, Node runtime)
    1-5  Badge check ─ hosted Agent Registry (check_badge, get_agent_wallet)
    │                 + Herald re-fetches the card and hashes it itself
-   6    Person      ─ Concordium ID: owner proved 18+ in zero knowledge, bound to this badge,
+   6    Linked key  ─ CIS-8: if the agent also runs as an Ethereum key, that link must hold on chain
+   7    Person      ─ Concordium ID: owner proved 18+ in zero knowledge, bound to this badge,
    │                  verified on chain (birthday never shown)
    │   any fail → 403 "Refused" + human reason + receipt (no payment asked)
-   7    402         ─ x402 exact, 1 CCD, feePayer = Herald's sponsor account
-   8    Payer bind  ─ facilitator verifies the sender's signature,
+   8    402         ─ x402 exact, 1 CCD, feePayer = Herald's sponsor account
+   9    Payer bind  ─ facilitator verifies the sender's signature,
    │                  then sender must equal the badge's agentWallet
-   9    Settle      ─ sponsor co-signs, submits, waits for finalization
-   10   Admitted    ─ resource + receipt {badge, verdict, tx hash, explorer links}
+   10   Settle      ─ sponsor co-signs, submits, waits for finalization
+   11   Admitted    ─ resource + receipt {badge, verdict, tx hash, explorer links}
    ▼
 Receipts (Neon Postgres, one table, no personal data)
 ```
@@ -58,6 +59,7 @@ The check runs three times: on the claimed sender before verify, on the payer th
 | Verified by Concordium badge | Parsed (short or CAIP-19), trusted-registry allow-list, read from `capabilities.extensions` of a card | [`lib/badge.ts`](lib/badge.ts) |
 | ERC-8004 / A2A Agent Card | Herald composes its own card, serves the exact hashed bytes, and re-hashes every visitor's card itself | [`lib/card.ts`](lib/card.ts), [`app/.well-known/agent-card.json/route.ts`](app/.well-known/agent-card.json/route.ts), [`scripts/build-card.ts`](scripts/build-card.ts) |
 | Concordium ID (zero-knowledge proof) | The badge owner proves "dob ≤ today − 18 years" with a VerifiablePresentationV1 bound to the badge (nonce, ResourceID, owner's credential, fresh block). Herald verifies it on chain and re-verifies it on demand. The birthday is never revealed | [`lib/idproof.ts`](lib/idproof.ts), [`lib/idattest.ts`](lib/idattest.ts), [`lib/identity.ts`](lib/identity.ts), [`scripts/id-attest.ts`](scripts/id-attest.ts) |
+| CIS-8 External Key Registry `<12801,0>` | Door step 6, Linked key: an agent that also runs as an Ethereum key links it with CIS-8 (EIP-191 signature checked on chain); Herald checks the registration is active and belongs to the badge's owner or agentWallet | [`lib/linkedkey.ts`](lib/linkedkey.ts), [`scripts/cis8-link.ts`](scripts/cis8-link.ts), [`scripts/set-external-reference.ts`](scripts/set-external-reference.ts) |
 | x402 `exact` with sponsored transactions | Own in-process facilitator with a sponsor account, 402 in CCD, payer binding hooks, settle and finality | [`lib/x402.ts`](lib/x402.ts), [`lib/door.ts`](lib/door.ts) |
 | Registry transactions | `{receive_name, parameter_hex}` → contract update → sign → submit → finalize | [`lib/signing.ts`](lib/signing.ts), [`scripts/`](scripts) |
 
@@ -101,6 +103,23 @@ export const GET = door.next(async (_req, ctx) => {
 ```
 
 The same door is available as Express middleware (`door.express(...)`, [`examples/express.ts`](packages/door/examples/express.ts)). Today the engine runs inside a Herald deployment (Node runtime, with a funded sponsor account); the package holds the policy and the adapters.
+
+## Use it from MCP
+
+Herald runs a hosted MCP server at `/api/mcp` (streamable HTTP, no keys held) with four tools: `herald_check_badge`, `herald_quote` (the parsed 402: price, asset, payTo, feePayer, expiry), `herald_submit` (knock with a signed payment) and `herald_receipts`.
+
+Paying needs your agent's own key, so that part runs on your machine: `agents/mcp-door.ts` is a local stdio MCP server with `knock_and_pay {url, max_price}` and `whoami`. Add it to Claude Desktop, Cursor or any MCP client:
+
+```json
+{ "mcpServers": { "herald-door": { "command": "pnpm", "args": ["--dir", "/path/to/herald", "mcp:door"],
+  "env": { "CONCORDIUM_NETWORK": "testnet", "HERALD_AGENT_WALLET_EXPORT": "/path/agent.export", "HERALD_AGENT_BADGE": "<badge>" } } } }
+```
+
+## The real AI agent
+
+`pnpm agent:llm -- --base https://useherald.vercel.app` (and the "Real AI agent" panel on `/door`) runs a Mistral model, called directly with `@ai-sdk/mistral` and `MISTRAL_API_KEY`. Its task: research how the payer binding works with a budget of 10 CCD. It reads the Dispatch's index, asks for a quote, decides whether the price fits, pays from its own wallet through the same tools as the MCP door, reads the article and writes three sentences with the explorer link. The agent's badge links its Ethereum address with CIS-8, so the door shows "Also runs as 0x4510…03fb on Ethereum".
+
+If there's no `MISTRAL_API_KEY`, or Mistral fails before the agent pays, a scripted run does the same tool sequence with fixed reasoning text. It still knocks and pays on testnet for real, and it's labelled `SCRIPTED` on screen and in the receipt (`demo:llm-scripted`). Nothing pretends to be the model.
 
 ## Install it in log-only mode first
 

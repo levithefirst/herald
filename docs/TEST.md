@@ -112,3 +112,15 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Live, anonymous ×4 on `/api/crawl/payer-binding` | 200 free, 200 free, 200 free, 429 throttled with `Retry-After` |
 | Live `/api/crawl/report` | counts the four requests by lane, 0% valid badge |
 | Live, `HERALD_DOOR_MODE=log-only`, revoked badge | 200 with the content, `x-herald-would: refuse` |
+
+## Fix 4, MCP, the AI agent, CIS-8 and the Linked-key step (26 Nov 2026)
+
+| Check | Result |
+|---|---|
+| Hosted MCP with the official client (`StreamableHTTPClientTransport`) against `next start` | lists `herald_check_badge`, `herald_quote`, `herald_submit`, `herald_receipts`; live quote and check against testnet work |
+| Local stdio MCP door with `StdioClientTransport` | lists `knock_and_pay`, `whoami` |
+| `pnpm test` (`test/llmagent.test.ts`) | no key: SCRIPTED fallback runs the real steps and pays once; budget refusal; real Mistral provider returning 401 falls back to SCRIPTED; mocked live model calls read_index, quote, pay_and_read and summarizes; the tool caps payment at the budget |
+| `pnpm test` (`test/badge.test.ts`) | Linked key: not linked (pass), linked and active (address shown), account mismatch, revoked, gone; compressed and uncompressed keys give the same Ethereum address |
+| Live `/api/check/JyP9YQ1XaPoe8jJNXF1pK` (token 1519, someone else's agent with a real CIS-8 link) | step 6 "Also runs as 0x452e…662C on Ethereum (CIS-8, signature-checked on chain)." |
+| `pnpm cis8:link -- --dry-run` with a throwaway Ethereum key | live registry accepted the EIP-191 signature; payload `CIS-8.registerExternalKey` on `<12801,0>`, 238 bytes |
+| `POST /api/demo/llm` with no agent wallet | 503 JSON "The AI agent isn't set up on this deployment yet", no crash |

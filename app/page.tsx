@@ -71,7 +71,7 @@ export default function Home() {
 
         <section id="check" className="scroll-mt-8 border-t border-divider py-12">
           <h2 className="font-serif text-2xl font-semibold">Check a badge</h2>
-          <p className="mt-2 max-w-2xl text-text-2">Paste any agent badge from the Concordium testnet registry. This runs the free part of the door, steps 1 to 6. Nothing is paid.</p>
+          <p className="mt-2 max-w-2xl text-text-2">Paste any agent badge from the Concordium testnet registry. This runs the free part of the door, steps 1 to 7. Nothing is paid.</p>
           <div className="mt-6 max-w-2xl">
             <BadgeChecker example={process.env.VISITOR_BADGED_BADGE || "JyP9YSCVSSoVnymrwPth6"} />
           </div>

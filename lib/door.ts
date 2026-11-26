@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import type { x402ResourceServer } from "@x402/core/server";
 import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
 import { decodePaymentSignatureHeader, encodePaymentRequiredHeader, encodePaymentResponseHeader } from "@x402/core/http";
-import { REASONS, runFreeChecks, STEP_LABELS, type BadgeDeps, type Check, type FreeVerdict } from "./badge";
+import { REASONS, runFreeChecks, STEP_LABELS, stepOf, type BadgeDeps, type Check, type FreeVerdict } from "./badge";
 import { newReceipt, type Receipt } from "./receipts";
 import { explorerTx } from "./explorer";
 import { bindingError, NETWORK, payloadSender, type DoorPaymentContext } from "./x402";
@@ -69,7 +69,7 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
   const v = await runFreeChecks({ badge: req.headers["x-agent-badge"], cardUrl: req.headers["x-agent-card"] }, deps.badge, onCheck);
   const checks = v.checks;
   const add = async (c: Omit<Check, "label">) => {
-    const full = { label: STEP_LABELS[c.id], ...c } as Check;
+    const full = { label: STEP_LABELS[c.id], ...c, step: stepOf(c.id) } as Check;
     checks.push(full);
     if (onCheck) await onCheck(full);
   };

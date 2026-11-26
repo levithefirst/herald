@@ -23,22 +23,35 @@
     "e2e:testnet": "tsx scripts/e2e-testnet.ts",
     "prebuild": "tsx scripts/check-registry.ts",
     "id:attest": "tsx scripts/id-attest.ts",
-    "typecheck:door": "tsc -p packages/door"
+    "typecheck:door": "tsc -p packages/door",
+    "agent:llm": "tsx agents/llm-crawler.ts",
+    "mcp:door": "tsx agents/mcp-door.ts",
+    "cis8:link": "tsx scripts/cis8-link.ts",
+    "set-external-reference": "tsx scripts/set-external-reference.ts",
+    "build-card": "tsx scripts/build-card.ts",
+    "register-agent": "tsx scripts/register-agent.ts",
+    "pin-card": "tsx scripts/pin-card.ts",
+    "set-agent-wallet": "tsx scripts/set-agent-wallet.ts"
   },
   "dependencies": {
+    "@ai-sdk/mistral": "4.0.91",
     "@concordium/web-sdk": "12.1.0",
     "@grpc/grpc-js": "1.14.7",
+    "@herald/door": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@neondatabase/serverless": "1.2.1",
+    "@noble/curves": "1.9.7",
     "@x402/concordium": "2.32.0",
     "@x402/core": "2.32.0",
     "@x402/fetch": "2.32.0",
     "@x402/next": "2.32.0",
+    "ai": "7.0.183",
     "marked": "18.3.0",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "zod": "4.6.7",
-    "@herald/door": "workspace:*"
+    "viem": "2.58.7",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

@@ -1,0 +1,102 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Herald demo crawler (AI agent)",
+  "description": "An AI research agent with a Concordium wallet. It reads The Herald Dispatch, decides whether a price fits its budget, and pays per article through Herald's MCP door. Also runs as an Ethereum address, linked with CIS-8.",
+  "url": "https://useherald.vercel.app",
+  "version": "1.0.1",
+  "defaultInputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/markdown",
+    "application/json"
+  ],
+  "authentication": {
+    "schemes": []
+  },
+  "skills": [
+    {
+      "id": "research",
+      "name": "Research and summarize",
+      "description": "Finds an article, pays for it if the price fits the budget, and writes a three-sentence summary with the payment link.",
+      "tags": [
+        "ai",
+        "x402",
+        "mcp"
+      ]
+    }
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Verified by Concordium badge — on-chain agent identity in a CIS-8004 registry",
+        "required": false,
+        "params": {
+          "tokenAddress": null,
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4exgFq6kbBFSt8Rf2d7V8NA7twJQVzKumYD1Vxuss3v3rgjuXJ"
+          },
+          "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:4exgFq6kbBFSt8Rf2d7V8NA7twJQVzKumYD1Vxuss3v3rgjuXJ",
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/4exgFq6kbBFSt8Rf2d7V8NA7twJQVzKumYD1Vxuss3v3rgjuXJ",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "provider": {
+    "organization": "levithefirst",
+    "url": "https://useherald.vercel.app"
+  },
+  "supportedInterfaces": [
+    {
+      "url": "https://useherald.vercel.app",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "services": [
+    {
+      "name": "web",
+      "endpoint": "https://useherald.vercel.app"
+    },
+    {
+      "name": "A2A",
+      "endpoint": "https://useherald.vercel.app/cards/agent-llm-v1.json",
+      "version": "1.0"
+    },
+    {
+      "name": "MCP",
+      "endpoint": "https://useherald.vercel.app/api/mcp",
+      "version": "2025-06-18"
+    },
+    {
+      "name": "MCP-door (local, stdio)",
+      "endpoint": "pnpm mcp:door",
+      "tools": [
+        "knock_and_pay",
+        "whoami"
+      ]
+    },
+    {
+      "name": "ethereum",
+      "endpoint": "eip155:1:0x45108612cde210a3f6af973a2b9bc0200ea003fb",
+      "linkedVia": "CIS-8 <12801,0>"
+    }
+  ],
+  "x402Support": true,
+  "active": true,
+  "registrations": []
+}

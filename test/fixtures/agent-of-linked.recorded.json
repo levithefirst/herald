@@ -1,0 +1,27 @@
+{
+  "_recorded": "2026-11-26 from the hosted Agent Registry MCP (testnet, public data). Token 1519 (someone else's agent) has a live CIS-8 external reference.",
+  "response": {
+    "network": "testnet",
+    "token_address": "JyP9YQ1XaPoe8jJNXF1pK",
+    "token_id": "1519",
+    "token_id_u64": 1519,
+    "owner_account": "4PcwwFzBtoimE8PxoydKcjvMqJ7U6uFPJRD1MxfqmuHh7Yu3Br",
+    "agent_uri": "https://gist.githubusercontent.com/petermunachi/6f9ffc8ad161e5d10087530ea98b37ad/raw/e0fd50bf8554dbd1af923e0cc5fc4018367461c4/agent-card.json",
+    "metadata_hash_hex": "37949077f9919c294e89230cddab5c44846454ecad769603d66bbfcc8246dc36",
+    "external_reference": {
+      "contract_address": {
+        "index": 12801,
+        "subindex": 0
+      },
+      "kind": "Cis8",
+      "key": {
+        "namespace": "eip155:5042002",
+        "key_type": "secp256k1-uncompressed",
+        "public_key_hex": "0433426920a04b9329f3757ea3d792213e3dd664f1643b114cbb59bfb567516c56e08f91644ccf77aeb64e513d937d1e5dc3acc9e7b03afe0932360945f3e4bdc8"
+      }
+    },
+    "agent_wallet": "4PcwwFzBtoimE8PxoydKcjvMqJ7U6uFPJRD1MxfqmuHh7Yu3Br",
+    "status": "Active",
+    "registered_at": "2026-11-26T13:31:22.495+00:00"
+  }
+}

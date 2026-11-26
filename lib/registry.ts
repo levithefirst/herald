@@ -100,6 +100,27 @@ export type ContractInfo = z.infer<typeof ContractInfoSchema>;
 
 export const AgentWalletSchema = z.object({ agent_wallet: z.string().nullable() }).passthrough();
 
+export const ExternalKeySchema = z.object({ namespace: z.string(), key_type: z.string(), public_key_hex: z.string() });
+export const ExternalReferenceSchema = z
+  .object({ contract_address: z.object({ index: z.number(), subindex: z.number() }), kind: z.string(), key: ExternalKeySchema.optional() })
+  .passthrough();
+export type ExternalReference = z.infer<typeof ExternalReferenceSchema>;
+
+export const AgentRecordSchema = z
+  .object({
+    token_id: z.union([z.string(), z.number()]),
+    owner_account: z.string(),
+    agent_wallet: z.string().nullable().optional(),
+    status: z.string(),
+    external_reference: ExternalReferenceSchema.nullable().optional(),
+  })
+  .passthrough();
+
+export const Cis8RegistrationSchema = z
+  .object({ owner: z.string(), external_key: ExternalKeySchema, proof_scheme: z.string().optional(), status: z.string(), metadata: z.array(z.unknown()).optional() })
+  .passthrough();
+export type Cis8Registration = z.infer<typeof Cis8RegistrationSchema>;
+
 export const NetworkStatusSchema = z
   .object({ network: z.string(), latest_block_height: z.number(), latest_block_hash: z.string() })
   .passthrough();
@@ -142,6 +163,11 @@ export const REQUIRED_TOOLS: Record<string, string[]> = {
   contract_info: [],
   network_status: [],
   agent_by_token_address: ["token_address"],
+  agent_of: ["token_id"],
+  owner_of_key: ["external_key"],
+  build_cis8_canonical_bytes: ["network", "concordium_account", "external_namespace", "external_key_namespace", "external_key_type", "external_public_key_hex", "proof_scheme"],
+  build_cis8_register: ["network", "external_key", "proof", "sender"],
+  build_set_external_reference: ["network", "token_id", "sender"],
   build_agent_card: ["network", "name", "description", "agent_uri", "owner_account"],
   build_agent_badge: ["network", "owner_account"],
   build_register: ["network", "sender"],
@@ -292,6 +318,17 @@ export class RegistryClient {
 
   async getAgentWallet(tokenId: string | number) {
     return AgentWalletSchema.parse(await this.callTool("get_agent_wallet", { token_id: String(tokenId) }));
+  }
+
+  async agentOf(tokenId: string | number) {
+    const r = await this.callTool("agent_of", { token_id: String(tokenId) });
+    return r === null || r === "null" ? null : AgentRecordSchema.parse(r);
+  }
+
+  /** CIS-8: the active registration of an external key, or null. */
+  async ownerOfKey(key: z.infer<typeof ExternalKeySchema>): Promise<Cis8Registration | null> {
+    const r = await this.callTool("owner_of_key", { external_key: key });
+    return r === null || r === "null" ? null : Cis8RegistrationSchema.parse(r);
   }
 
   async contractInfo(): Promise<ContractInfo> {

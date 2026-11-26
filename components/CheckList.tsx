@@ -1,17 +1,7 @@
 import type { Check } from "@/lib/badge";
+import { STEP_LABELS, STEP_ORDER } from "@/lib/steps";
 
-export const ALL_STEPS: { step: number; label: string }[] = [
-  { step: 1, label: "Badge present" },
-  { step: 2, label: "Trusted registry" },
-  { step: 3, label: "Registered and active" },
-  { step: 4, label: "Card untouched" },
-  { step: 5, label: "Badge well-formed" },
-  { step: 6, label: "A person stands behind it" },
-  { step: 7, label: "Payment required" },
-  { step: 8, label: "Payer is the badge holder" },
-  { step: 9, label: "Settled on chain" },
-  { step: 10, label: "Admitted" },
-];
+export const ALL_STEPS: { step: number; label: string }[] = STEP_ORDER.map((id, i) => ({ step: i + 1, label: STEP_LABELS[id] }));
 
 function Mark({ status }: { status: Check["status"] | "pending" | "unreached" }) {
   const common = "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full";

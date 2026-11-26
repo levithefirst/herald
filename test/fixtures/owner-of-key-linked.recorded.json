@@ -1,0 +1,16 @@
+{
+  "_recorded": "2026-11-26 from the hosted Agent Registry MCP (testnet, public data). CIS-8 registration of token 1519's Ethereum key.",
+  "response": {
+    "network": "testnet",
+    "owner": "4PcwwFzBtoimE8PxoydKcjvMqJ7U6uFPJRD1MxfqmuHh7Yu3Br",
+    "external_key": {
+      "namespace": "eip155:5042002",
+      "key_type": "secp256k1-compressed",
+      "public_key_hex": "0233426920a04b9329f3757ea3d792213e3dd664f1643b114cbb59bfb567516c56"
+    },
+    "proof_scheme": "ethereum-personal-sign",
+    "metadata": [],
+    "status": "Active",
+    "last_updated": "2026-11-26T13:31:14.495+00:00"
+  }
+}

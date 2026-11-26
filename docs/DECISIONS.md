@@ -75,3 +75,15 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     and, after the hourly allowance, a 429. The e2e run and `/door` expect that instead of "refused at step 1". The old
     `/api/door/headline` route has no free tier and still refuses at step 1.
 23. **The e2e run matches by check id, not step number**, so renumbering steps (Fix 4) never breaks the evidence run.
+24. **Mistral, called directly. No AI Gateway anywhere.** The agent uses `@ai-sdk/mistral` with `MISTRAL_API_KEY`
+    (default model `mistral-small-latest`, `MISTRAL_MODEL` to change it). No gateway provider, no `AI_GATEWAY_*` env.
+25. **Scripted fallback, labelled.** Without a key, or if Mistral fails before any payment, `runScripted` performs the same
+    tool sequence (index, quote, budget check, pay and read) with fixed reasoning, a real testnet knock and payment, the
+    `SCRIPTED` label on screen and `demo:llm-scripted` as the receipt source. If Mistral fails after paying, the run is not
+    repeated (no double payment); it reports the payment it made.
+26. **The tool caps payment at the agent's budget** whatever `max_price_ccd` the model passes.
+27. **Hosted MCP is stateless.** A fresh `McpServer` and `WebStandardStreamableHTTPServerTransport` per request with JSON
+    responses, so it works on serverless without sessions. Its tools knock on this deployment's own doors in-process
+    (`lib/localdoor.ts`) and refuse any other URL.
+28. **Steps renumbered by id.** Step numbers come from `lib/steps.ts` (`STEP_ORDER`); Linked key is step 6, the Concordium ID
+    proof step 7, payment 8, payer 9, settle 10, admitted 11. Tests, e2e and UI match on step ids.

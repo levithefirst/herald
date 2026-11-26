@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { AccountAddress, buildAccountSigner, parseWallet, type AccountSigner } from "@concordium/web-sdk";
 
-export type WalletName = "FACILITATOR_SPONSOR" | "VISITOR_BADGED" | "VISITOR_REVOKED" | "VISITOR_STRANGER" | "HERALD_OWNER";
+export type WalletName = "FACILITATOR_SPONSOR" | "VISITOR_BADGED" | "VISITOR_REVOKED" | "VISITOR_STRANGER" | "HERALD_OWNER" | "AGENT_LLM" | "HERALD_AGENT";
 
 export interface LoadedWallet {
   address: AccountAddress.Type;

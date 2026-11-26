@@ -99,13 +99,13 @@ describe("runFreeChecks: every refusal reason", () => {
 });
 
 describe("runFreeChecks: a good badge", () => {
-  it("passes 1 to 6, shows the IdP, keeps the owner server-side", async () => {
+  it("passes 1 to 7, shows the proof, keeps the owner server-side", async () => {
     const seen: number[] = [];
     const v = await runFreeChecks({ badge: VALID }, fakeDeps(), (c) => {
       seen.push(c.step);
     });
     expect(v.passed).toBe(true);
-    expect(seen).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(v.idpName).toBe("Concordium testnet IP");
     const person = v.checks.find((c) => c.id === "person")!;
     expect(person.detail).toContain("proved 18+ with Concordium ID");
@@ -125,11 +125,49 @@ describe("runFreeChecks: a good badge", () => {
   });
 });
 
+describe("step 6, Linked key (CIS-8)", () => {
+  it("not linked: passes as information", async () => {
+    const v = await runFreeChecks({ badge: VALID }, fakeDeps());
+    expect(v.checks.find((c) => c.id === "linked")).toMatchObject({ step: 6, status: "pass", evidence: { linked: false } });
+  });
+  it("linked and active on the owner's account: shows the Ethereum address", async () => {
+    const v = await runFreeChecks({ badge: VALID }, fakeDeps({ linked: "ok" }));
+    const c = v.checks.find((x) => x.id === "linked")!;
+    expect(c.status).toBe("pass");
+    expect(c.detail).toMatch(/^Also runs as 0x[0-9a-fA-F]{4}…[0-9a-fA-F]{4} on Ethereum \(CIS-8, signature-checked on chain\)\.$/);
+    expect(v.linkedAddress).toMatch(/^0x[0-9a-fA-F]{40}$/);
+    expect(v.passed).toBe(true);
+  });
+  it("registration belongs to a different account: refused", async () => {
+    const v = await runFreeChecks({ badge: VALID }, fakeDeps({ linked: "mismatch" }));
+    expect(v.passed).toBe(false);
+    expect(v.checks.at(-1)).toMatchObject({ id: "linked", status: "fail", evidence: { why: "account_mismatch" } });
+  });
+  it("registration revoked: refused", async () => {
+    const v = await runFreeChecks({ badge: VALID }, fakeDeps({ linked: "revoked" }));
+    expect(v.checks.at(-1)).toMatchObject({ id: "linked", status: "fail", evidence: { why: "revoked" } });
+  });
+  it("registration gone: refused", async () => {
+    const v = await runFreeChecks({ badge: VALID }, fakeDeps({ linked: "gone" }));
+    expect(v.checks.at(-1)).toMatchObject({ id: "linked", status: "fail", evidence: { why: "not_registered" } });
+  });
+});
+
 describe("assertFetchableUrl", () => {
   it("blocks private and non-https targets", () => {
     for (const u of ["http://example.com/x", "https://localhost/x", "https://127.0.0.1/x", "https://10.0.0.1/x", "https://192.168.1.1/x", "https://[::1]/x"]) {
       expect(() => assertFetchableUrl(u)).toThrow();
     }
     expect(() => assertFetchableUrl("https://example.com/card.json")).not.toThrow();
+  });
+});
+
+describe("ethAddress", () => {
+  it("derives the same address from compressed and uncompressed keys", async () => {
+    const { ethAddress } = await import("@/lib/linkedkey");
+    const u = "0433426920a04b9329f3757ea3d792213e3dd664f1643b114cbb59bfb567516c56e08f91644ccf77aeb64e513d937d1e5dc3acc9e7b03afe0932360945f3e4bdc8";
+    const c = "0233426920a04b9329f3757ea3d792213e3dd664f1643b114cbb59bfb567516c56";
+    expect(ethAddress(u)).toBe(ethAddress(c));
+    expect(ethAddress("zz")).toBeNull();
   });
 });

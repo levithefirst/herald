@@ -10,7 +10,7 @@ async function main() {
   requireTestnet();
   const a = args();
   const name = need(a, "name", "herald | visitor-badged | visitor-revoked");
-  const role = a.role ?? (name === "herald" ? "herald" : name.replace("visitor-", ""));
+  const role = a.role ?? (name === "herald" ? "herald" : name === "agent-llm" ? "agent" : name.replace("visitor-", ""));
   const entry = readIndex()[name] ?? fail(`no card for ${name}; run scripts/build-card.ts first`);
   const v = entry.versions[String(entry.current)]!;
   const sender = roleAddress(role, a) ?? fail(`no sender: set the ${role} wallet export or pass --sender`);

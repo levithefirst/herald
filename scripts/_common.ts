@@ -43,6 +43,7 @@ export const ROLES: Record<string, WalletName> = {
   revoked: "VISITOR_REVOKED",
   stranger: "VISITOR_STRANGER",
   sponsor: "FACILITATOR_SPONSOR",
+  agent: "AGENT_LLM",
 };
 
 export function registryClient() {

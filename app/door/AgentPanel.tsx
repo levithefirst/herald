@@ -1,0 +1,145 @@
+"use client";
+
+import { useState } from "react";
+import type { Check } from "@/lib/badge";
+import { CheckList } from "@/components/CheckList";
+
+type AgentEvent =
+  | { type: "mode"; mode: "live" | "scripted"; model?: string; reason?: string }
+  | { type: "thought"; text: string }
+  | { type: "tool_call"; tool: string; input: unknown }
+  | { type: "tool_result"; tool: string; output: unknown }
+  | { type: "summary"; text: string };
+
+type Run = {
+  mode: "live" | "scripted";
+  model: string | null;
+  offlineReason: string | null;
+  summary: string;
+  payment: { status: number; paid: boolean; via: string; priceMicroCcd: string | null; txHash: string | null; explorer: string | null; reasons: string[] } | null;
+};
+
+export function AgentPanel({ ready, liveModel }: { ready: boolean; liveModel: boolean }) {
+  const [running, setRunning] = useState(false);
+  const [events, setEvents] = useState<AgentEvent[]>([]);
+  const [checks, setChecks] = useState<Check[]>([]);
+  const [run, setRun] = useState<Run | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function start() {
+    setEvents([]);
+    setChecks([]);
+    setRun(null);
+    setError(null);
+    if (!ready) {
+      setError("The AI agent isn't set up on this deployment yet: its testnet wallet or badge is missing.");
+      return;
+    }
+    setRunning(true);
+    try {
+      const res = await fetch("/api/demo/llm", { method: "POST" });
+      if (!res.ok || !res.body) {
+        const j = (await res.json().catch(() => ({}))) as { message?: string };
+        setError(j.message ?? `The agent couldn't start (HTTP ${res.status}).`);
+        return;
+      }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          const line = buf.slice(0, i).split("\n").find((l) => l.startsWith("data: "));
+          buf = buf.slice(i + 2);
+          if (!line) continue;
+          const msg = JSON.parse(line.slice(6));
+          if (msg.type === "agent") setEvents((e) => [...e, msg.event as AgentEvent]);
+          else if (msg.type === "check") {
+            const c = msg.check as Check;
+            setChecks((p) => [...p.filter((x) => x.step !== c.step), c].sort((a, b) => a.step - b.step));
+          } else if (msg.type === "done") setRun(msg.run as Run);
+          else if (msg.type === "error") setError(msg.message);
+        }
+      }
+    } catch {
+      setError("The connection dropped. Try again.");
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  const mode = events.find((e) => e.type === "mode") as Extract<AgentEvent, { type: "mode" }> | undefined;
+
+  return (
+    <section aria-labelledby="agent-h" className="mt-6 rounded-xl border border-divider bg-surface p-4 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 id="agent-h" className="font-serif text-xl font-semibold">
+            Real AI agent
+          </h2>
+          <p className="mt-1 text-sm text-text-2">
+            A model with a wallet and a budget researches the payer binding, decides whether the price fits, pays through the MCP door and summarizes. {liveModel ? "Runs on Mistral." : "No model key on this deployment, so it runs the labelled scripted version."}
+          </p>
+        </div>
+        <button onClick={start} disabled={running} className="shrink-0 rounded-md bg-seal px-4 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover disabled:opacity-60">
+          {running ? "Running…" : "Run it"}
+        </button>
+      </div>
+
+      {mode?.mode === "scripted" ? (
+        <p className="mt-4 rounded-md border border-warn px-3 py-2 text-sm text-warn">
+          <strong>SCRIPTED.</strong> Live AI agent is offline: {mode.reason}. Showing the scripted run: same tools, fixed reasoning, real testnet knock and payment.
+        </p>
+      ) : mode?.mode === "live" ? (
+        <p className="mt-4 text-sm text-ok">LIVE: {mode.model} is choosing the tools.</p>
+      ) : null}
+
+      {events.length ? (
+        <ol className="mt-4 flex flex-col gap-2 text-sm" aria-live="polite">
+          {events
+            .filter((e) => e.type !== "mode" && e.type !== "summary")
+            .map((e, i) => (
+              <li key={i} className="check-in">
+                {e.type === "thought" ? (
+                  <p className="text-text-2">{e.text}</p>
+                ) : e.type === "tool_call" ? (
+                  <p className="font-mono text-xs">
+                    → {e.tool}({JSON.stringify(e.input)})
+                  </p>
+                ) : e.type === "tool_result" ? (
+                  <p className="font-mono text-xs break-all text-text-2">
+                    ← {e.tool}: {JSON.stringify(e.output).slice(0, 240)}
+                  </p>
+                ) : null}
+              </li>
+            ))}
+        </ol>
+      ) : null}
+
+      {run ? (
+        <div className="mt-4 border-t border-divider pt-4">
+          <p className="text-base">{run.summary}</p>
+          {run.payment?.priceMicroCcd ? (
+            <p className="mt-2 text-sm text-text-2">
+              Paid {Number(run.payment.priceMicroCcd) / 1e6} testnet CCD, zero fees.{" "}
+              {run.payment.explorer ? (
+                <a href={run.payment.explorer} target="_blank" rel="noreferrer">
+                  CCDExplorer
+                </a>
+              ) : null}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {error ? <p className="mt-3 text-sm text-no">{error}</p> : null}
+      {checks.length ? (
+        <div className="mt-4 border-t border-divider pt-4">
+          <CheckList checks={checks} compact />
+        </div>
+      ) : null}
+    </section>
+  );
+}
