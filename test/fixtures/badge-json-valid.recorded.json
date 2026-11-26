@@ -1,0 +1,48 @@
+{
+  "_recorded": "2026-11-26 from https://agent-registry-mcp.concordium.com (testnet, public data)",
+  "status": 200,
+  "response": {
+    "network": "testnet",
+    "token_address": "JyP9YSCVSSoVnymrwPth6",
+    "token_id": 1521,
+    "status": "Active",
+    "owner_account": "45GYzCjNUQurQEN8TRmWDjdYhfKJgrusZ6jUGs373NamwjmRh6",
+    "agent_wallet": "45GYzCjNUQurQEN8TRmWDjdYhfKJgrusZ6jUGs373NamwjmRh6",
+    "agent_uri": "https://registry-testnet.modernmiracle.org/agents/1521/.well-known/agent-card.json",
+    "extension": {
+      "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+      "description": "Verified by Concordium badge \u2014 on-chain agent identity in a CIS-8004 registry",
+      "required": false,
+      "params": {
+        "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9YSCVSSoVnymrwPth6",
+        "owner": {
+          "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:45GYzCjNUQurQEN8TRmWDjdYhfKJgrusZ6jUGs373NamwjmRh6"
+        },
+        "agentWallet": "ccd:4221332d34e1694168c2a0c0b3fd0f27:45GYzCjNUQurQEN8TRmWDjdYhfKJgrusZ6jUGs373NamwjmRh6",
+        "contracts": {
+          "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+          "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+        },
+        "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner + status=Active + card SHA-256 == metadata_hash.",
+        "verification": {
+          "service": "Concordium Agent Registry",
+          "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9YSCVSSoVnymrwPth6",
+          "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+          "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+        }
+      }
+    },
+    "registrations_entry": {
+      "agentId": 1521,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    },
+    "next_steps": [
+      "1. Put `extension` into capabilities.extensions of your Agent Card, replacing any existing https://docs.concordium.com/a2a-extensions/concordium-badge/v1 entry; delete any top-level `concordium` block.",
+      "2. Optionally add `registrations_entry` to the top-level `registrations` array (ERC-8004 discoverability).",
+      "3. Host the card at agent_uri, then hash the SERVED bytes: curl -s <agent_uri> | sha256sum",
+      "4. Pin the hash on chain: build_set_agent_uri { network, token_id, metadata_hash_hex, sender } (REST: GET /v1/build-set-agent-uri/<badge>?metadata_hash_hex=...) \u2192 sign with the owner wallet \u2192 submit (gasless via the sponsor service). Zero-gap variant: host at a new versioned URL and pass agent_uri + metadata_hash_hex together.",
+      "5. Confirm: GET https://agent-registry-mcp.concordium.com/v1/check-badge/JyP9YSCVSSoVnymrwPth6 \u2192 badge_valid, extension_conformant and verification_present all true, issues []."
+    ],
+    "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+  }
+}
