@@ -48,6 +48,9 @@ Wallet exports: every `*_WALLET_EXPORT` accepts a file path; every `*_WALLET_EXP
 | Badged visitor | `4o35tLLKAKios7Cvxh5NDw9QDq8Qi6YVNHsxLsnqwLBCBy2iNn` |
 | Revoked visitor | `4qcUdUGXFWzzWAjtQ4JPxcFptp5XUhcx24XJSkbAd6aPFsQ2s1` |
 | Stranger | `4U3Sein9yRniCdFMrAW3SVYeGw4CVT2PMwUM4Pu1FwdmahBYhm` |
+| LLM agent (Fix 4, cred index 6) | `4exgFq6kbBFSt8Rf2d7V8NA7twJQVzKumYD1Vxuss3v3rgjuXJ` |
+| Publisher payTo (Fix 2, cred index 7) | `4dGmvZdx8Wyhj9VZ1h7err1ddyDsDoPUPKzbHdFKAdtK17sgy6` |
+| LLM agent Ethereum key (Fix 4, throwaway) | `0x45108612cde210a3f6af973a2b9bc0200ea003fb` |
 
 ## Badges and card URLs
 
@@ -70,6 +73,13 @@ Wallet exports: every `*_WALLET_EXPORT` accepts a file path; every `*_WALLET_EXP
 ## Grok Bot run, Thu 26 Nov 2026
 
 Accounts were created headlessly (test Identity Provider form + credential deployment) and funded from the faucet. This box can't reach gRPC on port 20000, so scripts ran with `CONCORDIUM_SUBMIT_VIA=wallet-proxy` (testnet wallet-proxy REST for nonce, submit and status; signing unchanged). Steps 1 to 6 below are done; evidence in `docs/evidence/e2e-2026-11-26.md`.
+
+## Grok Bot prep for FIX_PROMPT, Thu 26 Nov 2026, 4:30 PM WAT
+
+- Headless Concordium ID proof works: a VerifiablePresentationV1 account proof "dob ≤ today − 18y" was generated on the box for the Badged visitor's account (recipe in `docs/FIX_PROMPT.md`). Verification needs gRPC, so it runs on Vercel.
+- Two new accounts and a throwaway Ethereum key created and funded (table above). Keys stay in `/workspace/herald-secrets`.
+- 20 badge-less refusals from Tester's flood removed from `herald_receipts` (backup of the public rows kept on the box). Paid admissions and one row per demo visitor kept.
+- Stable URL plan: `herald.levithefirst.xyz` assigned to the branch preview. Needs levithefirst's OK.
 
 ## Waiting on Grok Bot (commands in order, expected output)
 
