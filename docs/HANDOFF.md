@@ -79,8 +79,8 @@ Accounts were created headlessly (test Identity Provider form + credential deplo
 - Headless Concordium ID proof works: a VerifiablePresentationV1 account proof "dob ≤ today − 18y" was generated on the box for the Badged visitor's account (recipe in `docs/FIX_PROMPT.md`). Verification needs gRPC, so it runs on Vercel.
 - Two new accounts and a throwaway Ethereum key created and funded (table above). Keys stay in `/workspace/herald-secrets`.
 - 20 badge-less refusals from Tester's flood removed from `herald_receipts` (backup of the public rows kept on the box). Paid admissions and one row per demo visitor kept.
-- Stable URL: `https://heraldxyz.vercel.app`, a project domain assigned to branch `ccr-fa6a4ebd-3qac2c` (serves the branch preview, no production deploy). Cards are not re-pinned yet; that happens after the FIX_PROMPT work (FIX_PROMPT HANDOFF step 8).
-- AI Gateway: project OIDC is on, so previews get `VERCEL_OIDC_TOKEN`. Requests need a credit card on the Vercel team before the free credits can be used.
+- Stable URL: `https://useherald.vercel.app`, a project domain assigned to branch `ccr-fa6a4ebd-3qac2c` (serves the branch preview, no production deploy). Cards are not re-pinned yet; that happens after the FIX_PROMPT work (FIX_PROMPT HANDOFF step 8).
+- LLM agent: direct Mistral (`@ai-sdk/mistral`, `MISTRAL_API_KEY`), no Vercel AI Gateway. Without a key the "Real AI agent" button runs a fallback labelled SCRIPTED.
 
 ## Waiting on Grok Bot (commands in order, expected output)
 
