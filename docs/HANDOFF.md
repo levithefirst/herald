@@ -144,6 +144,26 @@ The pinned cards live at the branch preview alias `herald-git-ccr-fa6a4ebd-3qac2
 Herald as an MCP tool, CIS-8 linked Ethereum key, ZK "18+" gate. The core loop (four visitors, payer binding, sponsored payment, explorer links, card-hash check) comes first and is done in code.
 
 
+## Grok Bot run after FIX_PROMPT, Thu 26 Nov 2026 (done)
+
+Evidence: `docs/evidence/grokbot-run-2026-11-26-after-fixes.md`, `docs/evidence/e2e-2026-11-26-crawl.md`, `docs/evidence/agent-2026-11-26.md`.
+
+| What | Value |
+|---|---|
+| agent-llm token / badge | 1530 / `JyP9Yc3ppgHrG6uzTNRAd`, card https://useherald.vercel.app/cards/agent-llm-v2.json |
+| agent-llm register / pin | [ae291b5d…](https://ccdexplorer.io/testnet/transaction/ae291b5d807b1db3b7796f7b01db8420e8d66964616da137671b303d8855342a) / [e202322b…](https://ccdexplorer.io/testnet/transaction/e202322b197dab372226b8e117873ab50da75e5d7c1e06d307304d152c86c5df) |
+| CIS-8 link 0x4510…03fB | [7eb9b662…](https://ccdexplorer.io/testnet/transaction/7eb9b6620e6e60d5e71ece5bb6982960a4c5cc198499baea4e62b47c2ad49a4f) |
+| setExternalReference token 1530 | [e25c1c9f…](https://ccdexplorer.io/testnet/transaction/e25c1c9f7dc693a06bddb07b97cea924a852f08d0134410a3ff2efe9381ac0be) |
+| ID attestations (reverified) | Badged, Herald, agent-llm |
+| Paid e2e on /api/crawl (7 CCD to publisher) | [18367571…](https://ccdexplorer.io/testnet/transaction/18367571feabc348cf3b0bbfa4f7e456be5402fe03de3fc26644820419eddb01), then pass reuse with no tx |
+| AI agent (SCRIPTED, Mistral 402 billing) | [b8aa2a62…](https://ccdexplorer.io/testnet/transaction/b8aa2a62fc6ca410cf49f2b9bb830be3fa2ea5743e435f15f6399fe37dbcd259) |
+| Re-pin herald → v3 | [23e7904f…](https://ccdexplorer.io/testnet/transaction/23e7904f2f97f283ad29faee6b026bf37f542603e23637b052d4808bf01c03b9) |
+| Re-pin visitor-badged → v3 | [84064897…](https://ccdexplorer.io/testnet/transaction/8406489744e8bc1cc301d34ea5aad6238c88b212aa78f047e62eb8f39dfb66a4) |
+| Re-pin visitor-revoked | rejected by the contract (-7202, revoked token), [aa3f0950…](https://ccdexplorer.io/testnet/transaction/aa3f09501ea20383f6cbdb0b59e215b96660db7def579955498b0120aecd4010); its card stays on the branch alias, so keep the branch |
+
+Vercel Preview env now includes every name in step 1, `AGENT_LLM_BADGE`, `MISTRAL_API_KEY` (branch-scoped, Sensitive), `HERALD_CARDS_BASE_URL` and `HERALD_PUBLIC_URL` = https://useherald.vercel.app.
+Open: `repin:all` exits 1 on the revoked-token rejection instead of recording it (small fix for Claude Code). The Mistral key's account has no API subscription, so the live agent path answers 402 and the button runs SCRIPTED.
+
 ## After FIX_PROMPT: commands Grok Bot runs, in order
 
 Every command runs on the box from the repo root with:
