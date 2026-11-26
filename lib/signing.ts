@@ -78,7 +78,7 @@ const WALLET_PROXY = process.env.CONCORDIUM_WALLET_PROXY_URL || "https://wallet-
 
 /** True when transactions should go through the testnet wallet-proxy REST API instead of gRPC
  * (for operator boxes whose egress blocks gRPC on port 20000). */
-export function useWalletProxy() {
+export function viaWalletProxy() {
   return process.env.CONCORDIUM_SUBMIT_VIA === "wallet-proxy";
 }
 
@@ -122,7 +122,7 @@ export async function signAndSend(b: BuilderOutput, wallet: { address: AccountAd
   if (b.sender && b.sender !== wallet.address.address) {
     throw new Error(`refusing: payload was built for sender ${b.sender} but the loaded wallet is ${wallet.address.address}`);
   }
-  if (useWalletProxy() || !client) return signAndSendViaWalletProxy(b, wallet);
+  if (viaWalletProxy() || !client) return signAndSendViaWalletProxy(b, wallet);
   const { nonce } = await client.getNextAccountNonce(wallet.address);
   const tx = buildUpdate(b, wallet.address, nonce);
   const finalized = await Transaction.signAndFinalize(tx, wallet.signer);

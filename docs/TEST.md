@@ -86,3 +86,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm check:secrets --history` (regex scan of every file in all 9 commits; gitleaks has no npm package and Docker isn't available here) | OK, no secrets |
 | `pnpm brand:check` | OK, 10 files, none placeholder |
 | Lighthouse mobile (Vercel preview, Thu 26 Nov) | same command against the preview | Performance 98 to 99, Accessibility 100, Best practices 100 (`/agents` 96, fixed: code blocks 11.4 px → 13 px), SEO 66 only because Vercel sends `x-robots-tag: noindex` on previews. |
+
+## Fix 1, Concordium ID proof at step 6 (26 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/idproof.test.ts`) | request building (incl. leap day), parsing a real presentation fixture, every binding failure (wrong badge in ResourceID, unknown/expired/reused nonce, stale/unfinalized/unknown block, credential not on owner account, weak statement), attest flow (stored, single use, nonce for another badge, on-chain failure, chain down = 503), step 6 source (none, expired, owner changed, re-verify failed, re-verify unknown) |
+| Live `/api/check/JyP9YVUwEXJHHMVD1FZNJ` on `next dev` before any attestation | steps 1 to 5 pass, step 6 refuses "Nobody has proved a real person stands behind this badge yet." |
+| `pnpm id:attest` from the sandbox with a throwaway seed | challenge issued, 3.1 KB proof built, attest answered 503 (no gRPC here). The real run is Grok Bot's HANDOFF step 4. |

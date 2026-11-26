@@ -109,7 +109,7 @@ export default function Home() {
 
         <section className="border-t border-divider py-12">
           <h2 className="font-serif text-2xl font-semibold">What Herald never sees</h2>
-          <p className="mt-2 max-w-2xl text-text-2">Herald reads one thing about the person: which Identity Provider vouched for their account. That&apos;s it.</p>
+          <p className="mt-2 max-w-2xl text-text-2">The owner proves one thing with Concordium ID: that they&apos;re over 18. The proof is zero-knowledge, so Herald never sees the birthday. That&apos;s it.</p>
           <ul className="mt-6 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
             {["Their name", "Their documents", "Their birthday", "Their country"].map((x) => (
               <li key={x} className="rounded-md border border-divider bg-surface px-3 py-3 text-center text-sm">

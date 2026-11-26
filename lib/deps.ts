@@ -1,13 +1,57 @@
-/** Wires the real registry, chain identity and card fetcher together for route handlers. */
+/** Wires the real registry, chain identity, ID proofs and card fetcher together for route handlers. */
 import { config } from "./config";
 import { registry } from "./registry";
 import { grpc } from "./chain";
-import { createIdentitySource } from "./identity";
+import { createIdpSource, createPersonSource, type IdentitySource } from "./identity";
 import { defaultCardFetcher, type BadgeDeps } from "./badge";
+import { idStore } from "./idstore";
+import { parsePresentation, verifyOnChain } from "./idproof";
 
-let identity: ReturnType<typeof createIdentitySource> | undefined;
+let identity: IdentitySource | undefined;
+
+export function personSource(): IdentitySource {
+  identity ??= createPersonSource({
+    getAttestation: (b) => idStore().getAttestation(b),
+    reverify: async (a) => {
+      try {
+        const { vp } = parsePresentation(a.presentation);
+        const r = await verifyOnChain(vp, grpc());
+        // An unreachable node is "unknown", not "invalid".
+        if (!r.ok && /UNAVAILABLE|ECONNRESET|connect|timeout|deadline/i.test(r.error)) return null;
+        return r.ok;
+      } catch {
+        return null;
+      }
+    },
+    idp: createIdpSource(() => grpc()),
+  });
+  return identity;
+}
 
 export function badgeDeps(): BadgeDeps {
-  identity ??= createIdentitySource(() => grpc());
-  return { registry: registry(), identity, fetchCard: defaultCardFetcher, trusted: config().trustedRegistries };
+  return { registry: registry(), identity: personSource(), fetchCard: defaultCardFetcher, trusted: config().trustedRegistries };
+}
+
+import type { AttestDeps } from "./idattest";
+import { blockFacts, ownerCredentialIds } from "./idproof";
+import { parseBadge, isTrusted } from "./badge";
+
+/** Real dependencies for /api/id/*: registry for the owner, gRPC for credentials, block and verification. */
+export function attestDeps(): AttestDeps {
+  return {
+    store: idStore(),
+    ownerOf: async (badge) => {
+      try {
+        const p = parseBadge(badge);
+        if (!isTrusted(p.contract, config().trustedRegistries)) return null;
+        const cb = await registry().checkBadge(p.short);
+        return cb.on_chain && cb.on_chain.status === "Active" ? cb.on_chain.owner_account : null;
+      } catch {
+        return null;
+      }
+    },
+    ownerCredIds: (owner) => ownerCredentialIds(grpc(), owner),
+    blockFacts: (h) => blockFacts(grpc(), h),
+    verify: (vp) => verifyOnChain(vp, grpc()),
+  };
 }

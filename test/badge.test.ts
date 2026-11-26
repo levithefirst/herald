@@ -86,9 +86,10 @@ describe("runFreeChecks: every refusal reason", () => {
     const v = await runFreeChecks({ badge: VALID }, fakeDeps({ cardBytes: null }));
     expect(v.reasons).toEqual([REASONS.cardUnreadable]);
   });
-  it("step 6: no identity credential", async () => {
-    const v = await runFreeChecks({ badge: VALID }, fakeDeps({ identity: { status: "fail", reason: "no credential" } }));
+  it("step 6: nobody has proved a person stands behind the badge", async () => {
+    const v = await runFreeChecks({ badge: VALID }, fakeDeps({ identity: { status: "fail", reason: REASONS.noPerson, why: "no_attestation" } }));
     expect(v.reasons).toEqual([REASONS.noPerson]);
+    expect(v.checks.at(-1)?.evidence?.howToProve).toBe("/agents#prove");
   });
   it("step 6: chain unreachable is a visible skip, never a pass", async () => {
     const v = await runFreeChecks({ badge: VALID }, fakeDeps({ identity: { status: "skip", reason: "Couldn't reach the chain for the IdP name." } }));
@@ -106,6 +107,9 @@ describe("runFreeChecks: a good badge", () => {
     expect(v.passed).toBe(true);
     expect(seen).toEqual([1, 2, 3, 4, 5, 6]);
     expect(v.idpName).toBe("Concordium testnet IP");
+    const person = v.checks.find((c) => c.id === "person")!;
+    expect(person.detail).toContain("proved 18+ with Concordium ID");
+    expect(person.evidence).toMatchObject({ proof: "dob<=20081126", reverified: true, attestation: `/api/id/attestation/${VALID}` });
     expect(v.expectedPayer).toBe("45GYzCjNUQurQEN8TRmWDjdYhfKJgrusZ6jUGs373NamwjmRh6");
     expect(v.expectedPayerSource).toBe("agentWallet");
     const pub = JSON.stringify(publicVerdict(v));

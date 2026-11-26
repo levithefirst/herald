@@ -52,3 +52,16 @@ Where the live service disagreed with the brief, I trusted the live service. Che
 16. **The `/door` demo runner calls the door in-process.** It runs the same `visit()` code as the CLI, with a transport that
     calls the same `knock()` the HTTP route calls, so each check can be streamed to the browser as it resolves.
     The CLI and `pnpm e2e:testnet` go over real HTTP.
+
+## After FIX_PROMPT
+
+17. **Step 6 is a Concordium ID proof, not an IdP name.** The owner proves `dob` ≤ today − 18 years with a
+    `VerifiablePresentationV1` account proof. Binding: the proof's credential must be on the badge's owner account,
+    `ResourceID` = `badge:<badge>`, `ConnectionID` = `herald`, single-use nonce issued for this badge in the last
+    10 minutes, finalized block no older than an hour, then `verifyWithNode`. Attestations last 30 days and die if the
+    badge changes owner. The door re-verifies the stored proof against the chain (cached 10 minutes); an unreachable
+    node gives `reverified: null`, a failed re-verification refuses.
+18. **No on-chain anchor for the proof request yet.** `VerificationRequestV1.createAndAnchor` is optional in the brief.
+    It would cost a sponsor transaction per attestation; I left it out until the rest is live. `anchorTx` stays null.
+19. **The parser fixture is a real ZK presentation from a throwaway seed** generated in the sandbox, with made-up
+    values. It parses and its binding checks run, but it can't verify on chain because its credential doesn't exist.

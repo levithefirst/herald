@@ -16,12 +16,12 @@ Herald is the doorman for AI agents. It checks that a real person stands behind 
 
 I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real, accountable person stands behind it, before it could pay to get in?
 
-Herald is a door you put in front of an API. An agent knocks with its Verified by Concordium badge. Herald checks the badge, asks it to pay 1 CCD, and only lets it in if the payment comes from the wallet the badge's owner registered. You learn that an identity-verified person is accountable for the agent. You never learn who.
+Herald is a door you put in front of an API. An agent knocks with its Verified by Concordium badge. Herald checks the badge, asks it to pay 1 CCD, and only lets it in if the payment comes from the wallet the badge's owner registered. You learn that a person who proved they're over 18 with Concordium ID is accountable for the agent. You never learn who.
 
 ### How it works
 
 1. The agent sends its badge. Herald looks it up in the CIS-8004 Agent Registry, checks it's active, fetches the agent's card and hashes it itself, and compares that with the hash pinned on chain.
-2. Herald reads which Identity Provider vouched for the owner account. That name is all it learns about the person.
+2. The badge's owner has proved with Concordium ID, in zero knowledge, that they're over 18. The proof is bound to the badge and checked on chain. Herald never sees the birthday.
 3. Herald answers 402 with an x402 `exact` payment request in CCD. The agent signs a sponsored transaction, so it pays no fees.
 4. Herald only settles the payment if it was signed by the badge's registered agentWallet. A copied badge passes the free check and fails here, before any funds move.
 
@@ -32,7 +32,7 @@ It's live on testnet: a stranger, a revoked agent and a borrowed badge get turne
 
 - Agent Registry (CIS-8004 `<12802,0>` on testnet) through the hosted MCP service: `check_badge`, `get_agent_wallet`, `contract_info`, and the builder tools to register Herald and the demo agents.
 - Verified by Concordium badge in an ERC-8004 / A2A Agent Card; Herald has its own badge and card.
-- Concordium ID: Identity-Provider-backed accounts, read over gRPC (Identity Provider name only).
+- Concordium ID: a zero-knowledge account-credential proof (VerifiablePresentationV1) that the owner is over 18, bound to the badge, verified on chain with `verifyWithNode`.
 - x402 `exact` scheme on Concordium with protocol-level sponsored transactions, run through Herald's own facilitator.
 
 ### Go-live plan

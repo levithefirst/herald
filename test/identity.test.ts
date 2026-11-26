@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createIdentitySource } from "@/lib/identity";
+import { createIdpSource } from "@/lib/identity";
 
 const ACC = "45GYzCjNUQurQEN8TRmWDjdYhfKJgrusZ6jUGs373NamwjmRh6";
 
@@ -26,19 +26,19 @@ describe("identity source", () => {
   it("names the Identity Provider and nothing else", async () => {
     const { c } = chain({ creds: [0] });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const r = await createIdentitySource(() => c as any).lookup(ACC);
+    const r = await createIdpSource(() => c as any).lookup(ACC);
     expect(r).toEqual({ status: "pass", idpName: "Concordium testnet IP", idpIds: [0], credentialCount: 1 });
   });
   it("fails when the account has no credential or doesn't exist", async () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    expect((await createIdentitySource(() => chain({ creds: [] }).c as any).lookup(ACC)).status).toBe("fail");
+    expect((await createIdpSource(() => chain({ creds: [] }).c as any).lookup(ACC)).status).toBe("fail");
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    expect((await createIdentitySource(() => chain({ notFound: true }).c as any).lookup(ACC)).status).toBe("fail");
+    expect((await createIdpSource(() => chain({ notFound: true }).c as any).lookup(ACC)).status).toBe("fail");
   });
   it("chain down is a skip and is not cached", async () => {
     const ch = chain({ down: true });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const src = createIdentitySource(() => ch.c as any);
+    const src = createIdpSource(() => ch.c as any);
     expect((await src.lookup(ACC)).status).toBe("skip");
     await src.lookup(ACC);
     expect(ch.calls()).toBe(2);
@@ -47,7 +47,7 @@ describe("identity source", () => {
     const ch = chain({ creds: [1] });
     let t = 0;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const src = createIdentitySource(() => ch.c as any, () => t);
+    const src = createIdpSource(() => ch.c as any, () => t);
     await src.lookup(ACC);
     t = 9 * 60_000;
     await src.lookup(ACC);

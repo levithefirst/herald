@@ -21,7 +21,8 @@
     "lint:copy": "tsx scripts/lint-copy.ts",
     "mcp": "tsx scripts/mcp.ts",
     "e2e:testnet": "tsx scripts/e2e-testnet.ts",
-    "prebuild": "tsx scripts/check-registry.ts"
+    "prebuild": "tsx scripts/check-registry.ts",
+    "id:attest": "tsx scripts/id-attest.ts"
   },
   "dependencies": {
     "@concordium/web-sdk": "12.1.0",

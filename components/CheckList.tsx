@@ -45,7 +45,8 @@ function short(v: unknown): string {
   return /^[0-9a-f]{64}$/.test(s) ? `${s.slice(0, 10)}…${s.slice(-6)}` : s;
 }
 
-const LINK_KEYS = new Set(["ccdexplorer", "ccdscan"]);
+const LINK_KEYS = new Set(["ccdexplorer", "ccdscan", "attestation", "howToProve"]);
+const LINK_TEXT: Record<string, string> = { ccdexplorer: "CCDExplorer", ccdscan: "CCDScan", attestation: "Proof, re-verified live", howToProve: "How to prove it" };
 const HIDE_KEYS = new Set(["source", "chain", "badge"]);
 
 export function CheckList({ checks, steps = ALL_STEPS, running = false, compact = false }: { checks: Check[]; steps?: { step: number; label: string }[]; running?: boolean; compact?: boolean }) {
@@ -75,7 +76,7 @@ export function CheckList({ checks, steps = ALL_STEPS, running = false, compact 
                       <dd className="min-w-0 break-all">
                         {LINK_KEYS.has(k) ? (
                           <a href={String(v)} target="_blank" rel="noreferrer">
-                            {k === "ccdexplorer" ? "CCDExplorer" : "CCDScan"}
+                            {LINK_TEXT[k] ?? k}
                           </a>
                         ) : (
                           short(v)

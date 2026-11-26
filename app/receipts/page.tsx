@@ -37,7 +37,7 @@ export default async function Receipts() {
                   <th scope="col" className="px-3 py-2 font-medium">Verdict</th>
                   <th scope="col" className="px-3 py-2 font-medium">Badge</th>
                   <th scope="col" className="px-3 py-2 font-medium">Why</th>
-                  <th scope="col" className="px-3 py-2 font-medium">Vouched for by</th>
+                  <th scope="col" className="px-3 py-2 font-medium">Identity Provider</th>
                   <th scope="col" className="px-3 py-2 font-medium">Payment</th>
                 </tr>
               </thead>

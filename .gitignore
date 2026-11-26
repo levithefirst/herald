@@ -168,3 +168,8 @@ test-results/
 playwright-report/
 next-env.d.ts
 screenshots/
+*-eth.json
+seed*.txt
+identity-object*.json
+proof-*.json
+AGENTS.md.bak

@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { grpc, latestFinalized, balanceMicroCcd } from "@/lib/chain";
-import { createIdentitySource } from "@/lib/identity";
+import { createIdpSource } from "@/lib/identity";
 import { registry, driftCheck } from "@/lib/registry";
 import { getFacilitator } from "@/lib/x402";
 import { visitorSetupFromEnv } from "@/lib/visitor-setup";
@@ -42,7 +42,7 @@ export async function GET(req: Request) {
       for await (const ip of grpc().getIdentityProviders()) out.push(`${ip.ipIdentity}: ${ip.ipDescription.name}`);
       return out;
     }),
-    t("identity of the badged visitor", async () => (setup.wallets.badged ? createIdentitySource(() => grpc()).lookup(setup.wallets.badged.address.address) : "VISITOR_BADGED wallet not set")),
+    t("identity of the badged visitor", async () => (setup.wallets.badged ? createIdpSource(() => grpc()).lookup(setup.wallets.badged.address.address) : "VISITOR_BADGED wallet not set")),
     t("facilitator configured", async () => {
       const f = getFacilitator();
       return f ? f.getSupported() : "FACILITATOR_SPONSOR_WALLET_EXPORT not set";

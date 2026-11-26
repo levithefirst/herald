@@ -192,7 +192,7 @@ export function DoorClient() {
           {verdict === "admitted" ? (
             <div className="mt-2 space-y-1 text-sm text-text-2">
               <p>Fee paid by you: {replay ? "0 CCD (sponsored)" : (done?.body.receipt?.feePaidByYou ?? "0 CCD")}</p>
-              <p>Who stands behind this agent: a person verified by {idp ?? "a Concordium Identity Provider"}. Herald never learns who.</p>
+              <p>Who stands behind this agent: a person who proved they&apos;re over 18 with Concordium ID{idp ? ` (Identity Provider: ${idp})` : ""}. Herald never learns who.</p>
               {done?.body.data?.fact ? <p>What it got: {done.body.data.fact}</p> : null}
             </div>
           ) : null}

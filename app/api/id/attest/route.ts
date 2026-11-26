@@ -1,0 +1,24 @@
+import { z } from "zod";
+import { attest } from "@/lib/idattest";
+import { attestDeps } from "@/lib/deps";
+import { parseBadge } from "@/lib/badge";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+const Body = z.object({ badge: z.string().min(8).max(200), presentation: z.record(z.string(), z.unknown()) });
+
+/** Step 2: post the Concordium ID presentation. Herald checks the binding, verifies it on chain, stores the attestation. */
+export async function POST(req: Request) {
+  const b = Body.safeParse(await req.json().catch(() => null));
+  if (!b.success) return Response.json({ attested: false, error: "bad_request", message: "Send {\"badge\", \"presentation\"}." }, { status: 400 });
+  let short: string;
+  try {
+    short = parseBadge(b.data.badge).short;
+  } catch {
+    return Response.json({ attested: false, error: "bad_badge", message: "That isn't a valid badge." }, { status: 400 });
+  }
+  const r = await attest(short, b.data.presentation, attestDeps());
+  return Response.json(r.body, { status: r.status, headers: { "cache-control": "no-store" } });
+}

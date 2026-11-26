@@ -28,7 +28,7 @@ export const REASONS = {
   revoked: "This agent was revoked by its owner.",
   cardChanged: "The agent's card was changed after it was registered.",
   badgeBroken: "The agent's card doesn't carry a valid Concordium badge.",
-  noPerson: "No identity-verified account stands behind this agent.",
+  noPerson: "Nobody has proved a real person stands behind this badge yet.",
   personUnconfirmed: "I couldn't confirm a person stands behind this agent right now, so I'm keeping the door shut.",
   registryDown: "I couldn't reach the Agent Registry, so I'm keeping the door shut.",
   cardUnreadable: "I couldn't read the agent's card to check it myself.",
@@ -144,6 +144,7 @@ export interface FreeVerdict {
   badge: string | null;
   tokenId: string | null;
   idpName: string | null;
+  proof: import("./identity").PersonProof | null;
   /** Server-only. Never returned to clients or written to public receipts. */
   ownerAccount: string | null;
   /** Server-only. The account that must sign the payment (agentWallet, fallback owner). */
@@ -174,6 +175,7 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
     badge: null,
     tokenId: null,
     idpName: null,
+    proof: null,
     ownerAccount: null,
     expectedPayer: null,
     expectedPayerSource: null,
@@ -294,19 +296,29 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
     evidence: { badge_valid: true, warnings: warnings.length },
   });
 
-  // 6. A person stands behind it.
-  const idr = await deps.identity.lookup(cb.on_chain.owner_account);
-  if (idr.status === "fail") return refuse(6, "person", REASONS.noPerson, { why: idr.reason });
+  // 6. A person stands behind it: the owner proved 18+ with Concordium ID, bound to this badge.
+  const idr = await deps.identity.lookup(cb.on_chain.owner_account, parsed.short);
+  if (idr.status === "fail") {
+    return refuse(6, "person", idr.reason, { why: idr.why, howToProve: "/agents#prove" });
+  }
   if (idr.status === "skip") {
     await push({ step: 6, id: "person", status: "skip", detail: idr.reason });
   } else {
     v.idpName = idr.idpName;
+    v.proof = idr.proof;
     await push({
       step: 6,
       id: "person",
       status: "pass",
-      detail: `Vouched for by Identity Provider: ${idr.idpName}`,
-      evidence: { identityProvider: idr.idpName, credentials: idr.credentialCount },
+      detail: `Owner proved 18+ with Concordium ID (zero-knowledge, birthday not shown).${idr.idpName ? ` Identity Provider: ${idr.idpName}.` : ""}`,
+      evidence: {
+        proof: idr.proof.statement,
+        verifiedAt: idr.proof.verifiedAt,
+        blockHash: idr.proof.blockHash,
+        reverified: idr.proof.reverified,
+        attestation: `/api/id/attestation/${parsed.short}`,
+        identityProvider: idr.idpName,
+      },
     });
   }
 
@@ -323,6 +335,7 @@ export function publicVerdict(v: FreeVerdict) {
     badge: v.badge,
     tokenId: v.tokenId,
     idpName: v.idpName,
+    proof: v.proof,
     reasons: v.reasons,
     checks: v.checks,
   };

@@ -12,7 +12,7 @@ Built on Concordium testnet for the [Concordium Trusted Agents Hackathon](https:
 
 ## Why I built this
 
-I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real, accountable person stands behind it, before it could pay to get in? Right now an agent is just an API key or an IP address. If it scrapes you, spams you or runs up a bill, there's nobody to go back to. Concordium already solved the hard half: every account on the chain comes from an identity that an Identity Provider checked. Herald puts that fact at the door. It checks the agent's badge, makes it pay from the wallet its owner registered, and lets it in. You learn that someone is accountable. You never learn who.
+I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real, accountable person stands behind it, before it could pay to get in? Right now an agent is just an API key or an IP address. If it scrapes you, spams you or runs up a bill, there's nobody to go back to. Concordium already solved the hard half: every account on the chain comes from an identity that an Identity Provider checked, and Concordium ID lets the owner prove facts about it in zero knowledge. Herald asks the owner to prove they're over 18, bound to the badge, without showing their birthday. It checks the agent's badge, makes it pay from the wallet its owner registered, and lets it in. You learn that someone is accountable. You never learn who.
 
 ## Who it's for
 
@@ -28,7 +28,8 @@ Visitor agent (CLI script or the /door demo runner)
 Herald door (Next.js route handler, Node runtime)
    1-5  Badge check ─ hosted Agent Registry (check_badge, get_agent_wallet)
    │                 + Herald re-fetches the card and hashes it itself
-   6    Person      ─ gRPC: owner account credential → Identity Provider name
+   6    Person      ─ Concordium ID: owner proved 18+ in zero knowledge, bound to this badge,
+   │                  verified on chain (birthday never shown)
    │   any fail → 403 "Refused" + human reason + receipt (no payment asked)
    7    402         ─ x402 exact, 1 CCD, feePayer = Herald's sponsor account
    8    Payer bind  ─ facilitator verifies the sender's signature,
@@ -54,7 +55,7 @@ The check runs three times: on the claimed sender before verify, on the payer th
 | Agent Registry (CIS-8004 `<12802,0>`) via the hosted MCP service | `check_badge`, `get_agent_wallet`, `contract_info`, `tools/list` drift check, all builder tools for registration | [`lib/registry.ts`](lib/registry.ts), [`lib/badge.ts`](lib/badge.ts), [`scripts/mcp.ts`](scripts/mcp.ts) |
 | Verified by Concordium badge | Parsed (short or CAIP-19), trusted-registry allow-list, read from `capabilities.extensions` of a card | [`lib/badge.ts`](lib/badge.ts) |
 | ERC-8004 / A2A Agent Card | Herald composes its own card, serves the exact hashed bytes, and re-hashes every visitor's card itself | [`lib/card.ts`](lib/card.ts), [`app/.well-known/agent-card.json/route.ts`](app/.well-known/agent-card.json/route.ts), [`scripts/build-card.ts`](scripts/build-card.ts) |
-| Concordium ID (IdP-backed accounts) | Owner account credential → Identity Provider name over gRPC. Nothing else about the person | [`lib/identity.ts`](lib/identity.ts) |
+| Concordium ID (zero-knowledge proof) | The badge owner proves "dob ≤ today − 18 years" with a VerifiablePresentationV1 bound to the badge (nonce, ResourceID, owner's credential, fresh block). Herald verifies it on chain and re-verifies it on demand. The birthday is never revealed | [`lib/idproof.ts`](lib/idproof.ts), [`lib/idattest.ts`](lib/idattest.ts), [`lib/identity.ts`](lib/identity.ts), [`scripts/id-attest.ts`](scripts/id-attest.ts) |
 | x402 `exact` with sponsored transactions | Own in-process facilitator with a sponsor account, 402 in CCD, payer binding hooks, settle and finality | [`lib/x402.ts`](lib/x402.ts), [`lib/door.ts`](lib/door.ts) |
 | Registry transactions | `{receive_name, parameter_hex}` → contract update → sign → submit → finalize | [`lib/signing.ts`](lib/signing.ts), [`scripts/`](scripts) |
 

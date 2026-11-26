@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { CheckBadgeSchema, RegistryError } from "@/lib/registry";
 import type { BadgeDeps, CardFetcher } from "@/lib/badge";
-import type { IdentityResult } from "@/lib/identity";
+import type { PersonResult } from "@/lib/identity";
 import { TESTNET_REGISTRY } from "@/lib/config";
 
 export function fixture<T = Record<string, unknown>>(name: string): T {
@@ -22,7 +22,7 @@ const byBadge: Record<string, string> = {
   [NOT_FOUND]: "check-badge-not-found",
 };
 
-export function fakeDeps(over: { identity?: IdentityResult; cardBytes?: Uint8Array | null; registryDown?: boolean; httpStatus?: number } = {}): BadgeDeps {
+export function fakeDeps(over: { identity?: PersonResult; cardBytes?: Uint8Array | null; registryDown?: boolean; httpStatus?: number } = {}): BadgeDeps {
   const card = fixture<{ url: string; bytes_b64: string }>("card-valid");
   const fetchCard: CardFetcher = async (url) => {
     if (over.cardBytes === null) throw new Error("network");
@@ -46,7 +46,13 @@ export function fakeDeps(over: { identity?: IdentityResult; cardBytes?: Uint8Arr
     },
     identity: {
       async lookup() {
-        return over.identity ?? { status: "pass", idpName: "Concordium testnet IP", idpIds: [0], credentialCount: 1 };
+        return (
+          over.identity ?? {
+            status: "pass",
+            idpName: "Concordium testnet IP",
+            proof: { statement: "dob<=20081126", verifiedAt: "2026-11-26T15:00:00.000Z", expiresAt: "2026-12-26T15:00:00.000Z", blockHash: "9ca3e05a94a51cf0e3cfc6057e7484991fceb2bb83a3de422917b5f2a8332fc1", reverified: true, anchorTx: null },
+          }
+        );
       },
     },
   };

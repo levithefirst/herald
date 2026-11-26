@@ -19,7 +19,7 @@ Steps: add `mainnet` to the allowed values in `lib/config.ts`, read the registry
 
 ## 2. Real identities
 
-On mainnet the Identity Providers are real KYC providers, so "a person stands behind it" means a document check, not a mock identity. Herald still only reads the IdP's name. For users in Nigeria, the plan is to point people at whichever Concordium IdP accepts a NIN-backed identity; I will confirm which providers do before launch rather than guess here.
+On mainnet the Identity Providers are real KYC providers, so "a person stands behind it" means a document check, not a mock identity. Herald still only learns the statement the owner proves (over 18) and the IdP's name. For users in Nigeria, the plan is to point people at whichever Concordium IdP accepts a NIN-backed identity; I will confirm which providers do before launch rather than guess here.
 
 ## 3. Sponsor account and fees
 

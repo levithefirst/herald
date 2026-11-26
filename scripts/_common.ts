@@ -3,7 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { RegistryClient, type BuilderOutput } from "../lib/registry";
 import { loadWallet, type WalletName } from "../lib/wallet";
-import { summarize, signAndSend, useWalletProxy } from "../lib/signing";
+import { summarize, signAndSend, viaWalletProxy } from "../lib/signing";
 
 export function requireTestnet() {
   if (process.env.CONCORDIUM_NETWORK !== "testnet") {
@@ -74,7 +74,7 @@ export async function submitOrWrite(name: string, role: string, b: BuilderOutput
     return null;
   }
   const { grpc } = await import("../lib/chain");
-  const r = await signAndSend(b, wallet, useWalletProxy() ? undefined : grpc());
+  const r = await signAndSend(b, wallet, viaWalletProxy() ? undefined : grpc());
   console.log(`${r.outcome === "success" ? "FINALIZED" : "REJECTED"} tx ${r.txHash}`);
   console.log(`  CCDExplorer: ${r.explorerUrl}`);
   console.log(`  CCDScan:     ${r.ccdscanUrl}`);

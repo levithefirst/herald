@@ -16,6 +16,9 @@ const RULES: { name: string; re: RegExp }[] = [
   { name: "sk- api key", re: /\bsk-(live-|proj-|ant-)?[A-Za-z0-9_-]{24,}\b/ },
   { name: "postgres-url-with-password", re: /postgres(ql)?:\/\/[^:\s"'/]+:[^@\s"']{6,}@/ },
   { name: "pem-private-key", re: /-----BEGIN (EC |RSA |OPENSSH |)PRIVATE KEY-----/ },
+  { name: "ethereum-private-key (0x + 64 hex)", re: /\b0x[0-9a-fA-F]{64}\b/ },
+  { name: "bip39-phrase (12 or 24 words)", re: /^[\s"'`]*(?:[a-z]{3,8}[ \t]+){11}[a-z]{3,8}(?:(?:[ \t]+[a-z]{3,8}){12})?[\s"'`,]*$/ },
+  { name: "seed/mnemonic assignment", re: /(mnemonic|seed_?phrase|seedPhrase)\s*[=:]\s*["'](?:[a-z]{3,8} ){11,23}[a-z]{3,8}["']/i },
 ];
 
 // Public test fixtures and this file describe patterns, they don't contain secrets.
