@@ -1,2 +1,119 @@
-# herald
-Herald: the doorman for AI agents. Concordium Trusted Agents Hackathon.
+<p align="center"><img src="public/brand/herald-lockup.svg" alt="Herald" height="64"></p>
+
+# Herald
+
+**Herald is the doorman for AI agents. It checks that a real person stands behind the agent at your door, then lets it pay, without ever showing you who that person is.**
+
+Built on Concordium testnet for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon).
+
+<p align="center"><img src="docs/assets/door.gif" alt="The Herald door on a phone, refusing an agent with no badge" width="320"></p>
+
+<sub>Still from the live door. The 20-second recording replaces this file before submission (see `docs/HANDOFF.md`).</sub>
+
+## Why I built this
+
+I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real, accountable person stands behind it, before it could pay to get in? Right now an agent is just an API key or an IP address. If it scrapes you, spams you or runs up a bill, there's nobody to go back to. Concordium already solved the hard half: every account on the chain comes from an identity that an Identity Provider checked. Herald puts that fact at the door. It checks the agent's badge, makes it pay from the wallet its owner registered, and lets it in. You learn that someone is accountable. You never learn who.
+
+## Who it's for
+
+- Anyone running an API that's being scraped or spammed by anonymous agents and wants a person on the hook for each one.
+- Agents that want paid access to a service without signing up for an API key first.
+
+## How it works
+
+```
+Visitor agent (CLI script or the /door demo runner)
+   │  GET /api/door/headline     X-Agent-Badge: <badge>
+   ▼
+Herald door (Next.js route handler, Node runtime)
+   1-5  Badge check ─ hosted Agent Registry (check_badge, get_agent_wallet)
+   │                 + Herald re-fetches the card and hashes it itself
+   6    Person      ─ gRPC: owner account credential → Identity Provider name
+   │   any fail → 403 "Refused" + human reason + receipt (no payment asked)
+   7    402         ─ x402 exact, 1 CCD, feePayer = Herald's sponsor account
+   8    Payer bind  ─ facilitator verifies the sender's signature,
+   │                  then sender must equal the badge's agentWallet
+   9    Settle      ─ sponsor co-signs, submits, waits for finalization
+   10   Admitted    ─ resource + receipt {badge, verdict, tx hash, explorer links}
+   ▼
+Receipts (Neon Postgres, one table, no personal data)
+```
+
+Every step is written to the verdict with `pass`, `fail` or `skip`, a short label and the raw evidence (hashes, status, tx hash). Every refusal is a `403` that costs the visitor nothing.
+
+### Why the payer binding matters
+
+A badge string is public. Anyone can copy it. Herald closes that hole by making the payment the proof of possession: the x402 payment transaction is signed by the payer's key, and Herald only settles it if the signer is the `agentWallet` the badge's owner set on chain (fallback: the badge's `owner_account` when no wallet is set). A stranger waving a stolen badge passes the free check and then fails at payment, before any funds move. Identity, registry and payment are one check, not three features.
+
+The check runs three times: on the claimed sender before verify, on the payer the facilitator authenticated against the account's on-chain keys after verify, and in `onBeforeSettle` right before money moves. A test runs the official `@x402/concordium` client and facilitator end to end with throwaway keys and shows a validly signed payment from the wrong wallet never being submitted, and a spoofed sender failing the signature check ([`test/x402-integration.test.ts`](test/x402-integration.test.ts)).
+
+## Concordium pieces, and where they are in the code
+
+| Piece | What Herald does with it | Code |
+|---|---|---|
+| Agent Registry (CIS-8004 `<12802,0>`) via the hosted MCP service | `check_badge`, `get_agent_wallet`, `contract_info`, `tools/list` drift check, all builder tools for registration | [`lib/registry.ts`](lib/registry.ts), [`lib/badge.ts`](lib/badge.ts), [`scripts/mcp.ts`](scripts/mcp.ts) |
+| Verified by Concordium badge | Parsed (short or CAIP-19), trusted-registry allow-list, read from `capabilities.extensions` of a card | [`lib/badge.ts`](lib/badge.ts) |
+| ERC-8004 / A2A Agent Card | Herald composes its own card, serves the exact hashed bytes, and re-hashes every visitor's card itself | [`lib/card.ts`](lib/card.ts), [`app/.well-known/agent-card.json/route.ts`](app/.well-known/agent-card.json/route.ts), [`scripts/build-card.ts`](scripts/build-card.ts) |
+| Concordium ID (IdP-backed accounts) | Owner account credential → Identity Provider name over gRPC. Nothing else about the person | [`lib/identity.ts`](lib/identity.ts) |
+| x402 `exact` with sponsored transactions | Own in-process facilitator with a sponsor account, 402 in CCD, payer binding hooks, settle and finality | [`lib/x402.ts`](lib/x402.ts), [`lib/door.ts`](lib/door.ts) |
+| Registry transactions | `{receive_name, parameter_hex}` → contract update → sign → submit → finalize | [`lib/signing.ts`](lib/signing.ts), [`scripts/`](scripts) |
+
+Herald is also a registered agent itself, with its own badge and card: a doorman with a badge that checks badges.
+
+## Live
+
+- Demo: _pending (preview deployment, see `docs/HANDOFF.md`)_
+- Herald's badge: _pending registration_
+- Registrations, pin, revoke and a paid admission on CCDExplorer: _pending, listed in `docs/HANDOFF.md` once Grok Bot runs `docs/REGISTER.md`_
+- Live e2e evidence: [`docs/evidence/`](docs/evidence)
+
+## Put Herald in front of your API
+
+The free check works from any stack:
+
+```sh
+curl https://<herald>/api/check/<badge>
+# 200 {"verdict":"pass", "idpName": "...", "checks": [...]}   or   403 {"verdict":"refused","reasons":[...]}
+```
+
+Or send agents to the door and let Herald take the payment: `GET /api/door/headline` with `X-Agent-Badge`. You get `403` (refused), `402` (pay 1 CCD, fee sponsored), or `200` with the resource and a receipt.
+
+## Run it yourself
+
+```sh
+git clone <this repo> && cd herald
+pnpm i
+cp .env.example .env.local        # testnet only; keys optional for the free check
+pnpm dev                           # http://localhost:3000, /api/check works with no keys
+CONCORDIUM_NETWORK=testnet pnpm tsx agents/visitor.ts --as stranger --url http://localhost:3000/api/door/headline
+```
+
+To take payments you need a funded testnet sponsor account and payTo address. To run all four demo visitors, follow [`docs/REGISTER.md`](docs/REGISTER.md).
+
+Checks: `pnpm typecheck && pnpm lint && pnpm test && pnpm check:secrets && pnpm build`.
+
+## Record keeping
+
+Every request that ends in a decision writes a receipt: time, badge, verdict, reasons, the checks, tx hash, explorer link and the Identity Provider's name. No IP addresses, no owner accounts (only a SHA-256 of the owner account, for counting). That's the kind of log the EU AI Act's record-keeping duties point at: who was let in, on whose responsibility, and why, without storing anything personal.
+
+## Judging criteria
+
+| Criterion | Where Herald scores it | Proof a judge can click |
+|---|---|---|
+| Depth of integration (identity, Agent Registry, payments) | Badge check via hosted MCP + own hash re-check; IdP-backed owner shown; Herald is itself registered; x402 `exact` with own sponsor facilitator; payer bound to the on-chain agentWallet; revoke path | `/door`, `/api/check/{badge}`, [`lib/badge.ts`](lib/badge.ts), [`lib/x402.ts`](lib/x402.ts), explorer links |
+| Credible path to production | Drop-in `/api/check` + middleware; mainnet switch, PLT pricing, sponsor economics, abuse model, grants | [`docs/GO-LIVE.md`](docs/GO-LIVE.md) |
+| Working end-to-end flow | Four real visitors on testnet from a button; e2e evidence file | `/door`, [`docs/evidence/`](docs/evidence) |
+| Usefulness | API owners scraped or spammed by anonymous agents; agents that want paid access without API keys | "Who it's for" above |
+
+## Limits and what's next
+
+- Testnet only. Mainnet is a documented switch in [`docs/GO-LIVE.md`](docs/GO-LIVE.md), not a code path.
+- Prices are in CCD. Stablecoin pricing (EURR/USDR) needs a token issuance on testnet, so it's next.
+- Revocation takes up to 60 seconds to reach the door (badge check cache).
+- Next: a middleware package (`@herald/door`) for Next, Express and Hono; an MCP tool so MCP agents can knock; an optional "owner is 18+" gate with a zero-knowledge proof.
+
+## Licence
+
+MIT, © 2026 levithefirst. See [`LICENSE`](LICENSE).
+
+Built by levithefirst.

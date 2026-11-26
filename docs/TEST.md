@@ -60,3 +60,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Lighthouse mobile (local `next start`, sandbox CPU) | `npx lighthouse@12.8.2 … --only-categories=performance,accessibility,best-practices,seo` | Accessibility 100, Best practices 96 to 100, SEO 100 on all four pages. Performance 83 to 94 and noisy run to run on this shared CPU (same page 84 then 91). Re-measure on the Vercel preview; see HANDOFF. |
 | No secret values in the client bundle | build with dummy secret env values, grep `.next/static` | clean (also a CI step) |
 | Live four-visitor run from the `/door` buttons | Vercel preview with keys | waiting on Grok Bot |
+
+## M5 (26 Nov 2026)
+
+| Check | Command | Result |
+|---|---|---|
+| Banned-words lint over README and docs | `pnpm lint:copy` | OK, 11 files |
+| Character limits | Python `len()` | Encode description 219/280; X launch post 267/280 counting the link as 23 |
+| README claims backed by a link or file | manual pass | every Concordium piece links to its file; live links marked pending, not invented |

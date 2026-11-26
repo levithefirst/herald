@@ -1,0 +1,62 @@
+# Going live
+
+Herald runs on Concordium testnet today. This is what it takes to run it for real, and what I'd measure. No traction is claimed here because there isn't any yet.
+
+## 1. The mainnet switch
+
+Mainnet is a config change plus a code change I deliberately haven't made. `lib/config.ts` refuses to boot unless `CONCORDIUM_NETWORK=testnet`, and every signing script refuses too. To go live:
+
+| Setting | Testnet (today) | Mainnet |
+|---|---|---|
+| Chain id (CAIP-2) | `ccd:4221332d34e1694168c2a0c0b3fd0f27` | `ccd:9dd9ca4d19e9393877d2c44b70f89acb` |
+| CIS-8004 Agent Registry | `<12802,0>` | `<10082,0>` |
+| CIS-8 External Key Registry | `<12801,0>` | `<10081,0>` |
+| gRPC | `grpc.testnet.concordium.com:20000` | `grpc.mainnet.concordium.software:20000` |
+| Explorer | `ccdexplorer.io/testnet` | `ccdexplorer.io/mainnet` |
+| x402 network | `CONCORDIUM_TESTNET_CAIP2` | `CONCORDIUM_MAINNET_CAIP2` |
+
+Steps: add `mainnet` to the allowed values in `lib/config.ts`, read the registry address from `contract_info` with `network: mainnet` at boot and compare it to `TRUSTED_REGISTRIES`, swap the network constant in `lib/x402.ts`, and run the full test suite plus one paid admission with a tiny price before announcing anything.
+
+## 2. Real identities
+
+On mainnet the Identity Providers are real KYC providers, so "a person stands behind it" means a document check, not a mock identity. Herald still only reads the IdP's name. For users in Nigeria, the plan is to point people at whichever Concordium IdP accepts a NIN-backed identity; I will confirm which providers do before launch rather than guess here.
+
+## 3. Sponsor account and fees
+
+Herald's facilitator sponsors every payment, so paying agents need no CCD for fees. That costs Herald the fee of one sponsored simple transfer per admission. The door already records the sponsor's cost of every settlement from the finalized transaction; I'll publish the measured average from the first 100 mainnet admissions instead of guessing it here.
+
+- Keep the sponsor account topped up from Herald's own revenue, with an alert below a threshold (the balance is already on `/api/health`).
+- Per-seller limits: when Herald holds the door for other API owners, each seller gets a daily sponsored-fee budget. Over budget, the door asks the agent to pay its own fee (plain x402 without sponsorship) instead of failing.
+- The facilitator only sponsors payments to registered payees (today: Herald's own payTo), so nobody can point it at a random address and burn the sponsor's balance.
+
+## 4. Pricing in stablecoins
+
+Today the price is 1 CCD in atomic units. For real customers the price should be in a protocol-level stablecoin (EURR or USDR). `@x402/concordium` already supports PLT pricing (`{ amount, asset: "EURR" }` or a money parser). On testnet these tokens need a manual issuance request, which is why the demo uses CCD.
+
+## 5. How people would actually use it
+
+1. **Middleware package `@herald/door`** for Next.js, Express and Hono: one line in front of a route, calling `/api/check` (free) or running the full door (paid).
+2. **An MCP server that wraps any tool**: an MCP tool call goes through the door first, so a tool owner can require a badge and a payment per call.
+3. **An A2A gateway**: Herald sits in front of an A2A agent and checks the calling agent's card and badge before forwarding.
+
+First three integrations I'd go after: a paid data API that's currently being scraped, an MCP tool server with metered usage, and an agent marketplace that wants accountable sellers. I haven't talked to any of them yet.
+
+## 6. Abuse model
+
+| Attack | What stops it |
+|---|---|
+| Copying someone else's badge | Payer binding: the payment must be signed by the badge's registered agentWallet. The facilitator verifies the signature against the account's on-chain keys. A copied badge fails before any funds move. |
+| Swapping the agent's card after registration | Herald re-fetches the card and compares its SHA-256 with the hash pinned on chain, as well as trusting the registry's own check. |
+| Replaying an old PAYMENT-SIGNATURE | Concordium account nonces make a settled transaction unrepeatable; Herald also refuses a payment header it has already seen. Expiry is at most 5 minutes. |
+| A revoked agent still getting in | The badge check is cached for 60 seconds, so revocation reaches the door within a minute. A paying customer could set this lower at the cost of more registry calls. |
+| Draining the sponsor | Sponsoring only for registered payees, per-seller budgets, the demo runner's per-IP and daily caps. |
+| Registry or chain down | Fail closed: the door refuses with "I couldn't reach the Agent Registry, so I'm keeping the door shut." Nobody is let in on a guess. |
+| Fake registry | Only registries on the `TRUSTED_REGISTRIES` allow-list are accepted. |
+
+## 7. Funding
+
+The Concordium grants programme pays in milestone tranches and needs a registered company. Plan: register a company after the hackathon, then apply with three milestones (mainnet launch with one paying API, middleware package with two integrations, stablecoin pricing and per-seller budgets).
+
+## 8. What I'll report
+
+Only numbers the receipts table can produce: admissions and refusals per week, refusals by reason (no badge, revoked, borrowed badge, card changed), distinct agents (by badge), distinct owners (by owner hash), sponsored fees spent, and median time from knock to admitted.
