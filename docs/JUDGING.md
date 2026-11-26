@@ -151,3 +151,67 @@ Questions asked: what does each admission cost me in real money? Does it hold up
 | Credible path to production | 8 |
 | Working end-to-end flow | 9 (10 with the demo video) |
 | Usefulness | 7 |
+
+## After FIX_PROMPT (26 Nov 2026, Claude, three rounds again)
+
+State: all eight fixes in code, 139 unit tests plus 12 smoke checks green, CI green, clean clone green. Not yet on testnet: the Concordium ID attestations, the agent-llm registration and CIS-8 link, the re-pin to `useherald.vercel.app`, and an e2e run with the pass. Those are Grok Bot's HANDOFF steps; scores assume they land.
+
+### Round F1: Concordium core engineer
+
+| Criterion | Before (G3) | After |
+|---|---|---|
+| Depth of integration | 9 | 10 |
+| Credible path to production | 8 | 8 |
+| Working end-to-end flow | 9 | 8 until HANDOFF steps 2 to 6 run, then 9 |
+| Usefulness | 7 | 8 |
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| F1.1 | Step 7 is now a real Concordium ID ZK proof bound to the badge (nonce, ResourceID, owner credential, fresh finalized block, `verifyWithNode`). But no attestation exists on testnet yet, so the moment this branch deploys, the live door refuses every badge at step 7, including the Badged crawler. | must fix (blocked) | Can't be fixed from the sandbox (needs the identity seed on the box and gRPC on Vercel). HANDOFF step 4 is marked "run right after the redeploy". |
+| F1.2 | `verifyWithNode` has only run against fakes and a sandbox-made proof that can't verify. The first real verification happens on Vercel during `pnpm id:attest`. | should fix | The attest route returns the exact SDK error if it fails; `/api/id/attestation/<badge>` re-verifies on demand. |
+| F1.3 | The Linked-key step works against a real CIS-8 link on testnet (token 1519), and `cis8:link --dry-run` produced a valid `registerExternalKey` payload with an EIP-191 signature the live registry accepted. The agent's own link isn't on chain yet. | ignore (pass, blocked) | HANDOFF step 3. |
+| F1.4 | No on-chain anchor for proof requests (`createAndAnchor`). | should fix | Left out on purpose (a sponsor tx per attestation). DECISIONS #18. |
+| F1.5 | Pass tokens: HMAC, scope, badge and wallet bound, use counts in Neon, free checks re-run on every use. A wallet change or revocation kills the pass within a minute. | ignore (pass) | |
+| F1.6 | Mainnet values: still only in `docs/GO-LIVE.md`. | ignore (pass) | |
+
+### Round F2: Encode judge with 20 demos to watch
+
+| Criterion | Before | After |
+|---|---|---|
+| Depth of integration | 9 | 10 |
+| Credible path to production | 8 | 9 |
+| Working end-to-end flow | 9 | 9 (with HANDOFF steps done) |
+| Usefulness | 7 | 8 |
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| F2.1 | `/` now opens on the live door: five visitors replaying their last real run (labelled REPLAY) and a live counter. The problem is visible in the first five seconds. | ignore (pass) | |
+| F2.2 | The demo is a real content API (The Herald Dispatch, five real articles, a separate publisher payee), not a headline endpoint. | ignore (pass) | |
+| F2.3 | Without `MISTRAL_API_KEY` the "Real AI agent" panel runs the scripted version. It's honest (SCRIPTED label, receipt source) but a judge will notice it isn't a model. | should fix | Needs a key from levithefirst (HANDOFF). The live path is tested with a mock model and a real provider 401. |
+| F2.4 | Bring your own badge works with any testnet badge and shows the real 402 without signing anything. | ignore (pass) | |
+| F2.5 | Description 227 characters; numbered list in ENCODE-COPY fixed. | ignore (pass) | |
+
+### Round F3: skeptical API owner / investor
+
+| Criterion | Before | After |
+|---|---|---|
+| Depth of integration | 9 | 9 |
+| Credible path to production | 8 | 9 |
+| Working end-to-end flow | 9 | 9 |
+| Usefulness | 7 | 8 |
+
+| # | Finding | Severity | Fix |
+|---|---|---|---|
+| F3.1 | "It blocks my traffic": answered. Free tier for unbadged visitors, log-only mode with a weekly "share of traffic with a valid badge" report, then enforce. | ignore (pass) | |
+| F3.2 | "It loses money per sale": answered. 7 CCD buys a 15-minute, 50-request pass; the door refuses to run below the fee floor × 1.2; the paid line shows price, sponsored fee and pass size next to every explorer link. | ignore (pass) | |
+| F3.3 | `@herald/door` still needs Herald's engine running in the same deployment; there's no hosted engine an outside API can call for the paid path yet. | should fix | GO-LIVE: publish the package, then a hosted engine. Honest in the README. |
+| F3.4 | Still no outside API owner behind the door. | should fix | The log-only install path is the lowest-risk ask. |
+
+### Final scores (after round F3)
+
+| Criterion | Score |
+|---|---|
+| Depth of integration | 10 |
+| Credible path to production | 9 |
+| Working end-to-end flow | 9 once HANDOFF steps 2 to 7 run (8 until then) |
+| Usefulness | 8 |

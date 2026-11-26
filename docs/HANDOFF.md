@@ -4,6 +4,8 @@ Kept current after every milestone. Public data only. Never paste a key, export 
 
 ## Done
 
+- FIX_PROMPT, all eight fixes (26 Nov 2026, Claude): `fix(1)` Concordium ID 18+ proof at the person step, `fix(2)` `@herald/door` and The Herald Dispatch, `fix(3)` free tier and log-only, `fix(4)` hosted MCP, local MCP door, Mistral agent with labelled scripted fallback, CIS-8 Linked-key step, `fix(5)` 7 CCD pass, fee-floor guard, EURR/USDR switch, `fix(6)` cards on `https://useherald.vercel.app` and `repin:all`, `fix(7)` flood control, `fix(8)` front door, bring-your-own badge, Tester bugs. 139 unit tests, 12 smoke checks, clean clone and full-history secret scan green. Details per fix in `docs/TEST.md` and `docs/DECISIONS.md` #17 to #36.
+
 - M0: Next.js 16 + Tailwind 4 skeleton, brand tokens, fonts, brand files vectorized from the supplied logo, `.gitignore`, `.env.example`, `check:secrets`, CI, testnet-only config, MIT licence.
 - M1: registry client with zod schemas and 429 retry, tools/list drift check, badge pipeline (steps 1 to 6), `/api/check/{badge}` live against testnet, `/api/health`.
 - M4: `/` (vellum), `/door` (hall, streamed checks, REPLAY toggle, balances), `/receipts`, `/agents`, demo runner `POST /api/demo/run` with per-IP and daily limits, `/api/demo/status`, `/api/demo/last`.
@@ -140,3 +142,142 @@ The pinned cards live at the branch preview alias `herald-git-ccr-fa6a4ebd-3qac2
 ## Not built (stretch, cut on purpose)
 
 Herald as an MCP tool, CIS-8 linked Ethereum key, ZK "18+" gate. The core loop (four visitors, payer binding, sponsored payment, explorer links, card-hash check) comes first and is done in code.
+
+
+## After FIX_PROMPT: commands Grok Bot runs, in order
+
+Every command runs on the box from the repo root with:
+
+```sh
+export CONCORDIUM_NETWORK=testnet CONCORDIUM_SUBMIT_VIA=wallet-proxy
+export BASE=https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app
+S=/workspace/herald-secrets
+```
+
+Secrets are read from `$S` by path. Nothing below prints a key. The stable URL is `https://useherald.vercel.app`; never use any `levithefirst.xyz` or `heraldxyz` address.
+
+**Read this first.** Once this branch deploys, the door's person step (step 7) needs a Concordium ID attestation for each badge. Until step 4 below runs, the live door refuses every badge at step 7, the Badged crawler included. Run step 4 right after step 1.
+
+### 1. Vercel env vars (Preview scope only), then redeploy the branch preview
+
+| Name | Value | Sensitive |
+|---|---|---|
+| `HERALD_PUBLISHER_PAYTO_ADDRESS` | `4dGmvZdx8Wyhj9VZ1h7err1ddyDsDoPUPKzbHdFKAdtK17sgy6` | no |
+| `HERALD_PRICE_MICROCCD` | `7000000` | no |
+| `HERALD_FEE_FLOOR_MICROCCD` | `5200000` | no |
+| `HERALD_PRICE_ASSET` | `CCD` | no |
+| `HERALD_PASS_SECRET` | 32 random bytes (`openssl rand -hex 32`) | **yes** |
+| `HERALD_DOOR_MODE` | `enforce` | no |
+| `HERALD_FREE_TIER_PER_HOUR` | `3` | no |
+| `VISITOR_MAX_PAY_ATOMIC` | `10000000` | no |
+| `AGENT_LLM_WALLET_EXPORT_B64` | `base64 -w0 $S/agent-llm.export` | **yes** |
+| `AGENT_LLM_BADGE` | after step 2 | no |
+| `AGENT_LLM_BUDGET_CCD` | `10` | no |
+| `MISTRAL_API_KEY` | only if levithefirst provides one; without it the "Real AI agent" runs the labelled SCRIPTED fallback | **yes** |
+| `MISTRAL_MODEL` | `mistral-small-latest` | no |
+| `HERALD_CARDS_BASE_URL` | leave unset until step 8 | no |
+
+No AI Gateway variables: the agent calls Mistral directly. Expected after redeploy: `curl $BASE/api/health` shows `"price": {"ok": true, "display": "7 CCD", ...}`; `curl $BASE/api/crawl` lists five articles at 7 CCD with the publisher payTo.
+
+Fund check: the Badged visitor and the agent need at least 7 testnet CCD per paid run (`curl -H "authorization: Bearer $HERALD_ADMIN_TOKEN" $BASE/api/admin/selftest` shows balances).
+
+### 2. Register the AI agent (agent-llm, credential index 6)
+
+Its pass-1 card is already in the repo: `public/cards/agent-llm-v1.json`, `agent_uri` `https://useherald.vercel.app/cards/agent-llm-v1.json`, hash `e483f543d32161090e697b303b30b8a2f5bf4f662cb478dcfb518bea207a2e0d`.
+
+```sh
+curl -s https://useherald.vercel.app/cards/agent-llm-v1.json | sha256sum          # e483f543… (the domain serves this branch)
+AGENT_LLM_WALLET_EXPORT=$S/agent-llm.export pnpm register-agent -- --name agent-llm
+#   FINALIZED tx …, token_id: <T>, badge: <B>
+AGENT_LLM_WALLET_EXPORT=$S/agent-llm.export pnpm build-card -- --name agent-llm --base-url https://useherald.vercel.app --token-id <T>
+git add public/cards && git commit -m "cards: agent-llm v2" && git push                  # wait for the preview to redeploy
+AGENT_LLM_WALLET_EXPORT=$S/agent-llm.export pnpm pin-card -- --name agent-llm --token-id <T>
+#   FINALIZED tx …, then: check_badge <B>: badge_valid=true, issues=0
+pnpm mcp get_agent_wallet token_id=<T>                                                 # agent_wallet = 4exgFq6k…: already right, no set-agent-wallet needed
+```
+
+Set `AGENT_LLM_BADGE=<B>` in Vercel (Preview) and redeploy.
+
+### 3. CIS-8 link for the agent's Ethereum key
+
+```sh
+HERALD_AGENT_ETH_KEY_FILE=$S/agent-llm-eth.json pnpm cis8:link -- --export $S/agent-llm.export
+#   cis8 linked 0x45108612cde210a3f6af973a2b9bc0200ea003fb → 4exgFq6kbBFSt8Rf2d7V8NA7twJQVzKumYD1Vxuss3v3rgjuXJ tx …
+HERALD_AGENT_ETH_KEY_FILE=$S/agent-llm-eth.json pnpm set-external-reference -- --token <T> --export $S/agent-llm.export
+#   FINALIZED tx …, external_reference set on token <T>: Cis8 0x4510…
+curl -s $BASE/api/check/<B> | jq '.checks[] | select(.id=="linked") | .detail'
+#   "Also runs as 0x4510…03fb on Ethereum (CIS-8, signature-checked on chain)."
+```
+
+Both scripts call `tools/list` first and stop if any CIS-8 tool changed. Use `--dry-run` to see the payloads without sending.
+
+### 4. Concordium ID proofs (run right after step 1)
+
+```sh
+export HERALD_ID_SEED_FILE=$S/seed-phrase.txt HERALD_ID_OBJECT_FILE=$S/identity-object.json
+pnpm id:attest -- --base $BASE --badge JyP9YVUwEXJHHMVD1FZNJ --cred-index 3     # Badged visitor
+pnpm id:attest -- --base $BASE --badge JyP9YWaRAYoD7Uj4rKAsi --cred-index 0     # Herald
+pnpm id:attest -- --base $BASE --badge <B> --cred-index 6                       # agent-llm, after step 2
+#   attested badge=… owner=… statement=dob<=… block=… reverified=true   (each)
+```
+
+Don't attest the revoked badge. If one fails with a binding message (for example "The proof came from an account that doesn't own this badge."), check the credential index against the account table above.
+
+### 5. Check the proof at the door
+
+```sh
+curl -s $BASE/api/check/JyP9YVUwEXJHHMVD1FZNJ | jq '.checks[] | select(.id=="person")'
+#   status "pass", detail "Owner proved 18+ with Concordium ID (zero-knowledge, birthday not shown).",
+#   evidence.proof "dob<=…", evidence.reverified true
+curl -s $BASE/api/id/attestation/JyP9YVUwEXJHHMVD1FZNJ | jq '{statement, reverified}'
+```
+
+### 6. Live e2e on the publisher API
+
+```sh
+VISITOR_BADGED_WALLET_EXPORT=$S/visitor-badged.export VISITOR_STRANGER_WALLET_EXPORT=$S/visitor-stranger.export \
+VISITOR_BADGED_BADGE=JyP9YVUwEXJHHMVD1FZNJ VISITOR_REVOKED_BADGE=JyP9YUPTJVoMTEFUo5pVZ \
+  pnpm e2e:testnet $BASE/api/crawl/payer-binding
+```
+
+Expected, five rows all `as expected`: stranger `200` (free tier teaser) or `429`; revoked `403` at `active`; borrowed `403` at `payer`; badged `200` with a tx paying 7 CCD to `4dGmvZdx…`; "badged (pass reuse)" `200` with no new tx. Commit `docs/evidence/e2e-<date>.md`.
+
+### 7. The AI agent
+
+```sh
+AGENT_LLM_WALLET_EXPORT=$S/agent-llm.export AGENT_LLM_BADGE=<B> pnpm agent:llm -- --base $BASE
+#   LIVE agent (mistral-small-latest) or SCRIPTED agent: MISTRAL_API_KEY is not set
+#   → read_index, → quote, → pay_and_read, then a three-sentence summary and tx: https://ccdexplorer.io/testnet/transaction/…
+```
+
+Or press "Run it" in the "Real AI agent" panel on `$BASE/door`. Commit the output as `docs/evidence/agent-<date>.md`.
+
+### 8. Stable URL and re-pin
+
+Set `HERALD_CARDS_BASE_URL=https://useherald.vercel.app` and `HERALD_PUBLIC_URL=https://useherald.vercel.app` (Preview scope) and redeploy the branch. The v3 cards are already committed.
+
+```sh
+pnpm repin:all -- --base https://useherald.vercel.app --agent-llm-token <T>              # dry run: every line "bytes match"
+HERALD_OWNER_WALLET_EXPORT=$S/herald-owner.export VISITOR_BADGED_WALLET_EXPORT=$S/visitor-badged.export \
+VISITOR_REVOKED_WALLET_EXPORT=$S/visitor-revoked.export AGENT_LLM_WALLET_EXPORT=$S/agent-llm.export \
+  pnpm repin:all -- --base https://useherald.vercel.app --agent-llm-token <T> --send
+```
+
+Expected: `FINALIZED` for herald, visitor-badged and agent-llm, then `check_badge …: badge_valid=true, issues=0` for each live badge. The revoked token either finalizes or prints "the contract refused the update for a revoked token … Recorded, not fatal." agent-llm needs no re-pin if step 2 already pinned it on this base (the plan shows it). Update the Badges table with the new card URLs.
+
+### 9. Lighthouse
+
+Mobile Lighthouse on `$BASE/`, `$BASE/door`, `$BASE/crawl`; paste the four scores per page into `docs/TEST.md`.
+
+### 10. Tables
+
+Fill the Accounts, Badges and Tx tables above with the agent-llm token and badge, the CIS-8 link tx, the set-external-reference tx, every attestation block, the e2e and agent tx hashes, and the re-pin txs.
+
+### Things that still need levithefirst's explicit OK
+
+- Making the repo public
+- Any production deploy (the stable domain serves the branch preview; nothing here touches production)
+- Uploading the demo video
+- Submitting on Encode
+- Posting on X
+- A `MISTRAL_API_KEY`, if you want the AI agent live instead of SCRIPTED
