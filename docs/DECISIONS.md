@@ -113,3 +113,14 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     Malformed badges are a JSON 400. `skipTrailingSlashRedirect` plus `app/api/[...rest]` make every unknown or odd
     `/api/*` path answer JSON, never HTML or a 308.
 36. **Revoked refusals link to the revoke transaction** (from `agent_history`) and to the registry's badge-check entry.
+
+## After FIX_PROMPT_R2
+
+37. **Articles are compiled in, never read at runtime.** `scripts/gen-articles.ts` (prebuild, pretest) writes
+    `lib/articles.generated.ts`. The runtime `readdirSync` was the root cause of the `/api/demo/llm` and `/api/byo`
+    crashes on Vercel (only some routes traced `content/articles`).
+38. **One label per agent run.** "Starting the agent…" until the first model response (LIVE `<provider>`) or until every
+    provider's first call fails (SCRIPTED with the plain reason). Tools never run before the label is known, so nothing
+    is paid under an undecided label. A failure after LIVE stays LIVE and shows the error. Receipt sources:
+    `demo:llm-live`, `demo:llm-scripted`. Every tool returns `{ error }` with a plain reason instead of throwing; errors
+    are mapped to plain words (`plainReason`) so no path, stack or env name reaches the page.

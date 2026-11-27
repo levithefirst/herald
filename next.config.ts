@@ -12,10 +12,6 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/.well-known/agent-card.json": ["./public/cards/**/*"],
     "/agents": ["./docs/REGISTER.md"],
-    "/api/crawl": ["./content/articles/**/*"],
-    "/api/crawl/[slug]": ["./content/articles/**/*"],
-    "/api/demo/run": ["./content/articles/**/*"],
-    "/crawl": ["./content/articles/**/*"],
   },
 };
 

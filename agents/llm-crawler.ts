@@ -5,6 +5,7 @@
  * Without MISTRAL_API_KEY it runs the SCRIPTED fallback (same real steps, labelled).
  */
 import { runAgent } from "../lib/llmagent";
+import { providersFromEnv } from "../lib/llmproviders";
 import { agentBadge, agentWallet, httpTools } from "../lib/agentsetup";
 
 async function main() {
@@ -19,15 +20,21 @@ async function main() {
   const badge = agentBadge();
   if (!base || a.indexOf("--base") < 0 && !process.env.HERALD_PUBLIC_URL) return void (console.error("usage: agent:llm -- --base <herald url> [--budget <ccd>]"), process.exit(2));
   if (!wallet || !badge) return void (console.error("Set AGENT_LLM_WALLET_EXPORT (or _B64) and AGENT_LLM_BADGE."), process.exit(2));
+  const { providers, noProviderReason } = providersFromEnv();
   const run = await runAgent(httpTools(base, badge, wallet), {
     budgetCcd: budget,
+    providers,
+    noProviderReason,
     onEvent: (e) => {
-      if (e.type === "mode") console.log(e.mode === "live" ? `LIVE agent (${e.model})` : `SCRIPTED agent: ${e.reason}`);
+      if (e.type === "starting") console.log(`Starting the agent… (${providers.map((p) => p.label).join(", ") || "no model configured"})`);
+      if (e.type === "mode") console.log(e.mode === "live" ? `LIVE: ${e.provider}` : `SCRIPTED: ${e.reason}`);
+      if (e.type === "error") console.log(`  error: ${e.message}`);
       if (e.type === "thought") console.log(`  thinks: ${e.text}`);
       if (e.type === "tool_call") console.log(`  → ${e.tool} ${JSON.stringify(e.input)}`);
       if (e.type === "tool_result") console.log(`  ← ${e.tool} ${JSON.stringify(e.output).slice(0, 220)}`);
     },
   });
+  console.log(`\nProvider used: ${run.mode === "live" ? run.provider : "none (SCRIPTED)"}`);
   console.log(`\n${run.summary}`);
   if (run.payment?.explorer) console.log(`tx: ${run.payment.explorer}`);
 }

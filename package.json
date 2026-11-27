@@ -21,7 +21,7 @@
     "lint:copy": "tsx scripts/lint-copy.ts",
     "mcp": "tsx scripts/mcp.ts",
     "e2e:testnet": "tsx scripts/e2e-testnet.ts",
-    "prebuild": "tsx scripts/check-registry.ts",
+    "prebuild": "tsx scripts/gen-articles.ts && tsx scripts/check-registry.ts",
     "id:attest": "tsx scripts/id-attest.ts",
     "typecheck:door": "tsc -p packages/door",
     "agent:llm": "tsx agents/llm-crawler.ts",
@@ -33,7 +33,9 @@
     "pin-card": "tsx scripts/pin-card.ts",
     "set-agent-wallet": "tsx scripts/set-agent-wallet.ts",
     "repin:all": "tsx scripts/repin-all.ts",
-    "test:smoke": "tsx scripts/smoke.ts"
+    "test:smoke": "tsx scripts/smoke.ts",
+    "gen:articles": "tsx scripts/gen-articles.ts",
+    "pretest": "tsx scripts/gen-articles.ts"
   },
   "dependencies": {
     "@ai-sdk/mistral": "4.0.91",

@@ -4,6 +4,7 @@ import { balanceMicroCcd } from "@/lib/chain";
 import { receipts } from "@/lib/receipts";
 import { getFacilitator } from "@/lib/x402";
 import { agentBadge, agentWallet } from "@/lib/agentsetup";
+import { providersFromEnv } from "@/lib/llmproviders";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ export async function GET() {
   };
   const [badged, sponsor] = await Promise.all([bal(setup.wallets.badged?.address.address), bal(process.env.FACILITATOR_SPONSOR_ADDRESS)]);
   return Response.json(
-    { missing: ready, agent: { ready: !!agentWallet() && !!agentBadge(), liveModel: !!process.env.MISTRAL_API_KEY }, facilitator, payTo: !!process.env.HERALD_PAYTO_ADDRESS, balances: { badgedCcd: badged, sponsorCcd: sponsor }, receiptsPersisted: receipts().persisted },
+    { missing: ready, agent: { ready: !!agentWallet() && !!agentBadge(), liveModel: providersFromEnv().providers.length > 0 }, facilitator, payTo: !!process.env.HERALD_PAYTO_ADDRESS, balances: { badgedCcd: badged, sponsorCcd: sponsor }, receiptsPersisted: receipts().persisted },
     { headers: { "cache-control": "no-store" } },
   );
 }

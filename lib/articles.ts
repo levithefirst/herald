@@ -1,6 +1,5 @@
-/** The Herald Dispatch: five real dev-log posts in content/articles/*.md, served by /api/crawl. */
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
+/** The Herald Dispatch's articles, compiled in at build time (lib/articles.generated.ts). No runtime file reads. */
+import { ARTICLE_SOURCES } from "./articles.generated";
 
 export interface Article {
   slug: string;
@@ -11,8 +10,6 @@ export interface Article {
   paragraphs: string[];
   wordCount: number;
 }
-
-const DIR = path.join(/* turbopackIgnore: true */ process.cwd(), "content", "articles");
 
 export function parseArticle(slug: string, raw: string): Article {
   const m = raw.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -30,10 +27,9 @@ export function parseArticle(slug: string, raw: string): Article {
 
 let cache: Article[] | undefined;
 export function articles(): Article[] {
-  cache ??= readdirSync(DIR)
-    .filter((f) => f.endsWith(".md"))
+  cache ??= Object.keys(ARTICLE_SOURCES)
     .sort()
-    .map((f) => parseArticle(f.replace(/\.md$/, ""), readFileSync(path.join(/* turbopackIgnore: true */ DIR, f), "utf8")));
+    .map((slug) => parseArticle(slug, ARTICLE_SOURCES[slug]!));
   return cache;
 }
 

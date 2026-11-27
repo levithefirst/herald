@@ -5,7 +5,9 @@ import type { Check } from "@/lib/badge";
 import { CheckList } from "@/components/CheckList";
 
 type AgentEvent =
-  | { type: "mode"; mode: "live" | "scripted"; model?: string; reason?: string }
+  | { type: "starting" }
+  | { type: "error"; message: string }
+  | { type: "mode"; mode: "live" | "scripted"; provider?: string; reason?: string }
   | { type: "thought"; text: string }
   | { type: "tool_call"; tool: string; input: unknown }
   | { type: "tool_result"; tool: string; output: unknown }
@@ -13,20 +15,37 @@ type AgentEvent =
 
 type Run = {
   mode: "live" | "scripted";
-  model: string | null;
+  provider: string | null;
+  error?: string | null;
   offlineReason: string | null;
   summary: string;
   payment: { status: number; paid: boolean; via: string; priceMicroCcd: string | null; txHash: string | null; explorer: string | null; reasons: string[] } | null;
 };
 
-export function AgentPanel({ ready, liveModel }: { ready: boolean; liveModel: boolean }) {
+type ReplayRow = { at: string; verdict: string; reasons: string[]; explorerUrl: string | null; source: string } | null;
+
+export function AgentPanel({ ready, liveModel, replay }: { ready: boolean; liveModel: boolean; replay?: boolean }) {
+  const [last, setLast] = useState<ReplayRow | undefined>(undefined);
   const [running, setRunning] = useState(false);
   const [events, setEvents] = useState<AgentEvent[]>([]);
   const [checks, setChecks] = useState<Check[]>([]);
   const [run, setRun] = useState<Run | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  async function loadReplay() {
+    try {
+      const d = (await (await fetch("/api/demo/last?visitor=llm", { cache: "no-store" })).json()) as { last: ReplayRow };
+      setLast(d.last ?? null);
+    } catch {
+      setLast(null);
+    }
+  }
+
   async function start() {
+    if (replay) {
+      void loadReplay();
+      return;
+    }
     setEvents([]);
     setChecks([]);
     setRun(null);
@@ -72,6 +91,8 @@ export function AgentPanel({ ready, liveModel }: { ready: boolean; liveModel: bo
   }
 
   const mode = events.find((e) => e.type === "mode") as Extract<AgentEvent, { type: "mode" }> | undefined;
+  const started = events.some((e) => e.type === "starting");
+  const errors = events.filter((e) => e.type === "error") as Extract<AgentEvent, { type: "error" }>[];
 
   return (
     <section aria-labelledby="agent-h" className="mt-6 rounded-xl border border-divider bg-surface p-4 sm:p-6">
@@ -81,26 +102,54 @@ export function AgentPanel({ ready, liveModel }: { ready: boolean; liveModel: bo
             Real AI agent
           </h2>
           <p className="mt-1 text-sm text-text-2">
-            A model with a wallet and a budget researches the payer binding, decides whether the price fits, pays through the MCP door and summarizes. {liveModel ? "Runs on Mistral." : "No model key on this deployment, so it runs the labelled scripted version."}
+            A model with a wallet and a budget researches the payer binding, decides whether the price fits, pays through the MCP door and summarizes. {liveModel ? "It tries the configured model first; if that call fails before anything is paid, it runs the labelled scripted version." : "No model is configured on this deployment, so it runs the labelled scripted version."}
           </p>
         </div>
         <button onClick={start} disabled={running} className="shrink-0 rounded-md bg-seal px-4 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover disabled:opacity-60">
-          {running ? "Running…" : "Run it"}
+          {running ? "Running…" : replay ? "Show last run" : "Run it"}
         </button>
       </div>
 
-      {mode?.mode === "scripted" ? (
+      {replay ? (
+        <div className="mt-4 rounded-md border border-warn px-3 py-2 text-sm">
+          <p className="text-warn">
+            <strong>REPLAY</strong>
+            {last ? ` · ${last.source === "demo:llm-scripted" ? "SCRIPTED" : "LIVE"} · last real run, ${new Date(last.at).toUTCString().slice(5, 22)} UTC` : ""}
+          </p>
+          {last === undefined ? <p className="mt-1 text-text-2">Press Run it to load the last real run.</p> : null}
+          {last === null ? <p className="mt-1 text-text-2">No agent run on the current door yet.</p> : null}
+          {last ? (
+            <>
+              <p className="mt-1">{last.reasons.join(" ") || (last.verdict === "admitted" ? "Admitted." : "Refused.")}</p>
+              {last.explorerUrl ? (
+                <a href={last.explorerUrl} target="_blank" rel="noreferrer">
+                  Payment on CCDExplorer
+                </a>
+              ) : null}
+            </>
+          ) : null}
+        </div>
+      ) : mode?.mode === "scripted" ? (
         <p className="mt-4 rounded-md border border-warn px-3 py-2 text-sm text-warn">
-          <strong>SCRIPTED.</strong> Live AI agent is offline: {mode.reason}. Showing the scripted run: same tools, fixed reasoning, real testnet knock and payment.
+          <strong>SCRIPTED:</strong> {mode.reason}. Same tools, fixed reasoning, real testnet knock and payment.
         </p>
       ) : mode?.mode === "live" ? (
-        <p className="mt-4 text-sm text-ok">LIVE: {mode.model} is choosing the tools.</p>
+        <p className="mt-4 text-sm text-ok">
+          <strong>LIVE:</strong> {mode.provider} is choosing the tools.
+        </p>
+      ) : started || running ? (
+        <p className="mt-4 text-sm text-text-2">Starting the agent…</p>
       ) : null}
+      {errors.map((e, i) => (
+        <p key={i} className="mt-2 text-sm text-no">
+          {e.message}
+        </p>
+      ))}
 
       {events.length ? (
         <ol className="mt-4 flex flex-col gap-2 text-sm" aria-live="polite">
           {events
-            .filter((e) => e.type !== "mode" && e.type !== "summary")
+            .filter((e) => e.type === "thought" || e.type === "tool_call" || e.type === "tool_result")
             .map((e, i) => (
               <li key={i} className="check-in">
                 {e.type === "thought" ? (

@@ -154,3 +154,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `SMOKE_BASE=http://localhost:3100 pnpm test:smoke` (Playwright, also a CI step) | 12/12: JSON 404, B-7 `/api/check/` JSON 400, malformed badge JSON 400, B-2 unencoded CAIP-19 path and `?badge=`, B-3 step-1 source "URL path"/"query", `/` counter and REPLAY, B-6 "Paste a badge first", BYO badge shows 402 or a clear refusal, B-4 only the badged crawler pays, `/receipts` at 390 px no horizontal scroll, B-5 "0. Accounts" |
 | Screenshots 412×915 and 1440×900 | no horizontal scroll on any page |
 | `docs/ENCODE-COPY.md` | numbered list fixed (six steps, no orphan), description 227/280 characters |
+
+## r2(1), AI agent crash and label (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/llmagent.test.ts`) | no provider → SCRIPTED only; provider 402 on first call → SCRIPTED with "no budget", LIVE never shown; live success shows LIVE before any tool runs; live failure after paying stays LIVE, shows the error, one payment; second provider used when the first fails; budget cap; each tool returns `{ error }`; no event or result contains `/var/task`, `ENOENT`, `node_modules` or a stack frame |
+| `pnpm build && pnpm start` with `content/` removed, `curl -X POST /api/demo/llm` (no wallet) | `503` JSON "The AI agent isn't set up on this deployment yet…"; `/api/crawl`, `/api/byo`, `/api/crawl/payer-binding` all 200 with no runtime article reads |

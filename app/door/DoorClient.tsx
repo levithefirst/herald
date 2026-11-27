@@ -260,7 +260,7 @@ export function DoorClient() {
           <CheckList checks={shownChecks} running={running} />
         </div>
       </section>
-      <AgentPanel ready={!!status?.agent?.ready} liveModel={!!status?.agent?.liveModel} />
+      <AgentPanel ready={!!status?.agent?.ready} liveModel={!!status?.agent?.liveModel} replay={replay} />
       <ByoBadge />
       {status && !status.receiptsPersisted ? <p className="mt-3 text-xs text-warn">Receipts are kept in memory on this deployment: not persisted.</p> : null}
     </div>

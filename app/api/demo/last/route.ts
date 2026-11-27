@@ -29,8 +29,8 @@ const KNOWN = [...VISITORS, "llm"] as const;
 async function last(v: string): Promise<Receipt | null> {
   try {
     if (v === "llm") {
-      const [live, scripted] = await Promise.all([receipts().lastBySource("demo:llm"), receipts().lastBySource("demo:llm-scripted")]);
-      return [live, scripted].filter((x): x is Receipt => !!x).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null;
+      const rows = await Promise.all(["demo:llm-live", "demo:llm-scripted"].map((src) => receipts().lastBySource(src)));
+      return rows.filter((x): x is Receipt => !!x).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null;
     }
     return (await receipts().lastBySource(`demo:${v}`)) ?? (v === "badged" ? FIRST_PAID : null);
   } catch {
