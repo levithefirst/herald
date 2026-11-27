@@ -175,6 +175,22 @@ Evidence: `docs/evidence/grokbot-run-2026-11-26-after-fixes.md`, `docs/evidence/
 Vercel Preview env now includes every name in step 1, `AGENT_LLM_BADGE`, `MISTRAL_API_KEY` (branch-scoped, Sensitive), `HERALD_CARDS_BASE_URL` and `HERALD_PUBLIC_URL` = https://useherald.vercel.app.
 Open: `repin:all` exits 1 on the revoked-token rejection instead of recording it (small fix for Claude Code). The Mistral key's account has no API subscription, so the live agent path answers 402 and the button runs SCRIPTED.
 
+## Grok Bot round-2 live run, Fri 27 Nov 2026, about 8:00 AM WAT (done)
+
+Evidence: `docs/evidence/e2e-2026-11-27-r2.md`. CI green on every r2 commit. Preview for cc47ff6 is READY and serves https://useherald.vercel.app. New env (Preview, branch-only, Sensitive): `HERALD_EURR_ENABLED=false`, `HERALD_EURR_PRICE_ATOMIC=100000`; `HERALD_PUBLISHERS` left unset.
+
+| What | Result |
+|---|---|
+| `pnpm test:smoke:live` | all 21 checks passed |
+| Stranger / Revoked / Borrowed | free tier / 403 step 3 / 403 step 9 |
+| Badged (two runs) | admitted, 7 CCD each: [8fb7900b…](https://ccdexplorer.io/testnet/transaction/8fb7900b456c337196c67790d260fa6738dbd8278fe90601e5a061a7d05e84b4), [1ea0b44d…](https://ccdexplorer.io/testnet/transaction/1ea0b44d737e5f0d76408adeb4a676abbae5aaf00384abf2d21f7e097461bdcf); pass reused inside each run |
+| Hosted AI agent, LIVE Gemini 3.1 Flash-Lite | paid 7 CCD: [b34c9f11…](https://ccdexplorer.io/testnet/transaction/b34c9f11ba39723aaa18c1427bb7c2c0bfb68c46dd8b092726c41410f0d88d5f) |
+| Overlapping hosted run (SCRIPTED) | paid 7 CCD: [58873ee4…](https://ccdexplorer.io/testnet/transaction/58873ee4bc9e135cacccd8008ab5c10f9c7d3e0ab390a99d66bed1bfc0c1bf0b) |
+| Anchors | [f8d0a624…](https://ccdexplorer.io/testnet/transaction/f8d0a6243b39fe6afb33f01dcd89e7261e9cc5c8db056bce19e7f6fececc2888), [82ef3e97…](https://ccdexplorer.io/testnet/transaction/82ef3e97edbedea94f536c1680750f72c86d76ff93772f3ceb08a9b7639f327f), [fe369e20…](https://ccdexplorer.io/testnet/transaction/fe369e20e2b81a579e6c3ef0810e7c8b4a9e92d7edb698beb27ccb4e35a0f44d) |
+| Counter, /prove, /go-live, EURR door | 6 → 8; 200; 200; quote-only 402, payment refused |
+| Ollama CLI LIVE run | ran, paid nothing (made-up slug, 404s) and then falsely claimed it paid; not committed as evidence. Fix in `docs/FIX_PROMPT_R2_FOLLOWUP.md` r2f(1) |
+| npm publish `herald-door` | blocked: no npm login or token on the box |
+
 ## After FIX_PROMPT_R2: commands Grok Bot runs, in order
 
 Every command runs on the box from the repo root, on branch `ccr-fa6a4ebd-3qac2c` (pull first), with:
