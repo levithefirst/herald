@@ -1,5 +1,5 @@
 // app/api/articles/[slug]/route.ts in your Next.js app. This is the README snippet.
-import { heraldDoor, type DoorEngine } from "@herald/door";
+import { heraldDoor, type DoorEngine } from "herald-door";
 
 declare const heraldEngine: DoorEngine; // Herald's engine (lib/engine.ts): registry, Concordium ID, x402
 declare function loadArticle(slug: string): Promise<{ title: string; body: string; firstParagraph: string } | null>;

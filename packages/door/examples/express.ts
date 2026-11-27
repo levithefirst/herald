@@ -1,5 +1,5 @@
 // The same door as Express middleware.
-import { heraldDoor, type DoorEngine } from "@herald/door";
+import { heraldDoor, type DoorEngine } from "herald-door";
 
 declare const heraldEngine: DoorEngine;
 declare const app: { get(path: string, handler: (req: never, res: never, next: never) => unknown): void };

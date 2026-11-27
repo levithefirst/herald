@@ -43,11 +43,11 @@ It's live on testnet: an anonymous scraper gets the free tier, a revoked agent a
 
 ### Go-live plan
 
-Mainnet registry `<10082,0>`, real Identity Providers, prices in EURR or USDR, a funded sponsor account with per-seller budgets, and the `@herald/door` middleware installed in log-only mode first. Full plan with costs, the abuse model and what I'll measure: `docs/GO-LIVE.md`.
+Mainnet registry `<10082,0>`, real Identity Providers, prices in EURR or USDR, a funded sponsor account with per-seller budgets, and the herald-door middleware (in the repo; not on npm yet) installed in log-only mode first. Full plan with costs, the abuse model and what I'll measure: `docs/GO-LIVE.md`.
 
 ### What's next
 
-Publish `@herald/door`, try it with one real publisher in log-only mode, and move prices to a stablecoin.
+Publish the herald-door package (in the repo; not on npm yet), try it with one real publisher in log-only mode, and move prices to a stablecoin.
 
 ## Challenges & Tracks
 

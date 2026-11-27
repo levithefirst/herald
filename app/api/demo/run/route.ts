@@ -33,7 +33,7 @@ async function handlePOST(req: Request) {
       const url = new URL(`/api/crawl/${DEMO_SLUG}`, req.url).toString();
       const door = crawlDoor({ source: `demo:${visitor}`, onCheck: (check) => send({ type: "check", check }) });
       const resource = resolveArticle(DEMO_SLUG)!;
-      // Same @herald/door handler the /api/crawl route uses, called in-process so each check can stream.
+      // Same herald-door handler (imported as @herald/door) the /api/crawl route uses, called in-process so each check can stream.
       const transport: Transport = async (headers) => {
         const r = await door.handle({ url, headers, ip: "demo" }, resource);
         return { status: r.status, headers: Object.fromEntries(Object.entries(r.headers).map(([k, v]) => [k.toLowerCase(), v])), body: r.body as Record<string, unknown> };

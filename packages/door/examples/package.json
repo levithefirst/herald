@@ -1,0 +1,6 @@
+{
+  "name": "herald-door-examples",
+  "private": true,
+  "type": "module",
+  "description": "CI installs the packed herald-door tarball here and compiles these examples against it."
+}

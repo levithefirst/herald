@@ -87,10 +87,17 @@ curl https://useherald.vercel.app/api/check/<badge>
 # 200 {"verdict":"pass", "idpName": "...", "checks": [...]}   or   403 {"verdict":"refused","reasons":[...]}
 ```
 
-Or put the whole door in front of a route with `@herald/door` ([`packages/door`](packages/door)). This is the code that runs [The Herald Dispatch](app/api/crawl/%5Bslug%5D/route.ts) (my own dev log, run as a publisher so you can try the door; it's not a customer), and CI compiles it from [`packages/door/examples/next-route.ts`](packages/door/examples/next-route.ts):
+Or put the whole door in front of a route with the herald-door package (in the repo; not on npm yet), in [`packages/door`](packages/door). Install it from the packed file:
+
+```sh
+pnpm pack:door                       # builds dist/ with types, writes .pack/herald-door-0.1.0.tgz
+npm i ./herald-door-0.1.0.tgz        # in your project, after copying the tarball there
+```
+
+CI packs it, installs the tarball into `packages/door/examples` and compiles the examples against it (`pnpm check:door-tarball`). This is the code that runs [The Herald Dispatch](app/api/crawl/%5Bslug%5D/route.ts) (my own dev log, run as a publisher so you can try the door; it's not a customer), and CI compiles it from [`packages/door/examples/next-route.ts`](packages/door/examples/next-route.ts):
 
 ```ts
-import { heraldDoor } from "@herald/door";
+import { heraldDoor } from "herald-door";
 
 const door = heraldDoor({
   engine: heraldEngine,            // Herald's engine: registry, Concordium ID, x402 (lib/engine.ts)
@@ -213,7 +220,7 @@ That's the kind of log the EU AI Act's record-keeping duties point at: who was l
 - Testnet only. Mainnet is a documented switch in [`docs/GO-LIVE.md`](docs/GO-LIVE.md), not a code path.
 - Prices are in CCD. Stablecoin pricing (EURR/USDR) needs a token issuance on testnet, so it's next.
 - Revocation takes up to 60 seconds to reach the door (badge check cache).
-- Next: a middleware package (`@herald/door`) for Next, Express and Hono; an MCP tool so MCP agents can knock; an optional "owner is 18+" gate with a zero-knowledge proof.
+- Next: publish the herald-door package (in the repo; not on npm yet) for Next, Express and Hono; an MCP tool so MCP agents can knock; an optional "owner is 18+" gate with a zero-knowledge proof.
 
 ## Licence
 

@@ -1,5 +1,5 @@
 // Paste into your own Express server: watch which agents carry a valid badge, block nobody.
-import { heraldDoor, remoteCheckEngine } from "@herald/door";
+import { heraldDoor, remoteCheckEngine } from "herald-door";
 
 declare const app: { get(path: string, handler: (req: never, res: never, next: never) => unknown): void };
 declare function loadPost(slug: string): { title: string; body: string } | null;

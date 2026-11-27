@@ -178,3 +178,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     the Dispatch's articles: the real door code returns a real x402 402 priced in EURR with the banner, and while
     `HERALD_EURR_ENABLED` isn't `true` any payment or pass header is refused before the engine runs, so it can't
     settle. It has its own resource family (`p.dispatch-eurr:`), so a CCD pass can't be used on it.
+48. **herald-door is installable from a tarball, and nothing is published.** The package is named `herald-door`
+    (`"private": false`), and the app still imports it as `@herald/door` through a pnpm workspace alias. In the
+    repo its entry points are the TypeScript source, so the app needs no build step; pnpm's `publishConfig` swaps
+    them for `dist/` (ESM plus `.d.ts`) when packing, and `files` ships only `dist` and the README. There's no
+    publish script anywhere. `pnpm check:door-tarball` (also in CI) packs it, runs `npm i ./herald-door-0.1.0.tgz` in
+    `packages/door/examples`, compiles the examples against the installed types and imports it in Node. Copy says
+    "the herald-door package (in the repo; not on npm yet)" until levithefirst approves an npm publish.

@@ -24,6 +24,8 @@ jobs:
       - run: pnpm typecheck
       - name: README middleware snippet compiles
         run: pnpm typecheck:door
+      - name: herald-door packs, installs from the tarball and compiles the examples against it (no publish)
+        run: pnpm check:door-tarball
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm check:secrets

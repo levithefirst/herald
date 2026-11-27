@@ -221,3 +221,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm test` (`test/eurr-door.test.ts`, 3 tests, the real door with a local facilitator) | the 402's `PAYMENT-REQUIRED` asks for `EURR`, `100000` atomic units, to the publisher's payTo on the testnet network, with the banner and `X-Herald-Quote-Only`; a signed payment and a pass are both refused with `quote_only` and the facilitator's settle count stays 0; with `HERALD_EURR_ENABLED=true` and a custom price the same door settles once under `p.dispatch-eurr:` |
 | `pnpm test` (`test/golive.test.ts`, 3 tests) | `/go-live` source equals `docs/GO-LIVE.md`; milestones from 27 Nov 2026 to 31 Jan 2027 written as plans, partner slot open, price, abuse and grants sections present; the renderer doesn't pass HTML or `javascript:` links through |
 | `pnpm test:smoke` | `/go-live` at 390 px with no sideways scroll; the EURR door shows the banner and refuses a payment header |
+
+## r2(10), herald-door installs from the packed file (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm check:door-tarball` (CI step) | packs `.pack/herald-door-0.1.0.tgz` (dist/index.js, dist/index.d.ts, README, LICENSE, package.json pointing at dist), `npm i ./herald-door-0.1.0.tgz` in `packages/door/examples`, `tsc` compiles all three examples against the installed types, Node imports `heraldDoor`, `remoteCheckEngine`, `MemoryFreeTierCounter` |
+| `pnpm typecheck:door`, `pnpm test` | the app and tests still import `@herald/door` (workspace alias to the source) |
+| npm publish | not done, no publish step (needs levithefirst's OK) |

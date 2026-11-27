@@ -125,6 +125,23 @@ export class MemoryFreeTierCounter implements FreeTierCounter {
   }
 }
 
+/** The parts of an Express (or Express-like) request the door reads. */
+export interface ExpressReq {
+  headers: Record<string, string | string[] | undefined>;
+  protocol?: string;
+  originalUrl?: string;
+  url?: string;
+  ip?: string;
+  get?(name: string): string | undefined;
+}
+
+/** The parts of an Express response the door writes. */
+export interface ExpressRes {
+  status(code: number): ExpressRes;
+  set(headers: Record<string, string>): ExpressRes;
+  json(body: unknown): unknown;
+}
+
 export function heraldDoor(opts: DoorOptions) {
   const mode: Mode = opts.mode ?? "enforce";
   const price = String(opts.priceMicroCcd);
@@ -236,19 +253,6 @@ export function heraldDoor(opts: DoorOptions) {
     };
   }
 
-  interface ExpressReq {
-    headers: Record<string, string | string[] | undefined>;
-    protocol?: string;
-    originalUrl?: string;
-    url?: string;
-    ip?: string;
-    get?(name: string): string | undefined;
-  }
-  interface ExpressRes {
-    status(code: number): ExpressRes;
-    set(headers: Record<string, string>): ExpressRes;
-    json(body: unknown): unknown;
-  }
 
   /** Express-style middleware: `app.get("/articles/:slug", door.express(req => resource))`. */
   function express(resolve: (req: ExpressReq) => Promise<Resource | null> | Resource | null) {
