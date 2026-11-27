@@ -11,6 +11,19 @@ export function hashKey(scope: string, raw: string): string {
   return `${scope}:${createHash("sha256").update(`herald:${scope}:${raw}`).digest("hex").slice(0, 24)}`;
 }
 
+/** One line, no secrets: connection strings and hosts are cut out of the driver's message. */
+export function counterWarning(what: string, e: unknown): string {
+  const raw = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+  const clean = raw.replace(/postgres(ql)?:\/\/\S+/gi, "<db-url>").replace(/[a-z0-9-]+(\.[a-z0-9-]+)*\.(neon\.tech|neon\.build)\S*/gi, "<db-host>").replace(/\s+/g, " ");
+  return `[counters] ${what} failed, counted in memory on this instance only: ${clean.slice(0, 140)}`;
+}
+
+let warn: (line: string) => void = (l) => console.warn(l);
+/** Tests capture the warning line. */
+export function setCounterWarn(f: (line: string) => void) {
+  warn = f;
+}
+
 const memWindows = new Map<string, { start: number; n: number }>();
 const memCounters = new Map<string, number>();
 
@@ -47,14 +60,17 @@ export async function hitWindow(key: string, windowMs: number, now = Date.now())
 export type CounterVerdict = "valid_badge" | "invalid_badge" | "no_badge";
 
 export async function bumpCounter(scope: string, lane: string, verdict: CounterVerdict, day = new Date().toISOString().slice(0, 10)) {
-  const q = await db().catch(() => null);
+  const q = await db().catch((e) => {
+    warn(counterWarning(`bumpCounter ${scope}/${lane}/${verdict} (connect)`, e));
+    return null;
+  });
   if (q) {
     try {
-      await q`insert into herald_counters (day, scope, lane, verdict, n) values (${day}, ${scope}, ${lane}, ${verdict}, 1)
+      await q`insert into herald_counters (day, scope, lane, verdict, n) values (${day}::date, ${scope}, ${lane}, ${verdict}, 1)
         on conflict (day, scope, lane, verdict) do update set n = herald_counters.n + 1`;
       return;
-    } catch {
-      /* fall through */
+    } catch (e) {
+      warn(counterWarning(`bumpCounter ${scope}/${lane}/${verdict}`, e));
     }
   }
   const k = [day, scope, lane, verdict].join("|");
@@ -70,15 +86,18 @@ export interface CounterRow {
 }
 
 export async function readCounters(sinceDay: string, scope?: string): Promise<CounterRow[]> {
-  const q = await db().catch(() => null);
+  const q = await db().catch((e) => {
+    warn(counterWarning("readCounters (connect)", e));
+    return null;
+  });
   if (q) {
     try {
       const rows = scope
         ? await q`select day::text as day, scope, lane, verdict, n from herald_counters where day >= ${sinceDay} and scope = ${scope}`
         : await q`select day::text as day, scope, lane, verdict, n from herald_counters where day >= ${sinceDay}`;
       return rows.map((r) => ({ day: String(r.day), scope: String(r.scope), lane: String(r.lane), verdict: r.verdict as CounterVerdict, n: Number(r.n) }));
-    } catch {
-      /* fall through */
+    } catch (e) {
+      warn(counterWarning("readCounters", e));
     }
   }
   return [...memCounters.entries()]

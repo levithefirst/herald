@@ -109,6 +109,15 @@ async function main() {
     const p = await fetch(`${BASE}/api/p/dispatch-eurr/payer-binding`, { headers: { "x-agent-badge": BADGE, "payment-signature": "e30=" } });
     assert(p.status === 403 && (await p.json()).error === "quote_only", `payment not refused (${p.status})`);
   });
+  await check("two badge-less knocks on /api/door/headline raise refusedWithoutBadge by at least two", async () => {
+    const before = (await getJson("/api/stats")).body as { refusedWithoutBadge: number };
+    for (let i = 0; i < 2; i++) {
+      const r = await fetch(`${BASE}/api/door/headline`);
+      assert(r.status === 403, `knock ${i + 1}: ${r.status}`);
+    }
+    const after = (await getJson("/api/stats")).body as { refusedWithoutBadge: number };
+    assert(after.refusedWithoutBadge >= before.refusedWithoutBadge + 2, `${before.refusedWithoutBadge} -> ${after.refusedWithoutBadge}`);
+  });
   await check("/api/stats and /api/mcp answer without errors", async () => {
     const s = await getJson("/api/stats");
     assert(s.status === 200, `stats ${s.status}`);

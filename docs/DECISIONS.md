@@ -185,3 +185,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     publish script anywhere. `pnpm check:door-tarball` (also in CI) packs it, runs `npm i ./herald-door-0.1.0.tgz` in
     `packages/door/examples`, compiles the examples against the installed types and imports it in Node. Copy says
     "the herald-door package (in the repo; not on npm yet)" until levithefirst approves an npm publish.
+49. **Badge-less refusals are counted once, and a failed count says so.** Badge-less 403s on `/api/door/<resource>`
+    and the publisher doors are counted by the engine (`herald_counters`, lane `refused`, verdict `no_badge`); the
+    Dispatch's badge-less 429s are counted by its door hook. The door hooks now skip badge-less 403s, which the engine
+    already counted, so a publisher door with no free tier no longer counts them twice. `bumpCounter` and
+    `readCounters` used to swallow database errors and fall back to per-instance memory, which on Vercel makes the
+    count look stuck; they now log one line (`[counters] … failed, counted in memory on this instance only`, with
+    connection strings and Neon hosts cut out). `/api/stats` reads every scope, so it sees all of them.

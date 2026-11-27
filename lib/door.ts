@@ -87,7 +87,7 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
   // the demo runner (one row per demo visitor keeps its REPLAY working).
   const writeOrCount = async (receipt: Receipt): Promise<string | null> => {
     if (!v.badge && !req.source.startsWith("demo:") && deps.countBadgeless) {
-      await deps.countBadgeless(passScope(req.resource)).catch(() => undefined);
+      await deps.countBadgeless(passScope(req.resource)).catch((e) => console.warn(`[door] badge-less count failed: ${e instanceof Error ? e.message.slice(0, 120) : "unknown"}`));
       return null;
     }
     await deps.record(receipt, v.ownerAccount);

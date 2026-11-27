@@ -177,6 +177,8 @@ export function publisherResource(p: Publisher, path: string[], search = "", fet
 }
 
 export async function countPublisherDecision(p: Publisher, d: Decision) {
+  // A badge-less 403 comes from the engine, which already counted it (lib/door.ts writeOrCount).
+  if (d.lane === "refused" && d.badge === null && d.badgeValid === null) return;
   const verdict = d.badgeValid === null ? "no_badge" : d.badgeValid ? "valid_badge" : "invalid_badge";
   await bumpCounter(p.id === DISPATCH_ID ? "crawl" : `p.${p.id}`, d.lane, verdict);
 }

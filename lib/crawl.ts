@@ -51,6 +51,8 @@ export function freeTierPerHour(): number {
 
 /** Every decision on the Dispatch is counted (no IPs) for the "share of traffic with a valid badge" report. */
 export async function countDecision(d: Decision) {
+  // A badge-less 403 comes from the engine, which already counted it (lib/door.ts writeOrCount).
+  if (d.lane === "refused" && d.badge === null && d.badgeValid === null) return;
   const verdict = d.badgeValid === null ? "no_badge" : d.badgeValid ? "valid_badge" : "invalid_badge";
   await bumpCounter("crawl", d.lane, verdict);
 }

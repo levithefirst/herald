@@ -229,3 +229,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm check:door-tarball` (CI step) | packs `.pack/herald-door-0.1.0.tgz` (dist/index.js, dist/index.d.ts, README, LICENSE, package.json pointing at dist), `npm i ./herald-door-0.1.0.tgz` in `packages/door/examples`, `tsc` compiles all three examples against the installed types, Node imports `heraldDoor`, `remoteCheckEngine`, `MemoryFreeTierCounter` |
 | `pnpm typecheck:door`, `pnpm test` | the app and tests still import `@herald/door` (workspace alias to the source) |
 | npm publish | not done, no publish step (needs levithefirst's OK) |
+
+## r2(11), badge-less counter (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/badgeless-counter.test.ts`, 5 tests, the real route handlers) | two badge-less knocks on `/api/door/headline` raise `/api/stats` `refusedWithoutBadge` by exactly 2; same for `/api/crawl/<slug>` and for the no-free-tier publisher door (counted once, not twice); the warning line has no password, URL or Neon host; with an unreachable database the warning is emitted |
+| `pnpm test:smoke` (and `test:smoke:live` against useherald) | two badge-less knocks on `/api/door/headline` raise `refusedWithoutBadge` by at least 2 |
