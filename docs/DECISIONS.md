@@ -138,5 +138,11 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     7 CCD paid admission on the publisher API (`18367571…`). Admitted receipts carry the spread line built from the settle
     result ("Paid 7 CCD · fee Herald sponsored 5.14 CCD · net to publisher 7 CCD, net cost to Herald 5.14 CCD"); if
     the fee can't be read, the line says so instead of using a constant.
-42. **Stable links only.** A test fails if `herald-git-` or `git-ccr` appears outside history files (HANDOFF, evidence,
+42. **Stable links only.** A test fails if the old branch-preview alias appears outside history files (HANDOFF, evidence,
     REGISTER, the prompts, recorded fixtures and the immutable versioned card files, including the revoked agent's).
+43. **Pluggable models, no gateway.** `lib/llmproviders.ts` builds the list from env: `google` (native `@ai-sdk/google`,
+    which carries Gemini's thought signatures across tool turns), `openai-compatible` (`@ai-sdk/openai-compatible`, for
+    Ollama, Groq, OpenRouter; needs `HERALD_LLM_BASE_URL`) and `mistral`. Tried in `HERALD_LLM_ORDER`. A 429/503 on the
+    first call gets one retry after 2 s; SCRIPTED only when every provider fails before answering. Small models get a
+    two-line system prompt, tiny zod-validated tool schemas, a 6-step cap, and the run ends ("the model got lost")
+    without paying if the model calls a wrong tool twice.

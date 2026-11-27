@@ -57,6 +57,11 @@ export interface ProviderOption {
   model: LanguageModel;
 }
 
+export function isBusy(e: unknown): boolean {
+  const s = (e as { statusCode?: number })?.statusCode ?? (e as { status?: number })?.status;
+  return s === 429 || s === 503 || /high demand|overloaded|rate limit|unavailable/i.test(e instanceof Error ? e.message : String(e));
+}
+
 /** Turns any error into a short plain reason. Never a path, stack, URL with secrets, or env name. */
 export function plainReason(e: unknown): string {
   const s = (e as { statusCode?: number; status?: number })?.statusCode ?? (e as { status?: number })?.status;
@@ -64,6 +69,7 @@ export function plainReason(e: unknown): string {
   if (s === 401 || s === 403 || /unauthori[sz]ed|invalid api key|forbidden/i.test(m)) return "the model provider rejected the key";
   if (s === 402 || /billing|budget|payment required|quota/i.test(m)) return "the model provider has no budget on this account";
   if (s === 429 || /rate limit/i.test(m)) return "the model provider is rate limiting";
+  if (s === 503 || /high demand|overloaded/i.test(m)) return "the model provider is overloaded right now";
   if (/abort|timeout|timed out/i.test(m)) return "the model took too long";
   if (/ECONNREFUSED|ENOTFOUND|fetch failed|network/i.test(m)) return "the model provider is unreachable";
   if (/ENOENT|EACCES|\/var\/task|node_modules/i.test(m)) return "a server file was missing";
@@ -178,7 +184,13 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
       },
     });
     let summary = r.text.trim();
-    if (!summary) summary = wrongTools >= 2 ? "The model got lost (it picked the wrong tool twice), so I stopped without paying." : "The model ended without a summary.";
+    if (!summary || wrongTools >= 2) {
+      summary = o.state.payment
+        ? `${summary ? `${summary} ` : ""}The model stopped early after paying. Payment: ${o.state.payment.explorer ?? "pass reused"}`
+        : wrongTools >= 2
+          ? "The model got lost (it called the wrong tool twice), so I stopped without paying."
+          : "The model got lost before finishing, so I stopped without paying.";
+    }
     await o.onEvent({ type: "summary", text: summary });
     return { mode: "live", provider: p.label, offlineReason: null, summary, payment: o.state.payment, error: null };
   } catch (e) {
@@ -236,17 +248,28 @@ export async function runScripted(t: AgentTools, o: { budgetCcd: number; reason:
  * Tries each provider in order. SCRIPTED only when every provider fails before its first response (so nothing paid).
  * Never throws: any unexpected error ends the run with a plain message.
  */
-export async function runAgent(t: AgentTools, o: { budgetCcd: number; providers: ProviderOption[]; noProviderReason?: string; onEvent: (e: AgentEvent) => void | Promise<void> }): Promise<AgentRun> {
+export async function runAgent(
+  t: AgentTools,
+  o: { budgetCcd: number; providers: ProviderOption[]; noProviderReason?: string; onEvent: (e: AgentEvent) => void | Promise<void>; retryDelayMs?: number },
+): Promise<AgentRun> {
   await o.onEvent({ type: "starting" });
   const reasons: string[] = [];
   try {
     for (const p of o.providers) {
-      const state = { payment: null as PayResult | null, live: false };
-      try {
-        return await runLive(t, p, { budgetCcd: o.budgetCcd, onEvent: o.onEvent, state });
-      } catch (e) {
-        if (!(e instanceof FirstCallFailed)) throw e;
-        reasons.push(`${p.label}: ${plainReason(e.cause)}`);
+      // A busy free tier (429/503) gets one retry after 2 s. Nothing has been paid yet, so retrying is safe.
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const state = { payment: null as PayResult | null, live: false };
+        try {
+          return await runLive(t, p, { budgetCcd: o.budgetCcd, onEvent: o.onEvent, state });
+        } catch (e) {
+          if (!(e instanceof FirstCallFailed)) throw e;
+          if (attempt === 0 && isBusy(e.cause)) {
+            await new Promise((r) => setTimeout(r, o.retryDelayMs ?? 2000));
+            continue;
+          }
+          reasons.push(`${p.label}: ${plainReason(e.cause)}`);
+          break;
+        }
       }
     }
     const reason = o.providers.length ? `live model unavailable (${reasons.join("; ")})` : (o.noProviderReason ?? "live model unavailable (no model is configured on this deployment)");

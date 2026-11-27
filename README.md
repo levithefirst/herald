@@ -122,9 +122,17 @@ Paying needs your agent's own key, so that part runs on your machine: `agents/mc
 
 ## The real AI agent
 
-`pnpm agent:llm -- --base https://useherald.vercel.app` (and the "Real AI agent" panel on `/door`) runs a Mistral model, called directly with `@ai-sdk/mistral` and `MISTRAL_API_KEY`. Its task: research how the payer binding works with a budget of 10 CCD. It reads the Dispatch's index, asks for a quote, decides whether the price fits, pays from its own wallet through the same tools as the MCP door, reads the article and writes three sentences with the explorer link. The agent's badge links its Ethereum address with CIS-8, so the door shows "Also runs as 0x4510…03fb on Ethereum".
+`pnpm agent:llm -- --base https://useherald.vercel.app` (and the "Real AI agent" panel on `/door`) gives a language model a Concordium wallet and a 10 CCD budget. Its task: research how the payer binding works. It reads the Dispatch's index, asks for a quote, decides whether the price fits, pays from its own wallet through the same tools as the MCP door, reads the article and writes three sentences with the explorer link. Its badge links its Ethereum address with CIS-8, so the door shows "Also runs as 0x4510…03fb on Ethereum".
 
-If there's no `MISTRAL_API_KEY`, or Mistral fails before the agent pays, a scripted run does the same tool sequence with fixed reasoning text. It still knocks and pays on testnet for real, and it's labelled `SCRIPTED` on screen and in the receipt (`demo:llm-scripted`). Nothing pretends to be the model.
+The model is set by env, with no gateway and no card: `HERALD_LLM_PROVIDER` (`google`, `openai-compatible` or `mistral`), `HERALD_LLM_MODEL`, `HERALD_LLM_API_KEY`, `HERALD_LLM_BASE_URL` (OpenAI-compatible only), `HERALD_LLM_LABEL` and `HERALD_LLM_ORDER`. The hosted button uses Gemini's free tier through the native Google API. On my own machine I run it against a local model:
+
+```sh
+HERALD_LLM_PROVIDER=openai-compatible HERALD_LLM_BASE_URL=http://127.0.0.1:11434/v1 \
+HERALD_LLM_MODEL=qwen2.5:3b HERALD_LLM_LABEL="Ollama on my machine · qwen2.5:3b" \
+  pnpm agent:llm -- --base https://useherald.vercel.app
+```
+
+The page shows "Starting the agent…" until the first model call answers. Then it says `LIVE: <provider>` for the whole run, or, if every provider fails before answering (a busy free tier gets one retry after 2 s), `SCRIPTED: live model unavailable (<reason>)`. The scripted run does the same tool sequence with fixed reasoning, still knocks and pays on testnet, and is labelled in the receipt (`demo:llm-scripted`). Nothing pretends to be the model. A second live path needs no model hosting at all: drive `agents/mcp-door.ts` from any MCP client (Claude Desktop, Cursor), and that client's model does the deciding.
 
 ## Install it in log-only mode first
 

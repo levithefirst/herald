@@ -39,7 +39,9 @@
     "test:smoke:live": "SMOKE_LIVE=1 tsx scripts/smoke.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "4.0.128",
     "@ai-sdk/mistral": "4.0.91",
+    "@ai-sdk/openai-compatible": "3.0.96",
     "@concordium/web-sdk": "12.1.0",
     "@grpc/grpc-js": "1.14.7",
     "@herald/door": "workspace:*",

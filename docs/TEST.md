@@ -182,3 +182,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm test` (`test/links.test.ts`, `test/presentation.test.ts`) | no stale preview links outside history files; spread line from the settle result (and "not readable yet" when it isn't); a schema-1 row is never returned as a replay |
 | `pnpm test:smoke` | new check: every `/api/demo/last` row is on the current door's schema and the old 1 CCD admission is no longer pinned |
+
+## r2(5), a real LLM agent with no card (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/llm-providers.test.ts`), real local HTTP server speaking OpenAI-compatible chat | Ollama-style run: read_index → quote → pay_and_read → summary, LIVE with the configured label, one payment; 402 and 401 providers fall back to SCRIPTED before paying; 503 "high demand" retried once then LIVE; a model calling a non-existent tool twice ends "the model got lost" without paying; env parsing (google then mistral, nothing configured, openai-compatible without a base URL is skipped) |
+| `pnpm agent:llm` with Ollama `qwen2.5:3b` on the box | Grok Bot (HANDOFF); prints the provider label it actually used |
