@@ -256,3 +256,9 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Check | Result |
 |---|---|
 | `pnpm test` (`test/wallet-lock.test.ts`, 5 tests, a small fake chain where signing reads the account nonce and a settle bumps it) | without the lock two overlapping runs sign with the same nonce (the bug); with the lock and no wait the second run gets the busy message and only one payment goes out; with a wait, three runs sign with nonces 1, 2, 3; aborting right after the quote means no payment after the abort and no SCRIPTED label; aborting before the model answers ends the run `cancelled` with nothing signed |
+
+## r2f(3), the demo badged visitor reuses its pass across runs (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/demo-pass.test.ts`, 3 tests, the real door with passes and a local facilitator) | two `visit("badged")` runs inside 15 minutes settle once; the second is admitted on the saved pass (`passReused`, first event `savedPass`); a used-up pass is dropped and the next run pays once; a pass past its expiry isn't offered |

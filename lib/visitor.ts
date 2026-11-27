@@ -24,11 +24,13 @@ export interface VisitorSetup {
   wallets: { badged?: LoadedWallet; revoked?: LoadedWallet; stranger?: LoadedWallet };
   grpcUrl?: string;
   maxPayMicroCcd?: string;
+  /** Badged visitor: reuse a pass from an earlier run before paying again. */
+  passKeeper?: PassKeeper;
   /** Override for tests; defaults to the official @x402/concordium client scheme. */
   sign?: (pr: PaymentRequired, payer: LoadedWallet, s: VisitorSetup) => Promise<string>;
 }
 
-export type VisitEvent = { type: "knock"; withPayment: boolean; withPass?: boolean } | { type: "payment_required"; amount: string; asset: string } | { type: "paying"; from: "own wallet" | "someone else's wallet" };
+export type VisitEvent = { type: "knock"; withPayment: boolean; withPass?: boolean; savedPass?: boolean } | { type: "payment_required"; amount: string; asset: string } | { type: "paying"; from: "own wallet" | "someone else's wallet" };
 
 export interface VisitResult {
   visitor: VisitorKind;
@@ -36,6 +38,15 @@ export interface VisitResult {
   paid: boolean;
   /** Badged visitor only: a second request with the X-Herald-Pass it just bought (no new payment). */
   reuse?: TransportResponse;
+  /** Badged visitor only: admitted on a pass bought in an earlier run, so no new payment. */
+  passReused?: boolean;
+}
+
+/** Where the demo badged visitor keeps its pass between runs (server-side; see lib/demopass.ts). */
+export interface PassKeeper {
+  get(): Promise<string | null>;
+  set(token: string, expiresAt: string | null): Promise<void>;
+  clear(): Promise<void>;
 }
 
 export function plan(kind: VisitorKind, s: VisitorSetup): { badge?: string; payer?: LoadedWallet; missing: string[] } {
@@ -91,6 +102,16 @@ export async function visit(kind: VisitorKind, transport: Transport, s: VisitorS
   if (p.missing.length) throw new Error(`visitor "${kind}" is not set up: missing ${p.missing.join(", ")}`);
   const headers: Record<string, string> = {};
   if (p.badge) headers["x-agent-badge"] = p.badge;
+  if (kind === "badged" && s.passKeeper) {
+    const saved = await s.passKeeper.get().catch(() => null);
+    if (saved) {
+      await onEvent?.({ type: "knock", withPayment: false, withPass: true, savedPass: true });
+      const r = await transport({ ...headers, "x-herald-pass": saved });
+      if (r.status === 200) return { visitor: kind, final: r, paid: false, passReused: true };
+      // Expired, used up or revoked: forget it and pay once more.
+      await s.passKeeper.clear().catch(() => {});
+    }
+  }
   await onEvent?.({ type: "knock", withPayment: false });
   const first = await transport(headers);
   if (first.status !== 402 || !p.payer) return { visitor: kind, final: first, paid: false };
@@ -105,6 +126,8 @@ export async function visit(kind: VisitorKind, transport: Transport, s: VisitorS
   const second = await transport({ ...headers, "payment-signature": sig });
   const pass = second.headers["x-herald-pass"];
   if (second.status !== 200 || !pass || kind !== "badged") return { visitor: kind, final: second, paid: second.status === 200 };
+  const exp = ((second.body.receipt as { pass?: { expiresAt?: string } } | undefined)?.pass?.expiresAt as string | undefined) ?? null;
+  await s.passKeeper?.set(pass, exp).catch(() => {});
   await onEvent?.({ type: "knock", withPayment: false, withPass: true });
   const reuse = await transport({ ...headers, "x-herald-pass": pass });
   return { visitor: kind, final: second, paid: true, reuse };

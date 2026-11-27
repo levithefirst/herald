@@ -216,3 +216,9 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     the run is aborted: the tools refuse any further quote or payment, the model call is cancelled, and an abort
     before the first model answer ends the run as `cancelled`, never as a paid SCRIPTED run. The CLI shares the lock
     through Neon when `DATABASE_URL` is set and says so when it isn't.
+53. **The demo badged visitor keeps its pass between runs.** The pass used to live inside one run, so two runs in a
+    row paid 7 CCD each (txs `8fb7900b…`, `1ea0b44d…`). `/api/demo/run` now keeps the badged visitor's
+    `X-Herald-Pass` server-side (`herald_demo_pass`, memory without `DATABASE_URL`) until its expiry, and `visit()`
+    knocks with it first. If the door admits it, the run ends "Pass reused, no new payment"; if it's expired, used up
+    or refused, it's forgotten and the run pays once. The door still checks the pass on every use, and the receipts
+    keep one paid row per pass.

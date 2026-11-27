@@ -105,15 +105,15 @@ export function DoorClient() {
             // The paid retry re-runs the free steps (cached). Keep one row per step, newest wins.
             setChecks((prev) => [...prev.filter((p) => p.step !== c.step), c].sort((a, b) => a.step - b.step));
           } else if (msg.type === "event") {
-            const e = msg.event as { type: string; amount?: string; from?: string; withPayment?: boolean; withPass?: boolean };
+            const e = msg.event as { type: string; amount?: string; from?: string; withPayment?: boolean; withPass?: boolean; savedPass?: boolean };
             const text =
-              e.type === "knock" ? (e.withPass ? "Knocking again with the pass it just bought." : e.withPayment ? "Knocking again, payment attached." : "Knocking.") : e.type === "payment_required" ? `Herald asks for ${Number(e.amount) / 1e6} CCD.` : e.from === "someone else's wallet"
+              e.type === "knock" ? (e.savedPass ? "Knocking with the pass it bought on an earlier run." : e.withPass ? "Knocking again with the pass it just bought." : e.withPayment ? "Knocking again, payment attached." : "Knocking.") : e.type === "payment_required" ? `Herald asks for ${Number(e.amount) / 1e6} CCD.` : e.from === "someone else's wallet"
                     ? "Signing a sponsored payment from its own wallet (not the badge owner's). No money moves unless Herald accepts it."
                     : "Signing a sponsored payment from its own wallet, the one its owner registered.";
             setLog((l) => [...l, text]);
           } else if (msg.type === "done") {
             setDone({ status: msg.status, lane: msg.lane, body: msg.body });
-            setPassNote(msg.reuse ? (msg.reuse.status === 200 ? "Second request with the pass: admitted in the fast lane, pass reused, no new payment." : `Pass reuse refused: ${(msg.reuse.reasons ?? []).join(" ")}`) : null);
+            setPassNote(msg.passReused ? "Pass reused, no new payment: admitted on the pass from an earlier run." : msg.reuse ? (msg.reuse.status === 200 ? "Second request with the pass: admitted in the fast lane, pass reused, no new payment." : `Pass reuse refused: ${(msg.reuse.reasons ?? []).join(" ")}`) : null);
           } else if (msg.type === "error") {
             setError(msg.message);
           }
