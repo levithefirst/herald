@@ -356,3 +356,9 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm test` (`test/mainnet-check.test.ts`, 5 tests) | flag off (unset, empty, `testnet`) is testnet; the mainnet check's import graph has no door, x402, wallet, signing, pass or facilitator module; a testnet badge under the mainnet check is refused at the registry step with no quote; `/api/check` with the flag on answers 200 log-only JSON and no `PAYMENT-REQUIRED` even when the registry is unreachable; the person step says it isn't run on mainnet |
 | `pnpm check:mainnet-badge` (from the sandbox, read-only) | registry `<10082,0>` on mainnet, 5,501 agents, "Herald has no mainnet badge of its own…"; evidence to be committed by Grok Bot (HANDOFF) |
+
+## r3(12), refusals say their cause (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/refusal-details.test.ts`, 12 tests) | one test per cause (nonce overlap, other nonce, signature, payee, amount, funds, expiry, sponsor, bad x402 header, unknown facilitator code), an older row with no detail (and with a bare `(error)`), and only failing checks speak |

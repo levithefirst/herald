@@ -313,3 +313,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     `docs/evidence/mainnet-check-<date>.md`; Herald has no mainnet badge, so without one it records the registry's
     state (5,501 agents on 27 Nov) and says no badge was checked. The `/go-live` item stays "waiting on Grok Bot"
     until that evidence is committed.
+67. **No public receipt says only "The payment didn't check out."** Three public rows did, because `displayReasons`
+    only rewrote the nonce-overlap case. Now any generic paid-path line ("didn't check out", "couldn't be settled")
+    is replaced with the failing payment, payer or settle check's own cause, from its stored detail and the
+    facilitator's code: nonce, signature, payee, funds, amount or quote mismatch, expiry, sponsor, a malformed x402
+    header, a reused payment, or "refused by the facilitator (<code>)". An older row with no detail says "The
+    payment was refused before anything was sent (no detail was recorded for this older row)." Display only: the
+    stored rows and the chain are unchanged.

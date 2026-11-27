@@ -16,9 +16,10 @@ describe("an overlapping-nonce refusal says what happened (r2f(6))", () => {
     expect(REASONS.nonceOverlap).toBe(NONCE_OVERLAP);
   });
 
-  it("other refusals keep their own reason", () => {
+  it("other refusals show their own cause (r3(12) replaced the generic line)", () => {
     const row = { reasons: [PAYMENT_INVALID], checks: [{ id: "payer", detail: `${PAYMENT_INVALID} (bad_signature)` }] };
-    expect(displayReasons(row)).toEqual([PAYMENT_INVALID]);
+    expect(displayReasons(row)).toEqual(["The payment's signature didn't verify against the payer's keys on chain, so nothing was sent."]);
+    expect(displayReasons({ reasons: ["This agent was revoked by its owner."], checks: [] })).toEqual(["This agent was revoked by its owner."]);
   });
 });
 
