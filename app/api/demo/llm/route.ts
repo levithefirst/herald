@@ -3,6 +3,7 @@ import { providersFromEnv } from "@/lib/llmproviders";
 import { agentBadge, agentWallet, inProcessTools } from "@/lib/agentsetup";
 import { apiLimit, checkLimit, ipKey, limited } from "@/lib/ratelimit";
 import { withJsonErrors } from "@/lib/jsonerrors";
+import { acquireWalletLock, BUSY_MESSAGE } from "@/lib/walletlock";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,19 +25,37 @@ async function handlePOST(req: Request) {
     const d = await checkLimit(ipKey(req));
     if (!d.ok) return limited(d);
 
+    // One run per agent wallet: an overlapping run would sign with the same nonce (preflight_nonce_mismatch).
+    const release = await acquireWalletLock(wallet.address.address, { signal: req.signal });
+    if (!release) return json(409, "wallet_busy", req.signal.aborted ? "The run was cancelled before it started. Nothing was paid." : BUSY_MESSAGE);
+    // The client going away (closed tab, cut-off request) stops the run before any further quote or payment.
+    const ac = new AbortController();
+    req.signal.addEventListener("abort", () => ac.abort(), { once: true });
+
     const budgetCcd = Number(process.env.AGENT_LLM_BUDGET_CCD || 10);
     const { providers, noProviderReason } = providersFromEnv();
     const enc = new TextEncoder();
     let source = "demo:llm-live";
     const stream = new ReadableStream({
+      cancel() {
+        ac.abort();
+      },
       async start(controller) {
-        const send = (x: unknown) => controller.enqueue(enc.encode(`data: ${JSON.stringify(x)}\n\n`));
+        const send = (x: unknown) => {
+          if (ac.signal.aborted) return;
+          try {
+            controller.enqueue(enc.encode(`data: ${JSON.stringify(x)}\n\n`));
+          } catch {
+            ac.abort();
+          }
+        };
         try {
           const t = inProcessTools({ badge, wallet, source: () => source, onCheck: (check) => send({ type: "check", check }) });
           const run = await runAgent(t, {
             budgetCcd,
             providers,
             noProviderReason,
+            signal: ac.signal,
             onEvent: (e) => {
               if (e.type === "mode") source = e.mode === "live" ? "demo:llm-live" : "demo:llm-scripted";
               send({ type: "agent", event: e });
@@ -57,7 +76,10 @@ async function handlePOST(req: Request) {
         } catch {
           send({ type: "error", message: "The agent run stopped unexpectedly. Nothing was charged twice; try again in a minute." });
         } finally {
-          controller.close();
+          await release();
+          try {
+            controller.close();
+          } catch {}
         }
       },
     });

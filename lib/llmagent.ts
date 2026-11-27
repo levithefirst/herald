@@ -44,7 +44,8 @@ export interface AgentTools {
 export type AgentOutcome = "paid" | "pass_reused" | "not_paid";
 
 export interface AgentRun {
-  mode: "live" | "scripted";
+  /** "cancelled": the client went away before a label was shown; nothing ran after that, and nothing fell back. */
+  mode: "live" | "scripted" | "cancelled";
   outcome: AgentOutcome;
   provider: string | null;
   offlineReason: string | null;
@@ -102,6 +103,8 @@ export type StopNote = { kind: "not_found"; slug: string } | { kind: "over_budge
 
 export interface ToolState {
   payment: PayResult | null;
+  /** Aborted when the client disconnects: no quote or payment starts after that. */
+  signal?: AbortSignal;
   slugs?: string[];
   note?: StopNote | null;
 }
@@ -111,6 +114,11 @@ export function makeToolFns(t: AgentTools, budgetCcd: number, state: ToolState) 
   const known = async () => {
     if (!state.slugs) state.slugs = (await t.readIndex()).articles.map((a) => a.slug);
     return state.slugs;
+  };
+  const cancelled = () => {
+    if (!state.signal?.aborted) return null;
+    state.note = { kind: "error", message: "the run was cancelled, so I stopped before paying." };
+    return { error: "The run was cancelled. I stopped before any further quote or payment." };
   };
   const unknown = async (slug: string) => {
     const slugs = await known();
@@ -127,6 +135,8 @@ export function makeToolFns(t: AgentTools, budgetCcd: number, state: ToolState) 
       }),
     quote: (slug: string) =>
       safe(async () => {
+        const c = cancelled();
+        if (c) return c;
         const u = await unknown(slug);
         if (u) return u;
         const r = await t.door(slug)({ "x-agent-badge": t.badge });
@@ -141,6 +151,8 @@ export function makeToolFns(t: AgentTools, budgetCcd: number, state: ToolState) 
       }),
     payAndRead: (slug: string, maxPriceCcd: number) =>
       safe(async () => {
+        const stop = cancelled();
+        if (stop) return stop;
         const u = await unknown(slug);
         if (u) return u;
         const cap = Math.min(maxPriceCcd, budgetCcd);
@@ -240,7 +252,7 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
       tools,
       stopWhen: [stepCountIs(MAX_STEPS), () => wrongTools >= 2],
       maxRetries: 0,
-      abortSignal: AbortSignal.timeout(75_000),
+      abortSignal: o.state.signal ? AbortSignal.any([AbortSignal.timeout(75_000), o.state.signal]) : AbortSignal.timeout(75_000),
       onStepFinish: async (step) => {
         if (step.text) await o.onEvent({ type: "thought", text: step.text.slice(0, 600) });
         for (const c of step.toolCalls) await o.onEvent({ type: "tool_call", tool: c.toolName, input: c.input });
@@ -284,8 +296,8 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
 }
 
 /** Same tool sequence with fixed reasoning text. Real knock, real payment. Labelled SCRIPTED. */
-export async function runScripted(t: AgentTools, o: { budgetCcd: number; reason: string; onEvent: (e: AgentEvent) => void | Promise<void> }): Promise<AgentRun> {
-  const state: ToolState = { payment: null };
+export async function runScripted(t: AgentTools, o: { budgetCcd: number; reason: string; onEvent: (e: AgentEvent) => void | Promise<void>; signal?: AbortSignal }): Promise<AgentRun> {
+  const state: ToolState = { payment: null, signal: o.signal };
   const fns = makeToolFns(t, o.budgetCcd, state);
   await o.onEvent({ type: "mode", mode: "scripted", reason: o.reason });
   const done = async (summary: string, error: string | null = null): Promise<AgentRun> => {
@@ -326,19 +338,23 @@ export async function runScripted(t: AgentTools, o: { budgetCcd: number; reason:
  */
 export async function runAgent(
   t: AgentTools,
-  o: { budgetCcd: number; providers: ProviderOption[]; noProviderReason?: string; onEvent: (e: AgentEvent) => void | Promise<void>; retryDelayMs?: number },
+  o: { budgetCcd: number; providers: ProviderOption[]; noProviderReason?: string; onEvent: (e: AgentEvent) => void | Promise<void>; retryDelayMs?: number; signal?: AbortSignal },
 ): Promise<AgentRun> {
   await o.onEvent({ type: "starting" });
   const reasons: string[] = [];
+  const cancelledRun = (): AgentRun => ({ mode: "cancelled", outcome: "not_paid", provider: null, offlineReason: null, summary: "The run was cancelled before the agent started. Nothing was paid.", payment: null, error: "cancelled" });
   try {
     for (const p of o.providers) {
       // A busy free tier (429/503) gets one retry after 2 s. Nothing has been paid yet, so retrying is safe.
       for (let attempt = 0; attempt < 2; attempt++) {
-        const state: ToolState & { live: boolean } = { payment: null, live: false };
+        if (o.signal?.aborted) return cancelledRun();
+        const state: ToolState & { live: boolean } = { payment: null, live: false, signal: o.signal };
         try {
           return await runLive(t, p, { budgetCcd: o.budgetCcd, onEvent: o.onEvent, state });
         } catch (e) {
           if (!(e instanceof FirstCallFailed)) throw e;
+          // A cut-off run never turns into a SCRIPTED (paying) run.
+          if (o.signal?.aborted) return cancelledRun();
           if (attempt === 0 && isBusy(e.cause)) {
             await new Promise((r) => setTimeout(r, o.retryDelayMs ?? 2000));
             continue;
@@ -349,7 +365,8 @@ export async function runAgent(
       }
     }
     const reason = o.providers.length ? `live model unavailable (${reasons.join("; ")})` : (o.noProviderReason ?? "live model unavailable (no model is configured on this deployment)");
-    return await runScripted(t, { budgetCcd: o.budgetCcd, reason, onEvent: o.onEvent });
+    if (o.signal?.aborted) return cancelledRun();
+    return await runScripted(t, { budgetCcd: o.budgetCcd, reason, onEvent: o.onEvent, signal: o.signal });
   } catch (e) {
     const message = `The agent stopped: ${plainReason(e)}.`;
     await o.onEvent({ type: "error", message });

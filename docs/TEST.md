@@ -250,3 +250,9 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Cause | confirmed: `String(CcdAmount.fromMicroCcd(4997954n))` is `"4.997954"` (CCD), which the old code divided by 10^6 again |
 | `pnpm test` (`test/settle-fee.test.ts`, 7 tests) | a summary built from real `CcdAmount` and `AccountAddress` objects gives `"4997954"` and `3Psi9vUQ…`; odd shapes give null, not zero; `settleFacts` waits for finalization; the receipt line reads "fee Herald sponsored 5.00 CCD", and null / "0" / garbage read "not readable yet"; the backfill's dry run changes nothing, `--send` rewrites only the 0.00 row, and a fee the chain can't give leaves the row alone |
 | Live | Grok Bot: `pnpm receipts:backfill-fees -- --base https://useherald.vercel.app --send`, then a new paid receipt (HANDOFF) |
+
+## r2f(2), one agent run per wallet, and aborts stop paying (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/wallet-lock.test.ts`, 5 tests, a small fake chain where signing reads the account nonce and a settle bumps it) | without the lock two overlapping runs sign with the same nonce (the bug); with the lock and no wait the second run gets the busy message and only one payment goes out; with a wait, three runs sign with nonces 1, 2, 3; aborting right after the quote means no payment after the abort and no SCRIPTED label; aborting before the model answers ends the run `cancelled` with nothing signed |

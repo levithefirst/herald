@@ -207,3 +207,12 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     a missing, zero or non-numeric fee prints "not readable yet". The unit tests had mocked `settleFacts`, which is
     why nothing caught it; the new test feeds the real SDK types. `pnpm receipts:backfill-fees` (dry run by
     default, `--send` to write) asks the admin route on Vercel to re-read each paid row's fee from the chain.
+52. **One run per agent wallet, and a cut-off run stops.** Two overlapping hosted runs signed from the agent wallet
+    with the same nonce, and one payment was refused with `preflight_nonce_mismatch`. `/api/demo/llm`,
+    `/api/demo/run` (badged and borrowed, the visitors that sign) and `pnpm agent:llm` now take a per-wallet lock: a
+    `herald_locks` row with a 90 s TTL (memory without `DATABASE_URL`), held from the first quote to the settle. A
+    second run polls for up to 20 s, then answers 409 JSON "Another run is using this agent's wallet right now. Try
+    again in a minute." without paying. When the client disconnects (`request.signal`, or the stream is cancelled),
+    the run is aborted: the tools refuse any further quote or payment, the model call is cancelled, and an abort
+    before the first model answer ends the run as `cancelled`, never as a paid SCRIPTED run. The CLI shares the lock
+    through Neon when `DATABASE_URL` is set and says so when it isn't.
