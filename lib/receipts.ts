@@ -38,6 +38,10 @@ export interface ReceiptStore {
   stats(): Promise<{ admitted: number; refused: number; lastAt: string | null }>;
   /** Cursor page, newest first. Cursor is the last row's `${at}|${id}`. */
   page(limit: number, cursor?: string | null): Promise<{ rows: Receipt[]; next: string | null }>;
+  /** Admitted rows with a transaction, newest first (for the fee backfill). */
+  listPaid(limit: number): Promise<Receipt[]>;
+  /** Rewrites a paid row's reasons and checks (the fee backfill only). */
+  updatePaid(id: string, reasons: string[], checks: Check[]): Promise<void>;
 }
 
 export function cursorOf(r: Receipt) {
@@ -87,6 +91,13 @@ export class MemoryReceiptStore implements ReceiptStore {
   }
   async get(id: string) {
     return this.rows.find((r) => r.id === id) ?? null;
+  }
+  async listPaid(limit: number) {
+    return this.rows.filter((r) => r.verdict === "admitted" && r.txHash).slice(0, limit);
+  }
+  async updatePaid(id: string, reasons: string[], checks: Check[]) {
+    const r = this.rows.find((x) => x.id === id);
+    if (r) Object.assign(r, { reasons, checks });
   }
   async countSince(sinceIso: string, prefix: string) {
     return this.rows.filter((r) => r.at >= sinceIso && r.source.startsWith(prefix)).length;
@@ -172,6 +183,19 @@ export class NeonReceiptStore implements ReceiptStore {
       : await sql`select * from herald_receipts order by at desc, id desc limit ${limit}`;
     const out = rows.map(fromRow);
     return { rows: out, next: out.length === limit ? cursorOf(out.at(-1)!) : null };
+  }
+
+  async listPaid(limit: number) {
+    await this.init();
+    const sql = await this.sql();
+    const rows = await sql`select * from herald_receipts where verdict = 'admitted' and tx_hash is not null order by at desc limit ${limit}`;
+    return rows.map(fromRow);
+  }
+
+  async updatePaid(id: string, reasons: string[], checks: Check[]) {
+    await this.init();
+    const sql = await this.sql();
+    await sql`update herald_receipts set reasons = ${JSON.stringify(reasons)}, checks = ${JSON.stringify(checks)} where id = ${id} and verdict = 'admitted'`;
   }
 
   async countSince(sinceIso: string, prefix: string) {

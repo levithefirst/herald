@@ -242,3 +242,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Check | Result |
 |---|---|
 | `pnpm test` (`test/agent-honesty.test.ts`, 4 tests, mocked model) | the model asks for `payment-summary`, then writes "I paid 7 CCD" with a made-up explorer link: the run is `not_paid`, the summary is "I didn't pay: the article I asked for ("payment-summary") doesn't exist (404). No money moved.", no explorer link anywhere, and nothing knocked on the door; two 404 picks in a row end as "got lost" with no payment; `read_index` returns `slugs`; with a real payment only the real link survives |
+
+## r2f(4), the real sponsored fee on receipts (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| Cause | confirmed: `String(CcdAmount.fromMicroCcd(4997954n))` is `"4.997954"` (CCD), which the old code divided by 10^6 again |
+| `pnpm test` (`test/settle-fee.test.ts`, 7 tests) | a summary built from real `CcdAmount` and `AccountAddress` objects gives `"4997954"` and `3Psi9vUQ…`; odd shapes give null, not zero; `settleFacts` waits for finalization; the receipt line reads "fee Herald sponsored 5.00 CCD", and null / "0" / garbage read "not readable yet"; the backfill's dry run changes nothing, `--send` rewrites only the 0.00 row, and a fee the chain can't give leaves the row alone |
+| Live | Grok Bot: `pnpm receipts:backfill-fees -- --base https://useherald.vercel.app --send`, then a new paid receipt (HANDOFF) |

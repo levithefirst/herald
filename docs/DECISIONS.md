@@ -199,3 +199,11 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     `read_index` returns `slugs`, and `quote` / `pay_and_read` refuse an unknown slug inside the tool (`unknown slug,
     pick one of: …`) before any knock. A 404 counts as a wrong pick; two in a row end the run without paying. Runs
     carry `outcome: paid | pass_reused | not_paid`.
+51. **The sponsored fee is read in microCCD, and unknown is never zero.** In `@concordium/web-sdk` 12 the summary's
+    `sponsor.cost` is a `CcdAmount.Type`, and its `toString()` returns CCD as a decimal (`"4.997954"`). The old
+    `settleFacts` read that string as microCCD, so every receipt said "fee Herald sponsored 0.00 CCD" (the sponsor
+    address was right, since `AccountAddress.Type` keeps `.address`). `factsFromSummary` now uses
+    `CcdAmount.toMicroCcd` and `AccountAddress.toBase58`, `settleFacts` waits up to about 5 s for finalization, and
+    a missing, zero or non-numeric fee prints "not readable yet". The unit tests had mocked `settleFacts`, which is
+    why nothing caught it; the new test feeds the real SDK types. `pnpm receipts:backfill-fees` (dry run by
+    default, `--send` to write) asks the admin route on Vercel to re-read each paid row's fee from the chain.

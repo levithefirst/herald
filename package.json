@@ -24,6 +24,7 @@
     "prebuild": "tsx scripts/gen-articles.ts && tsx scripts/check-registry.ts",
     "id:attest": "tsx scripts/id-attest.ts",
     "anchor:attestations": "tsx scripts/anchor-attestations.ts",
+    "receipts:backfill-fees": "tsx scripts/receipts-backfill-fees.ts",
     "typecheck:door": "tsc -p packages/door",
     "pack:door": "pnpm --filter herald-door pack --pack-destination .pack",
     "check:door-tarball": "bash scripts/check-door-tarball.sh",

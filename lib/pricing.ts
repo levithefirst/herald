@@ -56,8 +56,14 @@ export function pricing(env: Record<string, string | undefined> = process.env): 
  * "Paid 7 CCD · fee Herald sponsored 5.14 CCD · net to publisher 7 CCD, net cost to Herald 5.14 CCD", from the settle
  * result. If the chain can't be read for the fee, it says so instead of guessing.
  */
+/** A sponsored fee we can show. Missing, non-numeric or zero means "not readable": a sponsored transfer is never free. */
+export function readableFee(microCcd: string | null | undefined): string | null {
+  return microCcd && /^\d+$/.test(microCcd) && BigInt(microCcd) > 0n ? microCcd : null;
+}
+
 export function spreadLine(p: { priceAtomic: string; asset: string; sponsorFeeMicroCcd: string | null; payee?: string }) {
   const price = `${trim(Number(p.priceAtomic) / 1e6)} ${p.asset}`;
+  p = { ...p, sponsorFeeMicroCcd: readableFee(p.sponsorFeeMicroCcd) };
   if (!p.sponsorFeeMicroCcd) return `Paid ${price} · fee Herald sponsored: not readable yet · net to ${p.payee ?? "publisher"} ${price}`;
   const fee = `${(Number(p.sponsorFeeMicroCcd) / 1e6).toFixed(2)} CCD`;
   return `Paid ${price} · fee Herald sponsored ${fee} · net to ${p.payee ?? "publisher"} ${price}, net cost to Herald ${fee}`;
@@ -70,6 +76,7 @@ function trim(n: number) {
 /** "Paid 7 CCD; the fee Herald sponsored was 5.20 CCD; this pass covers 50 articles." */
 export function paidLine(p: { priceAtomic: string; asset: string; sponsorFeeMicroCcd: string | null; measured: boolean; maxUses: number; unit?: string }) {
   const price = `${Number(p.priceAtomic) / 1e6} ${p.asset}`;
+  p = { ...p, sponsorFeeMicroCcd: readableFee(p.sponsorFeeMicroCcd) };
   const fee = p.sponsorFeeMicroCcd ? `${(Number(p.sponsorFeeMicroCcd) / 1e6).toFixed(2)} CCD${p.measured ? " (measured)" : ""}` : "not readable";
   return `Paid ${price}; the fee Herald sponsored was ${fee}; this pass covers ${p.maxUses} ${p.unit ?? "requests"}.`;
 }
