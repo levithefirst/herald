@@ -1,3 +1,4 @@
+import { DISPATCH_LABEL } from "@/lib/publishers";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -9,7 +10,7 @@ import { receipts } from "@/lib/receipts";
 import { readCounters, report } from "@/lib/counters";
 import { doorMode, freeTierPerHour } from "@/lib/crawl";
 
-export const metadata: Metadata = { title: "The Herald Dispatch", description: "A tiny publisher that charges AI crawlers per article, with Herald at the door." };
+export const metadata: Metadata = { title: "The Herald Dispatch", description: "My own dev log, run as a publisher so you can try Herald's door. It's not a customer." };
 export const dynamic = "force-dynamic";
 
 async function weekReport() {
@@ -41,7 +42,8 @@ export default async function Crawl() {
       <SiteHeader />
       <main id="main" className="mx-auto max-w-3xl px-4 pt-10">
         <h1 className="font-serif text-3xl font-semibold">The Herald Dispatch</h1>
-        <p className="mt-2 text-lg text-text-2">A tiny publisher that charges AI crawlers per article. Herald holds the door.</p>
+        <p className="mt-2 text-lg text-text-2">{DISPATCH_LABEL}</p>
+        <p className="mt-1 text-text-2">It charges AI crawlers per article, and Herald holds the door.</p>
         <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <div className="rounded-md border border-divider bg-surface p-3">
             <dt className="text-sm text-text-2">Price</dt>

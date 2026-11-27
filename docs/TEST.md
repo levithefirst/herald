@@ -205,3 +205,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm test` (`test/anchor.test.ts`, 7 tests) | payload is `herald:attest:v1:<badge>:<sha256>` as CBOR text, under 256 bytes; anything over 256 is refused before a tx is built; a failed or rejected send leaves the row pending, a later success stores the tx; a stale anchor never lands on a newer attestation; step 7 passes with no anchor and schedules a retry, even if the retry throws; an anchored row doesn't retry |
 | `pnpm anchor:attestations -- --dry-run true` | lists the rows and payloads, sends nothing |
 | Backfill of the existing attestations | Grok Bot, `pnpm anchor:attestations` over the wallet-proxy (HANDOFF) |
+
+## r2(8), an honest Dispatch and a door for outside publishers (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/publishers.test.ts`, 10 tests, a real local HTTP origin) | admitted request is forwarded and the origin's body returned; refused, unpaid (402) and unbadged requests never hit the origin; each publisher is asked to pay its own payTo at its own price, receipts say `publisher:<id>`; log-only never blocks (bad badge and no badge both served, `x-herald-would` says what would have happened); free-tier teaser cut from the origin, then a 429 that doesn't reach it; a 404 or dead origin after payment is an error body; `..` and encoded slashes can't leave the origin; `HERALD_PUBLISHERS` parsing (Dispatch always present, bad origins, duplicates and bad payTo skipped with a warning); `remoteCheckEngine` in log-only records pass / refuse / unknown and never blocks |
+| `pnpm lint:copy` | now also covers `content/articles/*.md` (22 files) |
+| `pnpm typecheck:door` | compiles `packages/door/examples/express-outside.ts` |

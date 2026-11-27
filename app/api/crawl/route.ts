@@ -10,7 +10,8 @@ function handleGET() {
   return Response.json(
     {
       publisher: PUBLISHER,
-      about: "A tiny publisher that charges AI crawlers per article. Badged agents pay in the fast lane; everyone else gets the free tier.",
+      about: "My own dev log, run as a publisher so you can try the door. It's not a customer. Badged agents pay in the fast lane; everyone else gets the free tier.",
+      alsoAt: "/api/p/dispatch/{slug} (the same door through the publisher proxy)",
       price: { amountAtomic: pricing().atomic, asset: pricing().asset, display: pricing().display, pass: `${pricing().pass.minutes} minutes, up to ${pricing().pass.maxUses} articles`, perArticleAtFullUse: pricing().perRequestDisplay, payTo: publisherPayTo() || null },
       articles: articles().map((a) => ({ slug: a.slug, title: a.title, date: a.date, summary: a.summary, wordCount: a.wordCount, url: canonicalUrl(a.slug) })),
     },

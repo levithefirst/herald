@@ -93,6 +93,15 @@ async function main() {
     for (const row of rows) assert(row!.schemaVersion === 2, `stale row ${JSON.stringify(row).slice(0, 120)}`);
     assert(!rows.some((x) => x!.txHash?.startsWith("bf32ec8e")), "the old 1 CCD admission is still pinned");
   });
+  await check("publisher proxy: /api/p/dispatch/<slug> answers like /api/crawl/<slug>; unknown publisher is a JSON 404", async () => {
+    const a = await fetch(`${BASE}/api/p/dispatch/payer-binding`, { headers: { "x-forwarded-for": "203.0.113.77" } });
+    const b = await fetch(`${BASE}/api/crawl/payer-binding`, { headers: { "x-forwarded-for": "203.0.113.78" } });
+    assert(a.status === b.status, `proxy ${a.status} vs crawl ${b.status}`);
+    const aj = (await a.json()) as { title?: string };
+    assert(!!aj.title, "no article title through the proxy");
+    const n = await fetch(`${BASE}/api/p/nobody/x`);
+    assert(n.status === 404 && (await n.json()).error === "unknown_publisher", "unknown publisher not a JSON 404");
+  });
   await check("/api/stats and /api/mcp answer without errors", async () => {
     const s = await getJson("/api/stats");
     assert(s.status === 200, `stats ${s.status}`);

@@ -279,7 +279,8 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
   const sponsorFee = facts?.sponsorCostMicroCcd ?? null;
   // The fee comes from the settle result (finalized summary), never a constant.
   const paid = paidLine({ priceAtomic: priceMicroCcd, asset, sponsorFeeMicroCcd: sponsorFee, measured: false, maxUses: deps.pass?.secret ? deps.pass.maxUses : 1, unit: req.resource.startsWith("crawl:") ? "articles" : "requests" });
-  const spread = spreadLine({ priceAtomic: priceMicroCcd, asset, sponsorFeeMicroCcd: sponsorFee, payee: req.resource.startsWith("crawl:") ? "publisher" : "Herald" });
+  // Publisher doors (the Dispatch and /api/p/<id>) pay the publisher; Herald's own resources pay Herald.
+  const spread = spreadLine({ priceAtomic: priceMicroCcd, asset, sponsorFeeMicroCcd: sponsorFee, payee: req.resource.startsWith("crawl:") || req.resource.startsWith("p.") ? "publisher" : "Herald" });
   let pass: { token: string; claims: PassClaims } | null = null;
   if (deps.pass?.secret) {
     pass = issuePass({ badge: v.badge!, wallet: v.expectedPayer!, scope, tx: settled.transaction, minutes: deps.pass.minutes, max: deps.pass.maxUses }, deps.pass.secret);

@@ -273,3 +273,31 @@ export function heraldDoor(opts: DoorOptions) {
 }
 
 export const internal = { laneOf, hasAgentCredentials };
+
+/**
+ * An engine for a server that doesn't run Herald itself: the free checks go to Herald's public
+ * `GET /api/check?badge=` (no keys, no payment). Enough for log-only mode. For the paid fast lane,
+ * put the site behind a Herald publisher door (`/api/p/<id>/...`) instead; `knock` here answers 503.
+ */
+export function remoteCheckEngine(opts: { base?: string; fetch?: typeof fetch; timeoutMs?: number } = {}): DoorEngine {
+  const base = (opts.base ?? "https://useherald.vercel.app").replace(/\/$/, "");
+  const f = opts.fetch ?? fetch;
+  return {
+    async knock() {
+      return {
+        status: 503,
+        headers: {},
+        body: { error: "unavailable", message: "This server only runs Herald's free checks (log-only). The paid fast lane runs behind a Herald publisher door." },
+      };
+    },
+    async check(headers) {
+      const badge = headers["x-agent-badge"];
+      if (!badge) return { badge: null, passed: false, reasons: ["no badge"], failedStep: 1 };
+      const r = await f(`${base}/api/check?badge=${encodeURIComponent(badge)}`, { signal: AbortSignal.timeout(opts.timeoutMs ?? 8000) });
+      const j = (await r.json()) as { verdict?: string; badge?: string; reasons?: string[]; checks?: { step: number; status: string }[] };
+      // "warn" means Herald couldn't confirm right now: unknown, not a refusal.
+      if (j.verdict !== "pass" && j.verdict !== "refused") throw new Error("not confirmed right now");
+      return { badge: j.badge ?? badge, passed: j.verdict === "pass", reasons: j.reasons ?? [], failedStep: j.checks?.find((c) => c.status === "fail")?.step ?? null };
+    },
+  };
+}

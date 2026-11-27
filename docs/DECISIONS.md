@@ -161,3 +161,13 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     the attestation that was anchored. If it fails, the row says "anchor pending" and the next successful re-check
     (at most every 10 minutes per instance) schedules it again. Sponsored payments use the payer's nonce, not the
     sponsor's, so an anchor can't collide with a settle. `pnpm anchor:attestations` backfills over the wallet-proxy.
+46. **The Dispatch is labelled for what it is, and the door is ready for an outside publisher.** Everywhere it
+    appears, the Dispatch says "My own dev log, run as a publisher so you can try the door. It's not a customer."
+    Three posts aren't about Herald (building on a phone, testnet faucets, pay-per-crawl for small sites).
+    `HERALD_PUBLISHERS` adds a reverse-proxy door per entry at `/api/p/<id>/<path>`: the door decides first, and
+    only an admitted (or log-only, or free-tier teaser) request is forwarded to the origin. Origins must be https
+    (http for localhost only), paths can't leave the origin, redirects aren't followed, bodies are capped at 1 MB,
+    and a dead origin after payment is an error body (the pass covers a retry), never a crash. The Dispatch is the
+    built-in entry, served in-process so its articles have no open origin. For a server that doesn't run Herald,
+    `remoteCheckEngine()` in the package runs the free checks through the public `/api/check`, enough for log-only.
+    No third-party entry is configured; that needs levithefirst's OK.

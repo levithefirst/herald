@@ -3,9 +3,18 @@ import { article, articles } from "@/lib/articles";
 import { articleResource } from "@/lib/crawl";
 
 describe("The Herald Dispatch articles", () => {
-  it("has five real articles with titles and word counts", () => {
+  it("has eight real articles, three of them not about Herald", () => {
     const a = articles();
-    expect(a.map((x) => x.slug).sort()).toEqual(["fast-lane", "fee-measurement", "grpc-broke", "id-proof", "payer-binding"]);
+    expect(a.map((x) => x.slug).sort()).toEqual([
+      "building-on-a-phone",
+      "fast-lane",
+      "fee-measurement",
+      "grpc-broke",
+      "id-proof",
+      "pay-per-crawl-small-sites",
+      "payer-binding",
+      "testnet-faucets",
+    ]);
     for (const x of a) {
       expect(x.title.length).toBeGreaterThan(10);
       expect(x.wordCount).toBeGreaterThan(250);

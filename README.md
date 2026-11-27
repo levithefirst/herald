@@ -87,7 +87,7 @@ curl https://useherald.vercel.app/api/check/<badge>
 # 200 {"verdict":"pass", "idpName": "...", "checks": [...]}   or   403 {"verdict":"refused","reasons":[...]}
 ```
 
-Or put the whole door in front of a route with `@herald/door` ([`packages/door`](packages/door)). This is the code that runs the demo publisher, [The Herald Dispatch](app/api/crawl/%5Bslug%5D/route.ts), and CI compiles it from [`packages/door/examples/next-route.ts`](packages/door/examples/next-route.ts):
+Or put the whole door in front of a route with `@herald/door` ([`packages/door`](packages/door)). This is the code that runs [The Herald Dispatch](app/api/crawl/%5Bslug%5D/route.ts) (my own dev log, run as a publisher so you can try the door; it's not a customer), and CI compiles it from [`packages/door/examples/next-route.ts`](packages/door/examples/next-route.ts):
 
 ```ts
 import { heraldDoor } from "@herald/door";
@@ -148,6 +148,19 @@ const door = heraldDoor({
 ```
 
 On this deployment the Dispatch's mode comes from `HERALD_DOOR_MODE` (`enforce` or `log-only`).
+
+If your server doesn't run Herald, [`packages/door/examples/express-outside.ts`](packages/door/examples/express-outside.ts) is the snippet to paste: `remoteCheckEngine()` sends the free checks to Herald's public `/api/check`, in log-only mode, with no keys.
+
+### One env entry per publisher
+
+To charge for a site without touching its code, Herald can sit in front of it as a reverse proxy. Each entry in `HERALD_PUBLISHERS` gets a door at `/api/p/<id>/<path>`. Admitted requests are forwarded to the publisher's `origin` and its page comes back; refused or unpaid requests never reach the origin. Payments go to the entry's own `payTo`, and receipts carry `publisher:<id>`.
+
+```json
+[{ "id": "my-blog", "name": "My Blog", "origin": "https://blog.example.com", "payTo": "<testnet account>",
+   "price": 7000000, "mode": "log-only", "freeTier": 3 }]
+```
+
+The Dispatch is the built-in entry `dispatch` (`/api/p/dispatch/<slug>`), served in-process so there's no open origin to go around the door. No outside publisher is configured on this deployment.
 
 ## A fast lane, not a wall
 

@@ -1,5 +1,6 @@
 /**
- * The Herald Dispatch: a tiny publisher that charges AI crawlers per article, built on @herald/door.
+ * The Herald Dispatch: my own dev log, run as a publisher so you can try the door. It's not a customer.
+ * It charges AI crawlers per article, built on @herald/door.
  * This is the same code the README snippet shows.
  */
 import { heraldDoor, type Decision, type Mode, type Resource } from "@herald/door";

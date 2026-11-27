@@ -1,4 +1,4 @@
-/** Banned-words lint over README.md and docs/*.md (public copy must sound like a person). */
+/** Banned-words lint over README.md, docs/*.md and content/articles/*.md (public copy must sound like a person). */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 
 export const BANNED = [
@@ -26,7 +26,11 @@ export function findBanned(text: string): string[] {
 }
 
 function main() {
-  const files = ["README.md", ...readdirSync("docs").filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`)];
+  const files = [
+    "README.md",
+    ...readdirSync("docs").filter((f) => f.endsWith(".md")).map((f) => `docs/${f}`),
+    ...readdirSync("content/articles").filter((f) => f.endsWith(".md")).map((f) => `content/articles/${f}`),
+  ];
   const bad: string[] = [];
   for (const f of files) {
     if (SKIP.has(f) || !existsSync(f)) continue;
