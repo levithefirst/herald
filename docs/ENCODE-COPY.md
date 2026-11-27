@@ -1,5 +1,7 @@
 # Encode submission copy (draft, levithefirst submits)
 
+The current ready-to-paste fields, with checked tx links, are in `docs/SUBMISSION.md`.
+
 ## Project Name
 
 Herald
@@ -18,7 +20,7 @@ I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every 
 
 Herald is a door you put in front of an API. Stop guessing which AI crawlers to block. Let the accountable ones pay you per page, and leave everyone else on your free tier. A badged agent shows its Verified by Concordium badge, its owner has proved with Concordium ID that they're over 18, and it pays from the wallet the owner registered. You learn that a real person is accountable for the agent. You never learn who.
 
-The demo is The Herald Dispatch, a tiny publisher that charges AI crawlers per article, with Herald at the door. There's also a real AI agent (Mistral) that decides whether the price fits its budget and pays through Herald's MCP tools.
+The demo is The Herald Dispatch, a tiny publisher that charges AI crawlers per article, with Herald at the door. There's also a real AI agent (Gemini 3.1 Flash-Lite, Google AI Studio free tier) that decides whether the price fits its budget and pays through Herald's MCP tools.
 
 ### How it works
 

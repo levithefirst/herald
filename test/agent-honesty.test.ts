@@ -84,6 +84,14 @@ describe("the agent never claims a payment that didn't happen (r2f(1))", () => {
     expect(res.output.slugs).toEqual(["payer-binding"]);
   });
 
+  it("a pass reuse shows the buying tx link once, inside the pass line", () => {
+    const pay = { ok: true, status: 200, paid: false, via: "pass" as const, priceMicroCcd: null, txHash: null, explorer: REAL, pass: "p", content: null, reasons: [] };
+    const { summary, outcome } = honestSummary(`Payer binding stops borrowed badges. ${REAL}`, { payment: pay }, 10);
+    expect(outcome).toBe("pass_reused");
+    expect(summary).toBe(`Payer binding stops borrowed badges. Pass reused, no new payment (bought in tx ${REAL}).`);
+    expect(summary.split(REAL).length - 1).toBe(1);
+  });
+
   it("a real payment keeps only the real explorer link, and adds it if the model left it out", () => {
     const pay = { ok: true, status: 200, paid: true, via: "payment" as const, priceMicroCcd: "7000000", txHash: TX, explorer: REAL, pass: null, content: null, reasons: [] };
     expect(honestSummary(`Paid. Proof: ${FAKE} and ${REAL}`, { payment: pay }, 10)).toEqual({ summary: `Paid. Proof: and ${REAL}`, outcome: "paid" });

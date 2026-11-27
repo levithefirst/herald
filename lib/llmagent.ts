@@ -262,7 +262,11 @@ export function honestSummary(text: string, state: ToolState, budgetCcd: number)
   let summary = text.replace(EXPLORER_LINK, (m) => (real && m.replace(/[).,]+$/, "") === real ? m : "")).replace(/\s{2,}/g, " ").trim();
   if (outcome === "pass_reused") {
     // Say it plainly, and link the tx that bought the pass.
-    if (!summary.includes("Pass reused, no new payment")) summary = `${summary ? `${summary} ` : ""}${passLine(state.payment!)}`;
+    if (!summary.includes("Pass reused, no new payment")) {
+      // The pass line carries the link, so drop a bare copy of it from the model's text first.
+      if (real) summary = summary.split(real).join("").replace(/\s+([).,])/g, "$1").replace(/\s{2,}/g, " ").trim();
+      summary = `${summary ? `${summary} ` : ""}${passLine(state.payment!)}`;
+    }
   } else if (real && !summary.includes(real)) summary = `${summary ? `${summary} ` : ""}Payment: ${real}`;
   return { summary, outcome };
 }

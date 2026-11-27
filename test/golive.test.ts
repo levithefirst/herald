@@ -29,8 +29,8 @@ describe("/go-live", () => {
     for (let i = 1; i < rows.length; i++) expect(rows[i]!.at).toBeGreaterThanOrEqual(rows[i - 1]!.at);
     const today = Date.parse("28 Nov 2026");
     for (const r of rows) if (r.done) expect(r.at).toBeLessThan(today);
-    expect(rows.filter((r) => r.done)).toHaveLength(4);
-    for (const ev of ["f8d0a6243b39fe6afb33f01dcd89e7261e9cc5c8db056bce19e7f6fececc2888", "82ef3e97edbedea94f536c1680750f72c86d76ff93772f3ceb08a9b7639f327f", "fe369e20e2b81a579e6c3ef0810e7c8b4a9e92d7edb698beb27ccb4e35a0f44d", "npmjs.com/package/herald-door", "mainnet-registry-2026-11-27.md"]) expect(table).toContain(ev);
+    expect(rows.filter((r) => r.done)).toHaveLength(5);
+    for (const ev of ["f8d0a6243b39fe6afb33f01dcd89e7261e9cc5c8db056bce19e7f6fececc2888", "82ef3e97edbedea94f536c1680750f72c86d76ff93772f3ceb08a9b7639f327f", "fe369e20e2b81a579e6c3ef0810e7c8b4a9e92d7edb698beb27ccb4e35a0f44d", "npmjs.com/package/herald-door", "mainnet-registry-2026-11-27.md", "mainnet-check-2026-11-27.md"]) expect(table).toContain(ev);
   });
 
   it("the Before-judging block labels each item done or waiting", () => {

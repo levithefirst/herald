@@ -211,6 +211,21 @@ Evidence: `docs/evidence/e2e-2026-11-27-r2f.md`. CI green on r2f(1)–(6); usehe
 | Ollama CLI | `Outcome: not_paid`, honest, no money moved |
 | /go-live | two 27 Nov rows Done, rest plan |
 
+## Grok Bot run after FIX_PROMPT_R3, Fri 27 Nov 2026, about 9:00–9:50 PM WAT (done)
+
+Evidence: `docs/evidence/e2e-2026-11-27-r3.md` and `docs/evidence/mainnet-check-2026-11-27.md`. r3(1)–r3(14) were checked live. `/go-live` now marks the mainnet log-only badge check Done. The agent's pass-reuse summary shows the buying tx link once (test in `test/agent-honesty.test.ts`). The submission fields are in `docs/SUBMISSION.md`, and an outreach draft (not sent) is in `docs/OUTREACH-DRAFT.md`.
+
+**npm 0.1.1 is not published yet.** levithefirst approved it on 27 Nov, but `NPM_TOKEN` isn't set in Grok Bot's shell, and `/tmp/npmrc-herald` only reads `${NPM_TOKEN}`. Grok Bot won't log in with a password. The gate passes on the current tree. To publish, in a shell where `NPM_TOKEN` is set:
+
+```sh
+cd packages/door && npm version 0.1.1 --no-git-tag-version && cd ../.. \
+  && pnpm typecheck && pnpm typecheck:door && pnpm lint && pnpm test && pnpm check:door-tarball \
+  && cd packages/door && NPM_CONFIG_USERCONFIG=/tmp/npmrc-herald pnpm publish --access public --no-git-checks
+npm view herald-door dist-tags   # latest: 0.1.1
+```
+
+Then update the copy that names the version: `README.md:96`, `README.md:222`, `packages/door/README.md:11`, `docs/GO-LIVE.md:10` and `:81`, `docs/TEST.md:229` and `:299`. Then `pnpm lint:copy`, commit, push.
+
 ## After FIX_PROMPT_R3: commands Grok Bot runs, in order
 
 Same setup as below (`CONCORDIUM_NETWORK=testnet CONCORDIUM_SUBMIT_VIA=wallet-proxy`, `BASE=https://useherald.vercel.app`, `S=/workspace/herald-secrets`). Pull the branch and wait for the preview to redeploy. Optional new env (Preview): `HERALD_LLM_FALLBACK_MODEL=gemini-flash-lite-latest` (the default already). Leave `HERALD_CHECK_NETWORK` unset on the deployment; it would switch `/api/check` to mainnet log-only. No DB migration to run: the new index `herald_receipts_at_id` and the `herald_locks` / `herald_demo_pass` tables create themselves on first use.
