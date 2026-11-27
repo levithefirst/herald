@@ -4,6 +4,8 @@ Kept current after every milestone. Public data only. Never paste a key, export 
 
 ## Done
 
+- FIX_PROMPT_R3 (27 Nov 2026, Claude), 14 fixes: the agent's summary is its own tool-less call, the agent reuses its pass and buttons say what they cost, herald-door on npm in the copy, first paint matches the live state, the Anonymous and pass-reuse replays, `/go-live` in date order, `/publish`, the CIS-8 example button, the `/prove` click test, a lighter `/receipts`, a mainnet log-only badge check, refusals that say their cause, the EURR quote without a badge, and the free-tier cap keyed on Vercel's header with a visible counter backend. DECISIONS #56 to #69.
+
 - FIX_PROMPT_R2_FOLLOWUP (27 Nov 2026, Claude): `r2f(1)` the agent's money line comes from tool results (no false "I paid"), unknown slugs refused in the tools; `r2f(4)` real sponsored fee on receipts (`CcdAmount` read as CCD was the bug) plus `pnpm receipts:backfill-fees`; `r2f(2)` one run per agent wallet (lock, 409) and aborts never pay; `r2f(3)` the demo badged visitor reuses its pass across runs; `r2f(5)` mainnet registry addresses read (match) and a mainnet profile behind a flag that stays off; `r2f(6)` the Anonymous scraper tile shows the badge-less counter, and nonce-overlap refusals say so. DECISIONS #50 to #55.
 
 - FIX_PROMPT_R2, all twelve fixes (27 Nov 2026, Claude): `r2(1)` no runtime article reads, JSON errors on every route; `r2(2)` one honest LIVE/SCRIPTED label; `r2(3)` step 7 fails closed; `r2(4)` replays on the current schema, stable links; `r2(5)` env-driven models with no card (Gemini, Ollama, Mistral); `r2(6)` `/prove/<badge>` with the Browser Wallet; `r2(7)` RegisterData anchors; `r2(8)` honest Dispatch, `HERALD_PUBLISHERS` reverse-proxy door; `r2(9)` `/go-live` and the EURR quote door; `r2(10)` herald-door tarball; `r2(11)` badge-less counter; `r2(12)` finish, plus `repin:all` recording the revoked-token rejection. Details in `docs/TEST.md` and `docs/DECISIONS.md` #37 to #49.
@@ -208,6 +210,82 @@ Evidence: `docs/evidence/e2e-2026-11-27-r2f.md`. CI green on r2f(1)–(6); usehe
 | Hosted Gemini LIVE ×2 | paid [7a380ae9…](https://ccdexplorer.io/testnet/transaction/7a380ae99a1f2a96aaccd3710b386bf22b82f3567322a0fc38e740d84f25f6de) and [e0ac066a…](https://ccdexplorer.io/testnet/transaction/e0ac066a7894764780c11e86d918024ceb5d71475dcec69457954ca1ee7c5f44); both times the model failed on its final turn (timeout / overloaded) and the summary said so honestly; the hosted agent does not reuse its pass across runs |
 | Ollama CLI | `Outcome: not_paid`, honest, no money moved |
 | /go-live | two 27 Nov rows Done, rest plan |
+
+## After FIX_PROMPT_R3: commands Grok Bot runs, in order
+
+Same setup as below (`CONCORDIUM_NETWORK=testnet CONCORDIUM_SUBMIT_VIA=wallet-proxy`, `BASE=https://useherald.vercel.app`, `S=/workspace/herald-secrets`). Pull the branch and wait for the preview to redeploy. Optional new env (Preview): `HERALD_LLM_FALLBACK_MODEL=gemini-flash-lite-latest` (the default already). Leave `HERALD_CHECK_NETWORK` unset on the deployment; it would switch `/api/check` to mainnet log-only. No DB migration to run: the new index `herald_receipts_at_id` and the `herald_locks` / `herald_demo_pass` tables create themselves on first use.
+
+### 1. Live smoke (covers r3(4), r3(5), r3(7), r3(8), r3(9), r3(10), r3(13), r3(14))
+
+```sh
+SMOKE_BASE=$BASE pnpm test:smoke:live
+#   all smoke checks passed, including:
+#   first paint: /door's raw HTML agrees with /api/demo/status about the model
+#   first paint: /'s raw HTML shows the real last run, not an empty state
+#   /receipts: <KB> KB, <ms> ms (second load)       → at most 60 KB and 3000 ms
+#   free tier: 200, 200, 200, 429 (counter: neon, neon, neon, neon)
+```
+
+If the free-tier line shows `memory`, `curl -s $BASE/api/health | jq .checks.counters` gives the database error. If it shows `neon` but no 429, the box's egress IP is rotating; run step 7 from a fixed IP.
+
+### 2. Raw-HTML first paint (r3(4))
+
+```sh
+curl -s $BASE/door | grep -c "No model is configured"          # 0 (Gemini is configured)
+curl -s $BASE/ | grep -c "No run on the current door yet"     # 0
+curl -s $BASE/api/demo/status | jq .agent                     # {"ready": true, "liveModel": true}
+```
+
+### 3. The AI agent finishes its summary and reuses its pass (r3(1), r3(2))
+
+On `$BASE/door`, untick Replay: the agent button reads "Run live (pays 7 testnet CCD)". Press it. Expected: LIVE, one payment, and the model's own three sentences with the tx link, or the line "Paid 7 CCD and read "…" (tx …). The model was too busy to write its own summary, so this line comes from the tool results." in normal (not red) text, plus a "Time: model … s · tools … s · summary … s" line. Reload: the button now reads "Run live (pass reused, no new payment)". Press it: "Pass reused, no new payment (bought in tx …)" and no new tx on `/receipts`.
+
+### 4. /receipts cold timing (r3(10))
+
+```sh
+for i in 1 2; do curl -s -o /dev/null -w '%{http_code} %{time_total}s %{size_download}B\n' $BASE/receipts; done
+#   200 <3 s  <61440B, both lines; paste the first (cold) one into docs/TEST.md under r3(10)
+```
+
+### 5. Mainnet badge check, log-only (r3(11))
+
+```sh
+pnpm check:mainnet-badge -- --write docs/evidence/mainnet-check-$(date +%F).md
+#   Registry: `<10082,0>` on mainnet …, Agents registered on mainnet: <n>
+#   Herald has no mainnet badge of its own, and none was given, so no badge was checked.
+git add docs/evidence/mainnet-check-*.md && git commit -m "evidence: mainnet log-only badge check" && git push
+```
+
+Read-only (hosted MCP, HTTPS), no key, no money. Then change the `/go-live` "Before judging" item to "done" with the evidence path (docs/GO-LIVE.md, then `pnpm build` regenerates the page).
+
+### 6. EURR quote without a badge (r3(13))
+
+```sh
+curl -si $BASE/api/p/dispatch-eurr/fast-lane | grep -iE "^HTTP|x-herald-quote"
+#   HTTP/2 403, x-herald-quote-only: true, x-herald-quote-asset: EURR, x-herald-quote-amount: 0.1, x-herald-quote-payto: 4dGm…
+```
+
+### 7. Free-tier 429 from the box (r3(14))
+
+```sh
+for i in 1 2 3 4; do curl -s -o /dev/null -D - $BASE/api/crawl/fast-lane | grep -iE "^HTTP/2|x-herald-free-remaining|x-herald-counter" | tr -d '\r' | tr '\n' ' '; echo; done
+#   200 remaining 2 neon / 200 remaining 1 neon / 200 remaining 0 neon / 429 neon
+```
+
+### 8. Receipts say their cause (r3(12))
+
+Open `$BASE/receipts`: no row reads only "The payment didn't check out."; the old 26 Nov `api` rows for `JyP9YVUw…` and the 27 Nov `demo:llm-live` refusal read their cause or "…(no detail was recorded for this older row)."
+
+### 9. Optional: link a key to the Badged visitor (r3(8))
+
+Only if levithefirst wants a second CIS-8 example. It needs an Ethereum key for the Badged visitor, then the same two commands as the agent-llm link: `HERALD_AGENT_ETH_KEY_FILE=$S/visitor-badged-eth.json pnpm cis8:link -- --export $S/visitor-badged.export`, then `pnpm set-external-reference -- --token 1524 --export $S/visitor-badged.export`. Don't do it unless asked.
+
+### For levithefirst: record a real Browser Wallet proof (r3(9))
+
+1. Install the Concordium Browser Wallet in Chrome, switch it to testnet, and add the identity that owns Herald's badge.
+2. Open `https://useherald.vercel.app/prove/JyP9YWaRAYoD7Uj4rKAsi` and press "Prove with Concordium Browser Wallet". Approve the request (it shows only "over 18").
+3. Expect "Proved", the statement `dob<=…` and a block hash. Then `curl -s $BASE/api/id/attestation/JyP9YWaRAYoD7Uj4rKAsi | jq '{format, reverified, anchor}'` gives `"web3id-v0"`, `true`, and an anchor.
+4. Commit `docs/evidence/wallet-proof-<date>.md` with that output and a screenshot path, and mark the `/go-live` "Before judging" item done.
 
 ## After FIX_PROMPT_R2_FOLLOWUP: commands Grok Bot runs, in order
 

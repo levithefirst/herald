@@ -376,3 +376,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Live repro from the sandbox (before the fix) | five badge-less hits: remaining 2, 2, 2, 1, 0; four with a fixed `x-forwarded-for`: 2, 2, 1, 1 (never a 429); `/api/stats` `persisted: true`; no `[counters]` lines in Vercel runtime logs |
 | `pnpm test` (`test/free-tier-cap.test.ts`, 3 tests, the real route) | four badge-less hits with the same `x-vercel-forwarded-for` and a different spoofed `x-forwarded-for` each time: 200, 200, 200, 429 with remaining 2, 1, 0 and the fast-lane explanation; IP precedence Vercel → x-real-ip → first XFF hop; an unreachable database logs a `[counters] hitWindow` line and `counterBackend()` says memory |
 | `pnpm test:smoke` | four hits from one client end in a 429; live, every answer must say `X-Herald-Counter: neon` |
+
+## After FIX_PROMPT_R3, live checks from the sandbox (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `/receipts` (25 rows), two loads | before r3(10): 110,434 bytes; after the first r3(10) deploy: 68,659 bytes (1.13 s, 0.19 s); after the short row classes: 55,046 bytes, 1.93 s then 0.90 s |
+| Free tier on `/api/crawl/fast-lane` | every answer `x-herald-counter: neon`; remaining 2, 1, 0, 2, 1, 0 then a 429, which is two keys each counted in Neon: this sandbox's egress alternates between two IPs |
+| Raw HTML | `/door` has no "No model is configured" (Gemini is set); `/` has no "No run on the current door yet" |
