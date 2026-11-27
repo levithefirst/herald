@@ -3,7 +3,7 @@ title: Testnet faucets, and running dry
 date: 2026-11-27
 summary: What I learned about keeping test accounts funded while running a door that charges real testnet CCD.
 ---
-Herald charges 7 testnet CCD to let a badged agent read a full article, and Herald pays the transaction fee for the agent. That fee is about 5 CCD per paid visit. Testnet CCD is free, but it isn't unlimited, and a demo that runs every few minutes spends more than you'd think.
+Herald charges 7 testnet CCD to let a badged agent read a full article, and Herald pays the transaction fee for the agent. That fee is about 5 CCD per paid visit. Testnet CCD is free, but it isn't unlimited, and every paid demo run spends some of it.
 
 Testnet CCD comes from the faucet built into the Concordium wallets: on testnet, a new account can ask for CCD with one button. That's enough for a person trying things out. It isn't really enough for a service that pays fees on every visit.
 
