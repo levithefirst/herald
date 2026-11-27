@@ -191,7 +191,21 @@ Evidence: `docs/evidence/e2e-2026-11-27-r2.md`. CI green on every r2 commit. Pre
 | Anchors | [f8d0a624…](https://ccdexplorer.io/testnet/transaction/f8d0a6243b39fe6afb33f01dcd89e7261e9cc5c8db056bce19e7f6fececc2888), [82ef3e97…](https://ccdexplorer.io/testnet/transaction/82ef3e97edbedea94f536c1680750f72c86d76ff93772f3ceb08a9b7639f327f), [fe369e20…](https://ccdexplorer.io/testnet/transaction/fe369e20e2b81a579e6c3ef0810e7c8b4a9e92d7edb698beb27ccb4e35a0f44d) |
 | Counter, /prove, /go-live, EURR door | 6 → 8; 200; 200; quote-only 402, payment refused |
 | Ollama CLI LIVE run | ran, paid nothing (made-up slug, 404s) and then falsely claimed it paid; not committed as evidence. Fix in `docs/FIX_PROMPT_R2_FOLLOWUP.md` r2f(1) |
-| npm publish `herald-door` | blocked: no npm login or token on the box |
+| npm publish `herald-door` | published by levithefirst with approval (token in his env, not on the box): `herald-door@0.1.0` is `latest` on npm (https://www.npmjs.com/package/herald-door), next to a `0.0.0-stage` placeholder; a clean install imports fine (checked 27 Nov, ~9:05 AM WAT) |
+
+## Grok Bot run after FIX_PROMPT_R2_FOLLOWUP, Fri 27 Nov 2026, about 9:00 AM WAT (done)
+
+Evidence: `docs/evidence/e2e-2026-11-27-r2f.md`. CI green on r2f(1)–(6); useherald serves `673d793`.
+
+| What | Result |
+|---|---|
+| Live smoke | all passed (scraper tile counter, /go-live at 390 px) |
+| Fee backfill `--send` | 8 of 8 paid receipts fixed; none read 0.00 |
+| Badged ×3 inside 15 min | one payment [8f1df1a6…](https://ccdexplorer.io/testnet/transaction/8f1df1a6416798454e706b0db9246d9b1a4abf9cac70df01af28495fb2bba579) (receipt fee 4.99 CCD), then pass reused, no new tx |
+| Overlapping `/api/demo/llm` | second call 409 `wallet_busy`, no payment |
+| Hosted Gemini LIVE ×2 | paid [7a380ae9…](https://ccdexplorer.io/testnet/transaction/7a380ae99a1f2a96aaccd3710b386bf22b82f3567322a0fc38e740d84f25f6de) and [e0ac066a…](https://ccdexplorer.io/testnet/transaction/e0ac066a7894764780c11e86d918024ceb5d71475dcec69457954ca1ee7c5f44); both times the model failed on its final turn (timeout / overloaded) and the summary said so honestly; the hosted agent does not reuse its pass across runs |
+| Ollama CLI | `Outcome: not_paid`, honest, no money moved |
+| /go-live | two 27 Nov rows Done, rest plan |
 
 ## After FIX_PROMPT_R2_FOLLOWUP: commands Grok Bot runs, in order
 
