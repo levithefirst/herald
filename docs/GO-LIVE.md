@@ -1,22 +1,32 @@
 # Going live
 
-Herald runs on Concordium testnet today. This is what it takes to run it for real, and what I'd measure. No traction is claimed here because there isn't any yet. Everything dated below is a plan, not something that has happened.
+Herald runs on Concordium testnet today. This is what it takes to run it for real, and what I'd measure. No traction is claimed here because there isn't any yet. Rows marked Done have happened, with evidence; the rest is a plan.
 
 ## 0. The plan, 27 November 2026 to 31 January 2027
 
 | By | Plan |
 |---|---|
-| 27 Nov 2026 | Today: the door runs on Concordium testnet at useherald.vercel.app. No users, no partners. |
-| 8 Dec 2026 | A Concordium Browser Wallet proof checked end to end on testnet, the existing attestations anchored on chain, the herald-door package installable from a tarball. |
+| 27 Nov 2026 | **Done.** The three Concordium ID attestations anchored on chain, one RegisterData tx each from the sponsor: [f8d0a624…](https://ccdexplorer.io/testnet/transaction/f8d0a6243b39fe6afb33f01dcd89e7261e9cc5c8db056bce19e7f6fececc2888), [82ef3e97…](https://ccdexplorer.io/testnet/transaction/82ef3e97edbedea94f536c1680750f72c86d76ff93772f3ceb08a9b7639f327f), [fe369e20…](https://ccdexplorer.io/testnet/transaction/fe369e20e2b81a579e6c3ef0810e7c8b4a9e92d7edb698beb27ccb4e35a0f44d). Evidence: [docs/evidence/e2e-2026-11-27-r2.md](docs/evidence/e2e-2026-11-27-r2.md). |
+| 27 Nov 2026 | **Done.** [herald-door 0.1.0](https://www.npmjs.com/package/herald-door) published on npm (`npm i herald-door`). |
 | 27 Nov 2026 | **Done.** Read the mainnet registry addresses from `contract_info` with `network: mainnet` (read-only): `<10082,0>` and `<10081,0>`, the same as Concordium's docs, on the same module versions as testnet. Evidence: [docs/evidence/mainnet-registry-2026-11-27.md](docs/evidence/mainnet-registry-2026-11-27.md). |
 | 27 Nov 2026 | **Done.** Mainnet config written behind a flag that stays off (`HERALD_NETWORK=mainnet` plus `HERALD_MAINNET_ENABLED`, in `lib/network.ts`): it refuses to start without a funded sponsor, and this build refuses to boot on mainnet at all. |
+| 27 Nov 2026 | Today: the door runs on Concordium testnet at useherald.vercel.app. No users, no partners. |
 | 31 Dec 2026 | Register a company, which the grants programme needs. Run the ops checklist below against testnet. |
 | 15 Jan 2027 | Fund a mainnet sponsor account for 5,000 sponsored admissions: about €65 at the euro-pegged fee (635 energy at 1/50,000 € each is about €0.013 an admission), in CCD at that day's rate. |
 | 31 Jan 2027 | One paid admission on mainnet at a tiny price, then a grant application with three milestones. First partner slot: open. |
 
+### Before judging (by 9 Dec 2026)
+
+Only things that can still happen before the deadline, each with who it's waiting on.
+
+- A Concordium Browser Wallet proof recorded on [/prove](/prove/JyP9YWaRAYoD7Uj4rKAsi): waiting on levithefirst (the extension and a testnet identity).
+- The test-stablecoin request to Concordium (HTUSD, or test EURR): waiting on levithefirst's OK.
+- A first outside publisher in log-only mode: waiting on levithefirst.
+- A mainnet badge check in log-only mode (registry lookup only, no money): waiting on Grok Bot to run `pnpm check:mainnet-badge` and commit the evidence.
+
 ### What a first outside publisher gets
 
-Their own payTo (payments go straight to their account), their own price, receipts under their own name, and log-only mode first, so nothing is blocked until their numbers say so. It's one `HERALD_PUBLISHERS` entry. No publisher has signed up; the slot is open.
+Their own payTo (payments go straight to their account), their own price, receipts under their own name, and log-only mode first, so nothing is blocked until their numbers say so. It's one `HERALD_PUBLISHERS` entry, and [/publish](/publish) generates it. No publisher has signed up; the slot is open.
 
 ### Ops checklist before mainnet
 

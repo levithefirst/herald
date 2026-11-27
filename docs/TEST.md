@@ -313,3 +313,9 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm test` (`test/door-replays.test.ts`, 3 tests) | a demo stranger run through the real `/api/demo/run` handler writes a `demo:stranger` row and `/api/demo/last?visitor=stranger` is non-null, shown as FREE TIER; a pass-reuse row gives its `boughtIn` tx; the front page renders "Pass bought in tx 8f1df1a6…" with the explorer link |
 | `pnpm test:smoke` (Playwright) | `/door` with Replay ticked: Anonymous never says "No real run yet"; Badged shows a 64-hex tx or "Pass bought in tx" |
+
+## r3(6), /go-live in date order (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/golive.test.ts`, 5 tests) | intro says Done rows happened and never "everything … is a plan"; the plan's rows are in date order, only past rows are Done (four, with the anchor txs, npm link and registry evidence); the Before-judging block's four items each say done or who they wait on; the page is still byte for byte the doc |

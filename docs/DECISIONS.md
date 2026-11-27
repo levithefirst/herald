@@ -274,3 +274,9 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     show it as FREE TIER / FREE TIER USED, not REFUSED. With no row yet, `/door` shows the same counter line as the
     front page. A pass-reuse replay on `/door` and `/` shows "Pass bought in tx 8f1df1a6…" with the explorer link,
     from the payment check's `boughtIn`.
+61. **/go-live in date order, and Done means done.** The intro said "everything dated below is a plan" above two
+    rows marked Done, and an 8 Dec row listed two things already finished. The intro now says "Rows marked Done
+    have happened, with evidence; the rest is a plan." Rows are sorted by date. Four are Done on 27 Nov with their
+    evidence (the three anchor txs, herald-door 0.1.0 on npm, the mainnet registry read, the off-flag mainnet
+    config). A "Before judging (by 9 Dec 2026)" block holds only what can still happen, each item saying who it
+    waits on. "No users, no partners" stays, and the publisher paragraph links `/publish`.
