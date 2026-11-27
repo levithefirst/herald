@@ -35,6 +35,10 @@ export interface IdStore {
   consume(nonceHex: string, now?: number): Promise<boolean>;
   saveAttestation(a: Attestation): Promise<void>;
   getAttestation(badge: string): Promise<Attestation | null>;
+  /** Sets the anchor tx, only if the row is still the attestation made at `verifiedAt`. */
+  setAnchor(badge: string, verifiedAt: string, txHash: string): Promise<void>;
+  /** Attestations with no anchor tx yet (for the backfill script). */
+  listUnanchored(): Promise<Attestation[]>;
 }
 
 export class MemoryIdStore implements IdStore {
@@ -60,6 +64,13 @@ export class MemoryIdStore implements IdStore {
   }
   async getAttestation(b: string) {
     return this.atts.get(b) ?? null;
+  }
+  async setAnchor(b: string, verifiedAt: string, txHash: string) {
+    const a = this.atts.get(b);
+    if (a && a.verifiedAt === verifiedAt) a.anchorTx = txHash;
+  }
+  async listUnanchored() {
+    return [...this.atts.values()].filter((a) => !a.anchorTx);
   }
 }
 
@@ -101,10 +112,22 @@ class NeonIdStore implements IdStore {
       on conflict (badge) do update set owner_account = excluded.owner_account, statement = excluded.statement, verified_at = excluded.verified_at,
         block_hash = excluded.block_hash, presentation_json = excluded.presentation_json, anchor_tx = excluded.anchor_tx, expires_at = excluded.expires_at, format = excluded.format`;
   }
+  async setAnchor(b: string, verifiedAt: string, txHash: string) {
+    const q = await this.db();
+    await q`update herald_id_attestations set anchor_tx = ${txHash} where badge = ${b} and verified_at = ${verifiedAt}`;
+  }
+  async listUnanchored() {
+    const q = await this.db();
+    const rows = await q`select * from herald_id_attestations where anchor_tx is null order by verified_at`;
+    return rows.map((r) => this.row(r));
+  }
   async getAttestation(b: string) {
     const q = await this.db();
     const r = (await q`select * from herald_id_attestations where badge = ${b}`)[0];
     if (!r) return null;
+    return this.row(r);
+  }
+  private row(r: Record<string, unknown>): Attestation {
     return {
       badge: String(r.badge),
       ownerAccount: String(r.owner_account),

@@ -23,6 +23,7 @@
     "e2e:testnet": "tsx scripts/e2e-testnet.ts",
     "prebuild": "tsx scripts/gen-articles.ts && tsx scripts/check-registry.ts",
     "id:attest": "tsx scripts/id-attest.ts",
+    "anchor:attestations": "tsx scripts/anchor-attestations.ts",
     "typecheck:door": "tsc -p packages/door",
     "agent:llm": "tsx agents/llm-crawler.ts",
     "mcp:door": "tsx agents/mcp-door.ts",

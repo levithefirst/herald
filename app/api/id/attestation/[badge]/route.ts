@@ -4,6 +4,9 @@ import { parsePresentation, verifyOnChain } from "@/lib/idproof";
 import { grpc } from "@/lib/chain";
 import { apiLimit, limited } from "@/lib/ratelimit";
 import { withJsonErrors } from "@/lib/jsonerrors";
+import { isLegacyPresentation, parseLegacy, verifyLegacyOnChain } from "@/lib/idlegacy";
+import { anchorText } from "@/lib/anchor";
+import { explorerTx } from "@/lib/explorer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,7 +28,10 @@ async function handleGET(req: Request, ctx: { params: Promise<{ badge: string }>
   let reverified: boolean | null = null;
   let reverifyError: string | undefined;
   try {
-    const r = await verifyOnChain(parsePresentation(a.presentation).vp, grpc());
+    const r =
+      a.format === "web3id-v0" || isLegacyPresentation(a.presentation)
+        ? await verifyLegacyOnChain(parseLegacy(a.presentation).vp, grpc())
+        : await verifyOnChain(parsePresentation(a.presentation).vp, grpc());
     reverified = r.ok;
     if (!r.ok) reverifyError = r.error;
   } catch (e) {
@@ -39,7 +45,11 @@ async function handleGET(req: Request, ctx: { params: Promise<{ badge: string }>
       verifiedAt: a.verifiedAt,
       expiresAt: a.expiresAt,
       blockHash: a.blockHash,
+      format: a.format ?? "vp-v1",
       anchorTx: a.anchorTx,
+      anchor: a.anchorTx
+        ? { status: "anchored", explorer: explorerTx(a.anchorTx).ccdexplorer, data: anchorText(a.badge, a.presentation) }
+        : { status: "pending", data: anchorText(a.badge, a.presentation) },
       reverified,
       ...(reverifyError ? { reverifyError } : {}),
       presentation: a.presentation,

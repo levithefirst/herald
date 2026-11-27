@@ -154,3 +154,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     the last finalized block, and that block is stored. Rows carry `format` (`web3id-v0` or `vp-v1`), and the per-visit
     re-check uses the matching verifier. `/prove/<badge>` never blocks without a wallet: it shows the install link and
     the `pnpm id:attest` fallback.
+45. **Each attestation is anchored on chain, and the anchor never gates the door.** After a successful attest, the
+    route schedules (Next `after`) one RegisterData tx from the facilitator sponsor with the CBOR text
+    `herald:attest:v1:<badge>:<sha256 of the presentation JSON>` (about 104 bytes, cap 256). Anyone can recompute the
+    hash from `/api/id/attestation/<badge>`, which shows the expected data. The tx is stored only if the row is still
+    the attestation that was anchored. If it fails, the row says "anchor pending" and the next successful re-check
+    (at most every 10 minutes per instance) schedules it again. Sponsored payments use the payer's nonce, not the
+    sponsor's, so an anchor can't collide with a settle. `pnpm anchor:attestations` backfills over the wallet-proxy.

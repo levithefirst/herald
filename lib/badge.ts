@@ -2,6 +2,7 @@
  * Badge parsing and the free part of the door: steps 1 to 6.
  * Every step writes one Check with pass | fail | skip, a short human label and raw evidence.
  */
+import { explorerTx } from "./explorer";
 import { createHash } from "node:crypto";
 import { tokenAddressFromBase58 } from "@concordium/web-sdk";
 import { BADGE_EXTENSION_URI, TESTNET_CHAIN } from "./config";
@@ -339,7 +340,7 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
   // 7. A person stands behind it: the owner proved 18+ with Concordium ID, bound to this badge.
   const idr = await deps.identity.lookup(cb.on_chain.owner_account, parsed.short);
   if (idr.status === "fail") {
-    return refuse(6, "person", idr.reason, { why: idr.why, howToProve: "/agents#prove" });
+    return refuse(6, "person", idr.reason, { why: idr.why, howToProve: `/prove/${parsed.short}` });
   }
   if (idr.status === "skip") {
     await push({ step: 6, id: "person", status: "skip", detail: idr.reason });
@@ -361,6 +362,8 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
         blockHash: idr.proof.blockHash,
         reverified: idr.proof.reverified,
         attestation: `/api/id/attestation/${parsed.short}`,
+        anchorTx: idr.proof.anchorTx ? explorerTx(idr.proof.anchorTx).ccdexplorer : null,
+        anchor: idr.proof.anchorTx ? null : "pending, retried on the next re-check",
         identityProvider: idr.idpName,
       },
     });

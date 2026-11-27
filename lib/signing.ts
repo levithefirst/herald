@@ -7,6 +7,7 @@ import {
   AccountAddress,
   CcdAmount,
   ContractAddress,
+  DataBlob,
   Energy,
   Parameter,
   ReceiveName,
@@ -84,11 +85,32 @@ export function viaWalletProxy() {
 
 /** Same as signAndSend, but nonce, submission and finalization go through the testnet wallet-proxy. */
 export async function signAndSendViaWalletProxy(b: BuilderOutput, wallet: { address: AccountAddress.Type; signer: AccountSigner }): Promise<SendResult> {
+  return sendBuiltViaWalletProxy((nonce) => buildUpdate(b, wallet.address, nonce), wallet);
+}
+
+type Built = ReturnType<typeof buildUpdate> | ReturnType<typeof buildRegisterData>;
+
+/** RegisterData (at most 256 bytes) from the given sender, paid by the sender. */
+export function buildRegisterData(data: Buffer, sender: AccountAddress.Type, nonce: SequenceNumber.Type, expiryMinutes = 5) {
+  if (data.length > 256) throw new Error(`refusing: register data is ${data.length} bytes, over 256`);
+  return Transaction.registerData({ data: new DataBlob(new Uint8Array(data).buffer) })
+    .addMetadata({ sender, nonce, expiry: TransactionExpiry.futureMinutes(expiryMinutes) })
+    .build();
+}
+
+/** Signs and submits a RegisterData transaction over gRPC, or the wallet-proxy when gRPC isn't available. */
+export async function sendRegisterData(data: Buffer, wallet: { address: AccountAddress.Type; signer: AccountSigner }, client?: ConcordiumGRPCNodeClient): Promise<SendResult> {
+  const build = (nonce: SequenceNumber.Type) => buildRegisterData(data, wallet.address, nonce);
+  if (viaWalletProxy() || !client) return sendBuiltViaWalletProxy(build, wallet);
+  return sendBuiltViaGrpc(build, wallet, client);
+}
+
+async function sendBuiltViaWalletProxy(build: (nonce: SequenceNumber.Type) => Built, wallet: { address: AccountAddress.Type; signer: AccountSigner }): Promise<SendResult> {
   if (!WALLET_PROXY.includes("testnet")) throw new Error("refusing: wallet-proxy fallback is testnet only");
   const n = await fetch(`${WALLET_PROXY}/v0/accNonce/${wallet.address.address}`);
   if (!n.ok) throw new Error(`wallet-proxy nonce lookup failed: ${n.status}`);
   const { nonce } = (await n.json()) as { nonce: number };
-  const tx = buildUpdate(b, wallet.address, SequenceNumber.create(BigInt(nonce)));
+  const tx = build(SequenceNumber.create(BigInt(nonce)));
   const finalized = await Transaction.signAndFinalize(tx, wallet.signer);
   const raw = Transaction.serializeBlockItem(finalized);
   const r = await fetch(`${WALLET_PROXY}/v0/submitRawTransaction`, { method: "PUT", body: Buffer.from(raw) });
@@ -123,8 +145,12 @@ export async function signAndSend(b: BuilderOutput, wallet: { address: AccountAd
     throw new Error(`refusing: payload was built for sender ${b.sender} but the loaded wallet is ${wallet.address.address}`);
   }
   if (viaWalletProxy() || !client) return signAndSendViaWalletProxy(b, wallet);
+  return sendBuiltViaGrpc((nonce) => buildUpdate(b, wallet.address, nonce), wallet, client);
+}
+
+async function sendBuiltViaGrpc(build: (nonce: SequenceNumber.Type) => Built, wallet: { address: AccountAddress.Type; signer: AccountSigner }, client: ConcordiumGRPCNodeClient): Promise<SendResult> {
   const { nonce } = await client.getNextAccountNonce(wallet.address);
-  const tx = buildUpdate(b, wallet.address, nonce);
+  const tx = build(nonce);
   const finalized = await Transaction.signAndFinalize(tx, wallet.signer);
   const hash = await client.sendTransaction(finalized);
   const txHash = TransactionHash.toHexString(hash);

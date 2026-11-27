@@ -89,7 +89,7 @@ describe("runFreeChecks: every refusal reason", () => {
   it("step 6: nobody has proved a person stands behind the badge", async () => {
     const v = await runFreeChecks({ badge: VALID }, fakeDeps({ identity: { status: "fail", reason: REASONS.noPerson, why: "no_attestation" } }));
     expect(v.reasons).toEqual([REASONS.noPerson]);
-    expect(v.checks.at(-1)?.evidence?.howToProve).toBe("/agents#prove");
+    expect(v.checks.at(-1)?.evidence?.howToProve).toMatch(/^\/prove\/[1-9A-HJ-NP-Za-km-z]+$/);
   });
   it("step 6: chain unreachable is a visible skip, never a pass", async () => {
     const v = await runFreeChecks({ badge: VALID }, fakeDeps({ identity: { status: "skip", reason: "Couldn't reach the chain for the IdP name." } }));

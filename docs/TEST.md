@@ -197,3 +197,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm test` (`test/idlegacy.test.ts`, 11 tests) on `test/fixtures/legacy-vp-visitor-badged.json` | fixture parses (one account credential, dob range, no value revealed); challenge derived from nonce and badge; a bound proof is stored as `web3id-v0`; refused: fixed test challenge, proof made for another badge, wrong owner, expired nonce, unknown nonce, reused nonce, failed chain check (nothing stored) |
 | `pnpm test:smoke` (Playwright, 390 px) | `/prove/<badge>` renders the two-line explanation; clicking the button with no wallet shows the Chrome Web Store link and the `pnpm id:attest` fallback; no horizontal scroll |
 | A real wallet proof on `https://useherald.vercel.app/prove/<badge>` | Grok Bot or levithefirst with the Browser Wallet (HANDOFF); the verify step needs gRPC, so Vercel only |
+
+## r2(7), attestation anchors (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/anchor.test.ts`, 7 tests) | payload is `herald:attest:v1:<badge>:<sha256>` as CBOR text, under 256 bytes; anything over 256 is refused before a tx is built; a failed or rejected send leaves the row pending, a later success stores the tx; a stale anchor never lands on a newer attestation; step 7 passes with no anchor and schedules a retry, even if the retry throws; an anchored row doesn't retry |
+| `pnpm anchor:attestations -- --dry-run true` | lists the rows and payloads, sends nothing |
+| Backfill of the existing attestations | Grok Bot, `pnpm anchor:attestations` over the wallet-proxy (HANDOFF) |

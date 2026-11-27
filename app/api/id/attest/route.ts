@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { attest } from "@/lib/idattest";
-import { attestDeps } from "@/lib/deps";
+import { attestDeps, scheduleAnchor } from "@/lib/deps";
+import { idStore } from "@/lib/idstore";
 import { parseBadge } from "@/lib/badge";
 import { apiLimit, limited } from "@/lib/ratelimit";
 import { withJsonErrors } from "@/lib/jsonerrors";
@@ -24,6 +25,12 @@ async function handlePOST(req: Request) {
     return Response.json({ attested: false, error: "bad_badge", message: "That isn't a valid badge." }, { status: 400 });
   }
   const r = await attest(short, b.data.presentation, attestDeps(), b.data.nonce?.toLowerCase() ?? null);
+  if (r.status === 200) {
+    // Anchor on chain after the response; a failed anchor stays "pending" and is retried on the next re-check.
+    const a = await idStore().getAttestation(short).catch(() => null);
+    if (a) scheduleAnchor(a);
+    return Response.json({ ...r.body, anchor: "pending" }, { status: 200, headers: { "cache-control": "no-store" } });
+  }
   return Response.json(r.body, { status: r.status, headers: { "cache-control": "no-store" } });
 }
 

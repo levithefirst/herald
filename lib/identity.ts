@@ -104,6 +104,8 @@ export interface PersonDeps {
   /** Live re-verification of the stored presentation; null when the chain can't be reached. */
   reverify: (a: Attestation) => Promise<boolean | null>;
   idp?: IdpSource;
+  /** Called after a successful re-check of a row with no anchor yet, so the anchor is retried. */
+  onVerifiedUnanchored?: (a: Attestation) => void;
   now?: () => number;
 }
 
@@ -129,6 +131,11 @@ export function createPersonSource(d: PersonDeps): IdentitySource {
         hit = { at: now(), v, key };
         if (v === true) reCache.set(a.badge, hit);
         else reCache.delete(a.badge);
+        if (v === true && !a.anchorTx) {
+          try {
+            d.onVerifiedUnanchored?.(a);
+          } catch {}
+        }
       }
       if (hit.v === false) return { status: "fail", reason: "The owner's proof no longer verifies against the chain.", why: "reverify_failed" };
       const idp = d.idp ? await d.idp.lookup(ownerAccount).catch(() => null) : null;

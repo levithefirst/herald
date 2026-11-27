@@ -4,7 +4,11 @@ import { registry } from "./registry";
 import { grpc } from "./chain";
 import { createIdpSource, createPersonSource, type IdentitySource } from "./identity";
 import { defaultCardFetcher, type BadgeDeps } from "./badge";
-import { idStore } from "./idstore";
+import { idStore, type Attestation } from "./idstore";
+import { anchorAttestation, type AnchorDeps } from "./anchor";
+import { loadWallet } from "./wallet";
+import { sendRegisterData, viaWalletProxy } from "./signing";
+import { after } from "next/server";
 import { parsePresentation, verifyOnChain } from "./idproof";
 import { isLegacyPresentation, parseLegacy, verifyLegacyOnChain } from "./idlegacy";
 
@@ -27,8 +31,46 @@ export function personSource(): IdentitySource {
       }
     },
     idp: createIdpSource(() => grpc()),
+    onVerifiedUnanchored: scheduleAnchor,
   });
   return identity;
+}
+
+/** Sponsor-signed RegisterData anchors. Null when the sponsor wallet isn't configured. */
+export function anchorDeps(): AnchorDeps | null {
+  let w;
+  try {
+    w = loadWallet("FACILITATOR_SPONSOR");
+  } catch {
+    return null;
+  }
+  if (!w) return null;
+  const wallet = w;
+  return {
+    send: async (data) => {
+      const r = await sendRegisterData(data, wallet, viaWalletProxy() ? undefined : grpc());
+      return { txHash: r.txHash, outcome: r.outcome };
+    },
+    save: (b, verifiedAt, tx) => idStore().setAnchor(b, verifiedAt, tx),
+  };
+}
+
+/** Anchors after the response is sent (never delays or fails the door). Logs one line if it stays pending. */
+export function scheduleAnchor(a: Attestation) {
+  const d = anchorDeps();
+  if (!d) {
+    console.warn(`[anchor] ${a.badge}: pending (sponsor wallet not configured)`);
+    return;
+  }
+  const job = async () => {
+    const r = await anchorAttestation(a, d);
+    if (r.status === "pending") console.warn(`[anchor] ${a.badge}: pending (${r.reason})`);
+  };
+  try {
+    after(job);
+  } catch {
+    void job().catch(() => {});
+  }
 }
 
 export function badgeDeps(trustedOverride?: string[]): BadgeDeps {
