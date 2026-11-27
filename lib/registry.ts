@@ -212,7 +212,8 @@ export interface RegistryClientOptions {
   mcpUrl?: string;
   restUrl?: string;
   fetch?: FetchLike;
-  network?: "testnet";
+  /** "mainnet" only for read-only lookups (r3(11) mainnet badge check); the door's paid path is testnet. */
+  network?: "testnet" | "mainnet";
   /** Max wait honoured for a 429 Retry-After, in ms. */
   maxRetryWaitMs?: number;
   timeoutMs?: number;
@@ -222,13 +223,14 @@ export class RegistryClient {
   private readonly mcpUrl: string;
   private readonly restUrl: string;
   private readonly fetchFn: FetchLike;
-  private readonly network = "testnet" as const;
+  private readonly network: "testnet" | "mainnet";
   private readonly maxRetryWaitMs: number;
   private readonly timeoutMs: number;
   private rpcId = 0;
 
   constructor(opts: RegistryClientOptions = {}) {
     this.mcpUrl = opts.mcpUrl ?? DEFAULT_MCP_URL;
+    this.network = opts.network ?? "testnet";
     this.restUrl = (opts.restUrl ?? DEFAULT_REST_URL).replace(/\/$/, "");
     this.fetchFn = opts.fetch ?? fetch;
     this.maxRetryWaitMs = opts.maxRetryWaitMs ?? 5000;
@@ -246,7 +248,7 @@ export class RegistryClient {
     return res;
   }
 
-  /** Raw MCP tools/call. Adds network=testnet unless the tool takes no network argument. */
+  /** Raw MCP tools/call. Adds this client's network unless the tool takes no network argument. */
   async callTool(name: string, args: Record<string, unknown> = {}, opts: { withNetwork?: boolean } = {}): Promise<unknown> {
     const withNetwork = opts.withNetwork ?? !["parse_token_address", "token_address"].includes(name);
     const body = {

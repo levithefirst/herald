@@ -304,3 +304,12 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     SQL, `jsonb_array_elements … where status = 'fail'`, which is all the refusal line needs), pages 25 at a time
     with Newer / Older links, and leaves every check to `/receipts/<id>`. A composite index on
     `herald_receipts (at desc, id desc)` is created on first use, like the others; no manual migration.
+66. **A mainnet check that moves no money.** `HERALD_CHECK_NETWORK=mainnet` switches only `/api/check` (the free
+    steps) to the mainnet Agent Registry through the hosted MCP (`network: mainnet`, HTTPS, read-only), always
+    answering 200 log-only JSON with what the door would have done; the paid door, the publisher doors and the agent
+    stay on testnet. `lib/mainnetcheck.ts` never imports the door, x402, a wallet, signing or the facilitator, and a
+    test walks its import graph to prove it. The person step isn't run on mainnet (Herald's proofs are testnet
+    ones), and the result says so. `pnpm check:mainnet-badge [<badge>]` writes
+    `docs/evidence/mainnet-check-<date>.md`; Herald has no mainnet badge, so without one it records the registry's
+    state (5,501 agents on 27 Nov) and says no badge was checked. The `/go-live` item stays "waiting on Grok Bot"
+    until that evidence is committed.

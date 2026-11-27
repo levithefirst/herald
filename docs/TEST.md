@@ -349,3 +349,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Live before the fix (`curl https://useherald.vercel.app/receipts`, from the sandbox) | 110,434 bytes; 2.01 s first, 0.59 s second (the judge measured 8.58 s cold) |
 | `pnpm test` (`test/receipts-page.test.ts`, 2 tests) | 60 rows page as 25 / 25 / 10, Older then Newer returns the same pages, the first page has no Newer; list rows carry only failing checks (under half the JSON), and the details view still has all of them |
 | `pnpm test:smoke` | `/receipts` HTML at most 60 KB and the second of two loads under 3 s; 390 px no sideways scroll |
+
+## r3(11), mainnet badge check, log-only (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/mainnet-check.test.ts`, 5 tests) | flag off (unset, empty, `testnet`) is testnet; the mainnet check's import graph has no door, x402, wallet, signing, pass or facilitator module; a testnet badge under the mainnet check is refused at the registry step with no quote; `/api/check` with the flag on answers 200 log-only JSON and no `PAYMENT-REQUIRED` even when the registry is unreachable; the person step says it isn't run on mainnet |
+| `pnpm check:mainnet-badge` (from the sandbox, read-only) | registry `<10082,0>` on mainnet, 5,501 agents, "Herald has no mainnet badge of its own…"; evidence to be committed by Grok Bot (HANDOFF) |

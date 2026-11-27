@@ -26,6 +26,7 @@
     "anchor:attestations": "tsx scripts/anchor-attestations.ts",
     "receipts:backfill-fees": "tsx scripts/receipts-backfill-fees.ts",
     "read:mainnet-registry": "tsx scripts/read-mainnet-registry.ts",
+    "check:mainnet-badge": "tsx scripts/check-mainnet-badge.ts",
     "typecheck:door": "tsc -p packages/door",
     "pack:door": "pnpm --filter herald-door pack --pack-destination .pack",
     "check:door-tarball": "bash scripts/check-door-tarball.sh",

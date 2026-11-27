@@ -55,9 +55,9 @@ export interface ParsedBadge {
 }
 
 /** Accepts the short form or CAIP-19 `ccd:<chain>/cis-2:<short>`. Throws on anything else. */
-export function parseBadge(input: string): ParsedBadge & { chain: string } {
+export function parseBadge(input: string, defaultChain: string = TESTNET_CHAIN): ParsedBadge & { chain: string } {
   const raw = input.trim();
-  let chain: string = TESTNET_CHAIN;
+  let chain: string = defaultChain;
   let short = raw;
   const caip = raw.match(/^(ccd:[0-9a-f]{32})\/cis-2:([1-9A-HJ-NP-Za-km-z]+)$/);
   if (caip) {
@@ -130,6 +130,8 @@ export interface BadgeDeps {
   identity: IdentitySource;
   fetchCard: CardFetcher;
   trusted: { index: bigint; subindex: bigint }[];
+  /** The chain badges must be on (CAIP-2). Testnet unless a read-only mainnet check says otherwise. */
+  chain?: string;
   now?: () => number;
 }
 
@@ -222,12 +224,12 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
   // 2. Trusted registry
   let parsed: ReturnType<typeof parseBadge>;
   try {
-    parsed = parseBadge(badgeStr);
+    parsed = parseBadge(badgeStr, deps.chain ?? TESTNET_CHAIN);
   } catch {
     return refuse(2, "registry", REASONS.notABadge, { badge: badgeStr });
   }
   const contract = `<${parsed.contract.index},${parsed.contract.subindex}>`;
-  if (parsed.chain !== TESTNET_CHAIN || !isTrusted(parsed.contract, deps.trusted)) {
+  if (parsed.chain !== (deps.chain ?? TESTNET_CHAIN) || !isTrusted(parsed.contract, deps.trusted)) {
     return refuse(2, "registry", REASONS.untrusted, { contract, chain: parsed.chain });
   }
   v.badge = parsed.short;

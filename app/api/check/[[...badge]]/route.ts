@@ -3,6 +3,7 @@ import { parseBadge, publicVerdict, runFreeChecks } from "@/lib/badge";
 import { badgeDeps } from "@/lib/deps";
 import { FREE_STEPS } from "@/lib/steps";
 import { withJsonErrors } from "@/lib/jsonerrors";
+import { checkNetwork, mainnetFreeCheck } from "@/lib/mainnetcheck";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,6 +27,11 @@ async function handleGET(req: Request, ctx: { params: Promise<{ badge?: string[]
       { error: "missing_badge", message: "Put a badge in the path (/api/check/<badge>) or the query (/api/check?badge=<badge>)." },
       { status: 400, headers: CORS },
     );
+  }
+  // HERALD_CHECK_NETWORK=mainnet: the same free steps against the mainnet registry, read-only and log-only (always 200).
+  if (checkNetwork() === "mainnet") {
+    const m = await mainnetFreeCheck(badge);
+    return NextResponse.json({ ...m, freeSteps: 6 }, { status: 200, headers: CORS });
   }
   try {
     parseBadge(badge);
