@@ -11,7 +11,8 @@ type AgentEvent =
   | { type: "thought"; text: string }
   | { type: "tool_call"; tool: string; input: unknown }
   | { type: "tool_result"; tool: string; output: unknown }
-  | { type: "summary"; text: string };
+  | { type: "timing"; part: "model" | "tool" | "summary"; name?: string; ms: number }
+  | { type: "summary"; text: string; source?: "model" | "tools" };
 
 type Run = {
   mode: "live" | "scripted";
@@ -93,6 +94,9 @@ export function AgentPanel({ ready, liveModel, replay }: { ready: boolean; liveM
   const mode = events.find((e) => e.type === "mode") as Extract<AgentEvent, { type: "mode" }> | undefined;
   const started = events.some((e) => e.type === "starting");
   const errors = events.filter((e) => e.type === "error") as Extract<AgentEvent, { type: "error" }>[];
+  // Where the time went: model turns, tools (knock, pay, settle), and the summary call.
+  const timing = events.filter((e) => e.type === "timing") as Extract<AgentEvent, { type: "timing" }>[];
+  const secs = (part: string) => timing.filter((t) => t.part === part).reduce((a, t) => a + t.ms, 0) / 1000;
 
   return (
     <section aria-labelledby="agent-h" className="mt-6 rounded-xl border border-divider bg-surface p-4 sm:p-6">
@@ -171,6 +175,11 @@ export function AgentPanel({ ready, liveModel, replay }: { ready: boolean; liveM
       {run ? (
         <div className="mt-4 border-t border-divider pt-4">
           <p className="text-base">{run.summary}</p>
+          {timing.length ? (
+            <p className="mt-1 text-xs text-text-2" data-testid="agent-timing">
+              Time: model {secs("model").toFixed(1)} s · tools {secs("tool").toFixed(1)} s · summary {secs("summary").toFixed(1)} s
+            </p>
+          ) : null}
           {run.payment?.priceMicroCcd ? (
             <p className="mt-2 text-sm text-text-2">
               Paid {Number(run.payment.priceMicroCcd) / 1e6} testnet CCD, zero fees.{" "}

@@ -236,3 +236,12 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     whose facilitator reason is `preflight_nonce_mismatch` now says "Two runs from the same wallet overlapped; this
     payment was not sent." at the door, and older rows that said "The payment didn't check out." are shown with the
     same plain line on `/receipts` and the front page (`lib/reasons.ts`, client-safe).
+56. **The paid run's summary is its own tool-less call.** Both hosted LIVE runs on 27 Nov paid, read the article,
+    then lost the model's final turn ("took too long", "overloaded"), because one 75 s abort covered the whole tool
+    loop and the summary was whatever text was left. Now the loop stops as soon as `pay_and_read` comes back paid
+    (or on a pass), with a 60 s budget. The summary is one `generateText` with no tools, grounded only in the tool
+    results, 20 s per try: it retries once after 2 s on a busy or timed-out answer, then tries
+    `HERALD_LLM_FALLBACK_MODEL` (default `gemini-flash-lite-latest`, Google only, model name only), all inside a
+    100 s run budget. No tools means nothing more can be paid. If every try fails, the line comes from the tool
+    results and is shown as a result, not an error. Each model turn, tool and summary try emits a `timing` event,
+    and the panel shows where the time went.

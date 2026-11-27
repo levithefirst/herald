@@ -103,16 +103,16 @@ describe("label state machine: one honest label per run, decided after the first
     expect(knocks.filter((k) => k["payment-signature"])).toHaveLength(1);
   });
 
-  it("live failure after paying: stays LIVE, shows the error, never pays twice, never switches to SCRIPTED", async () => {
+  it("model busy after paying: stays LIVE, never pays twice, never switches to SCRIPTED, and the money line is a result, not an error", async () => {
     const { t, knocks } = tools();
     const ev: AgentEvent[] = [];
     const p = mock([step([call("1", "pay_and_read", { slug: "payer-binding", max_price_ccd: 8 })])], 1, Object.assign(new Error("rate limit"), { statusCode: 429 }));
-    const r = await runAgent(t, { budgetCcd: 10, providers: [p], onEvent: (e) => void ev.push(e) });
+    const r = await runAgent(t, { budgetCcd: 10, providers: [p], onEvent: (e) => void ev.push(e), retryDelayMs: 1 });
     expect(modes(ev)).toEqual(["live"]);
-    expect(r.mode).toBe("live");
-    expect(r.error).toBe("the model provider is rate limiting");
-    expect(r.summary).toMatch(/paid and read the article, then the model failed/);
-    expect(ev.some((e) => e.type === "error")).toBe(true);
+    expect(r).toMatchObject({ mode: "live", outcome: "paid", error: null });
+    expect(r.summary).toMatch(/^Paid 7 CCD and read "A badge is public, so paying is the proof" \(tx https:\/\/ccdexplorer\.io\/testnet\/transaction\/(ab)+\)\. The model was too busy to write its own summary, so this line comes from the tool results\.$/);
+    expect(ev.some((e) => e.type === "error")).toBe(false);
+    expect(ev.find((e) => e.type === "summary")).toMatchObject({ source: "tools" });
     expect(knocks.filter((k) => k["payment-signature"])).toHaveLength(1);
   });
 

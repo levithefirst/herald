@@ -7,6 +7,7 @@
  *   HERALD_LLM_BASE_URL  only for openai-compatible, e.g. http://127.0.0.1:11434/v1 (Ollama) or Groq / OpenRouter
  *   HERALD_LLM_LABEL     what the page shows, e.g. "Gemini 3.1 Flash-Lite (Google AI Studio free tier)"
  *   HERALD_LLM_ORDER     comma list of providers to try, e.g. google,mistral (default: the primary, then mistral)
+ *   HERALD_LLM_FALLBACK_MODEL  google only: model for the summary call when the main one is busy (default gemini-flash-lite-latest)
  *   MISTRAL_API_KEY / MISTRAL_MODEL   Mistral as a second option when it isn't the primary
  *
  * Google uses the native API (@ai-sdk/google), which carries Gemini's thought signatures between turns; the
@@ -34,7 +35,10 @@ export function providersFromEnv(env: Record<string, string | undefined> = proce
     const label = (m: string, fallback: string) => (usePrimary && env.HERALD_LLM_LABEL ? env.HERALD_LLM_LABEL : `${fallback} · ${m}`);
     if (id === "google" && usePrimary && env.HERALD_LLM_API_KEY) {
       const m = model || "gemini-3.1-flash-lite";
-      providers.push({ label: label(m, "Gemini"), model: createGoogleGenerativeAI({ apiKey: env.HERALD_LLM_API_KEY, ...fx })(m) });
+      const g = createGoogleGenerativeAI({ apiKey: env.HERALD_LLM_API_KEY, ...fx });
+      // A second Gemini model for the summary call only, when the main one is busy. Only the model name is in env.
+      const fb = (env.HERALD_LLM_FALLBACK_MODEL || "gemini-flash-lite-latest").trim();
+      providers.push({ label: label(m, "Gemini"), model: g(m), ...(fb && fb !== m ? { summaryFallback: { label: `Gemini · ${fb}`, model: g(fb) } } : {}) });
     } else if (id === "openai-compatible" && usePrimary && env.HERALD_LLM_BASE_URL) {
       const m = model || "qwen2.5:3b";
       providers.push({

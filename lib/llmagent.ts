@@ -30,7 +30,10 @@ export type AgentEvent =
   | { type: "tool_call"; tool: string; input: unknown }
   | { type: "tool_result"; tool: string; output: unknown }
   | { type: "error"; message: string }
-  | { type: "summary"; text: string };
+  /** How long each part took, so a slow run says which part ran long. */
+  | { type: "timing"; part: "model" | "tool" | "summary"; name?: string; ms: number }
+  /** source "tools": the model couldn't write it, so the line is built from the tool results (not an error). */
+  | { type: "summary"; text: string; source?: "model" | "tools" };
 
 export interface AgentTools {
   readIndex: () => Promise<{ articles: { slug: string; title: string; summary: string; url: string }[]; price: { amountMicroCcd: string; asset: string } }>;
@@ -60,6 +63,62 @@ type LanguageModel = Parameters<typeof generateText>[0]["model"];
 export interface ProviderOption {
   label: string;
   model: LanguageModel;
+  /** A second model for the tool-less summary call when the main one is busy (e.g. gemini-flash-lite-latest). */
+  summaryFallback?: { label: string; model: LanguageModel };
+}
+
+/** Time budgets: the tool loop, each summary call, and the whole run (route maxDuration is 120 s). */
+export const LOOP_BUDGET_MS = 60_000;
+export const SUMMARY_BUDGET_MS = 20_000;
+export const RUN_BUDGET_MS = 100_000;
+
+const SUMMARY_SYSTEM = `You write a three-sentence summary of an article you just paid for. Use only the facts given. Do not invent links or numbers. End with the explorer link given.`;
+
+/** The line used when no model could write the summary. It's a result, not an error. */
+export function toolsSummaryLine(p: PayResult): string {
+  const title = (p.content as { title?: string } | null)?.title;
+  const what = title ? `read "${title}"` : "read the article";
+  const price = p.priceMicroCcd ? `${Number(p.priceMicroCcd) / 1e6} CCD` : "the price";
+  const money = p.paid ? `Paid ${price} and ${what}${p.explorer ? ` (tx ${p.explorer})` : ""}.` : `Used a pass I already held (no new payment) and ${what}${p.explorer ? ` (bought in tx ${p.explorer})` : ""}.`;
+  return `${money} The model was too busy to write its own summary, so this line comes from the tool results.`;
+}
+
+/**
+ * One tool-less model call for the summary, grounded only in the tool results. No tools, so nothing more can be
+ * paid. Retries once after a busy/timeout answer, then tries the fallback model, all inside the run's deadline.
+ */
+export async function writeSummary(
+  p: ProviderOption,
+  pay: PayResult,
+  o: { onEvent: (e: AgentEvent) => void | Promise<void>; deadline: number; retryDelayMs?: number },
+): Promise<{ text: string; source: "model" | "tools" }> {
+  const c = (pay.content as { title?: string; text?: string } | null) ?? {};
+  const facts = [
+    `Article: ${c.title ?? "(untitled)"}`,
+    pay.paid ? `You paid: ${pay.priceMicroCcd ? Number(pay.priceMicroCcd) / 1e6 : "?"} CCD` : "You paid nothing new: a pass you already held was reused.",
+    `Explorer link: ${pay.explorer ?? "(none)"}`,
+    `Article text:\n${(c.text ?? "").slice(0, 2500)}`,
+  ].join("\n");
+  const models = [{ label: p.label, model: p.model }, ...(p.summaryFallback ? [p.summaryFallback] : [])];
+  for (const m of models) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const left = o.deadline - Date.now();
+      if (left < 2000) return { text: toolsSummaryLine(pay), source: "tools" };
+      const start = Date.now();
+      try {
+        const r = await generateText({ model: m.model, system: SUMMARY_SYSTEM, prompt: facts, maxRetries: 0, abortSignal: AbortSignal.timeout(Math.min(SUMMARY_BUDGET_MS, left)) });
+        await o.onEvent({ type: "timing", part: "summary", name: m.label, ms: Date.now() - start });
+        if (r.text.trim()) return { text: r.text.trim(), source: "model" };
+        break;
+      } catch (e) {
+        await o.onEvent({ type: "timing", part: "summary", name: `${m.label} (failed: ${plainReason(e)})`, ms: Date.now() - start });
+        const busy = isBusy(e) || /abort|timeout|timed out/i.test(e instanceof Error ? e.message : String(e));
+        if (!busy || attempt === 1) break;
+        await new Promise((r) => setTimeout(r, o.retryDelayMs ?? 2000));
+      }
+    }
+  }
+  return { text: toolsSummaryLine(pay), source: "tools" };
 }
 
 export function isBusy(e: unknown): boolean {
@@ -212,8 +271,18 @@ class FirstCallFailed extends Error {
  * Runs one provider. The LIVE label is emitted after the first model response and before any tool runs.
  * If the first call fails, throws FirstCallFailed (caller tries the next provider or goes SCRIPTED).
  */
-export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: number; onEvent: (e: AgentEvent) => void | Promise<void>; state: ToolState & { live: boolean } }): Promise<AgentRun> {
+export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: number; onEvent: (e: AgentEvent) => void | Promise<void>; state: ToolState & { live: boolean }; retryDelayMs?: number }): Promise<AgentRun> {
+  const runStart = Date.now();
+  const deadline = runStart + RUN_BUDGET_MS;
   const fns = makeToolFns(t, o.budgetCcd, o.state);
+  const timed = async <T>(name: string, fn: () => Promise<T>): Promise<T> => {
+    const start = Date.now();
+    try {
+      return await fn();
+    } finally {
+      await o.onEvent({ type: "timing", part: "tool", name, ms: Date.now() - start });
+    }
+  };
   // Wrong picks in a row: a call to a tool that doesn't exist, or a quote / pay_and_read for a slug that 404s.
   let wrongTools = 0;
   const model = wrapLanguageModel({
@@ -221,8 +290,10 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
     middleware: {
       specificationVersion: "v4",
       wrapGenerate: async ({ doGenerate }) => {
+        const start = Date.now();
         try {
           const r = await doGenerate();
+          await o.onEvent({ type: "timing", part: "model", name: p.label, ms: Date.now() - start });
           if (!o.state.live) {
             o.state.live = true;
             await o.onEvent({ type: "mode", mode: "live", provider: p.label });
@@ -236,12 +307,12 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
     } as Parameters<typeof wrapLanguageModel>[0]["middleware"],
   });
   const tools = {
-    read_index: tool({ description: "List the articles, their slugs and the price. Call this first.", inputSchema: z.object({}).passthrough(), execute: async () => fns.readIndex() }),
-    quote: tool({ description: "Price of one article. slug must be one of the slugs read_index returned.", inputSchema: z.object({ slug: z.string().min(1).max(64) }), execute: async ({ slug }) => fns.quote(slug) }),
+    read_index: tool({ description: "List the articles, their slugs and the price. Call this first.", inputSchema: z.object({}).passthrough(), execute: async () => timed("read_index", () => fns.readIndex()) }),
+    quote: tool({ description: "Price of one article. slug must be one of the slugs read_index returned.", inputSchema: z.object({ slug: z.string().min(1).max(64) }), execute: async ({ slug }) => timed("quote", () => fns.quote(slug)) }),
     pay_and_read: tool({
       description: "Pay for one article (max_price_ccd caps it) and read it. slug must be one of the slugs read_index returned.",
       inputSchema: z.object({ slug: z.string().min(1).max(64), max_price_ccd: z.coerce.number().positive() }),
-      execute: async ({ slug, max_price_ccd }) => fns.payAndRead(slug, max_price_ccd),
+      execute: async ({ slug, max_price_ccd }) => timed("pay_and_read", () => fns.payAndRead(slug, max_price_ccd)),
     }),
   };
   try {
@@ -250,9 +321,10 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
       system: SYSTEM,
       prompt: TASK(o.budgetCcd),
       tools,
-      stopWhen: [stepCountIs(MAX_STEPS), () => wrongTools >= 2],
+      // The loop ends as soon as the article is paid for (or read on a pass); the summary is its own call.
+      stopWhen: [stepCountIs(MAX_STEPS), () => wrongTools >= 2, () => outcomeOf(o.state.payment) !== "not_paid"],
       maxRetries: 0,
-      abortSignal: o.state.signal ? AbortSignal.any([AbortSignal.timeout(75_000), o.state.signal]) : AbortSignal.timeout(75_000),
+      abortSignal: o.state.signal ? AbortSignal.any([AbortSignal.timeout(LOOP_BUDGET_MS), o.state.signal]) : AbortSignal.timeout(LOOP_BUDGET_MS),
       onStepFinish: async (step) => {
         if (step.text) await o.onEvent({ type: "thought", text: step.text.slice(0, 600) });
         for (const c of step.toolCalls) await o.onEvent({ type: "tool_call", tool: c.toolName, input: c.input });
@@ -268,7 +340,7 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
       },
     });
     let summary = r.text.trim();
-    let outcome = outcomeOf(o.state.payment);
+    const outcome = outcomeOf(o.state.payment);
     if (outcome === "not_paid") {
       // Whatever the model wrote, the money line comes from the tool results.
       summary =
@@ -276,14 +348,15 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
           ? `The model got lost (two wrong picks in a row${o.state.note?.kind === "not_found" ? `, last "${o.state.note.slug}", which doesn't exist` : ""}), so I stopped without paying. No money moved.`
           : honestSummary(summary, o.state, o.budgetCcd).summary;
     } else {
-      if (!summary) summary = "The model stopped early after paying.";
-      ({ summary, outcome } = honestSummary(summary, o.state, o.budgetCcd));
+      return await finishPaid(p, o, deadline);
     }
     await o.onEvent({ type: "summary", text: summary });
     return { mode: "live", outcome, provider: p.label, offlineReason: null, summary, payment: o.state.payment, error: null };
   } catch (e) {
     if (e instanceof FirstCallFailed || (!o.state.live && (e as { cause?: unknown })?.cause instanceof FirstCallFailed)) throw e instanceof FirstCallFailed ? e : (e as { cause: FirstCallFailed }).cause;
     if (!o.state.live) throw new FirstCallFailed(e);
+    // Paid already: the loop's failure doesn't matter, the summary is its own (tool-less) call.
+    if (o.state.payment && outcomeOf(o.state.payment) !== "not_paid") return await finishPaid(p, o, deadline);
     // LIVE already shown: stay LIVE, report the error honestly, never switch label, never pay twice.
     const reason = plainReason(e);
     await o.onEvent({ type: "error", message: `The live model failed mid-run: ${reason}.` });
@@ -293,6 +366,15 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
     await o.onEvent({ type: "summary", text: summary });
     return { mode: "live", outcome: outcomeOf(o.state.payment), provider: p.label, offlineReason: null, summary, payment: o.state.payment, error: reason };
   }
+}
+
+/** After a payment (or pass reuse): one tool-less summary call, then the honest money line from the tool results. */
+async function finishPaid(p: ProviderOption, o: { budgetCcd: number; onEvent: (e: AgentEvent) => void | Promise<void>; state: ToolState; retryDelayMs?: number }, deadline: number): Promise<AgentRun> {
+  const pay = o.state.payment!;
+  const w = await writeSummary(p, pay, { onEvent: o.onEvent, deadline, retryDelayMs: o.retryDelayMs });
+  const { summary, outcome } = w.source === "model" ? honestSummary(w.text, o.state, o.budgetCcd) : { summary: w.text, outcome: outcomeOf(pay) };
+  await o.onEvent({ type: "summary", text: summary, source: w.source });
+  return { mode: "live", outcome, provider: p.label, offlineReason: null, summary, payment: pay, error: null };
 }
 
 /** Same tool sequence with fixed reasoning text. Real knock, real payment. Labelled SCRIPTED. */
@@ -350,7 +432,7 @@ export async function runAgent(
         if (o.signal?.aborted) return cancelledRun();
         const state: ToolState & { live: boolean } = { payment: null, live: false, signal: o.signal };
         try {
-          return await runLive(t, p, { budgetCcd: o.budgetCcd, onEvent: o.onEvent, state });
+          return await runLive(t, p, { budgetCcd: o.budgetCcd, onEvent: o.onEvent, state, retryDelayMs: o.retryDelayMs });
         } catch (e) {
           if (!(e instanceof FirstCallFailed)) throw e;
           // A cut-off run never turns into a SCRIPTED (paying) run.

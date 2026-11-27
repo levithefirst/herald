@@ -277,3 +277,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm test` (`test/honest-labels.test.ts`, 4 tests) | `preflight_nonce_mismatch` is recognised; an old row's "The payment didn't check out." reads "Two runs from the same wallet overlapped; this payment was not sent."; other refusals keep their reason; `/api/stats` gives `lastWithoutBadgeAt` after a badge-less refusal |
 | `pnpm test:smoke` | the Anonymous scraper tile reads "Turned away to the free tier N times" |
+
+## r3(1), the live agent finishes its own summary (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/agent-summary.test.ts`, 3 tests, mocked models) | the loop model pays, its summary turns time out twice, the fallback model writes it: `outcome: paid`, the model's summary with the real link, one payment, `timing` events for model, tool and summary; every summary call is made with no tools (the loop has three); when every summary call fails the reworded line ("Paid 7 CCD and read "…" (tx …). The model was too busy to write its own summary, so this line comes from the tool results.") shows with no error event |
+| `test/llmagent.test.ts` | the old "live failure after paying" test now expects that result line instead of an error |
+| Live | Grok Bot: a hosted LIVE run on `/door` ends with the model's own summary (HANDOFF) |
