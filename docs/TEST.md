@@ -326,3 +326,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm test` (`test/publish-form.test.ts`, 2 tests) | the form's entry passes `parsePublishers` with no warning and comes back identical (log-only, 3 free, price in microCCD); bad input gets plain fixes for name, slug, payTo, price and origin |
 | `pnpm test:smoke` (Playwright, 390 px) | `/publish` renders with `npm i herald-door`, the form makes an entry, no POST leaves the page, no sideways scroll |
+
+## r3(8), CIS-8 on the default path (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/badge.test.ts`) | the not-linked step 6 detail says linking is optional and names `JyP9Yc3ppgHrG6uzTNRAd` |
+| `pnpm test:smoke` (Playwright, live registry) | on `/`, the CIS-8 example button checks agent-llm's badge and the result says "Also runs as 0x4510…" |

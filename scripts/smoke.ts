@@ -156,6 +156,13 @@ async function main() {
     assert(/^Turned away to the free tier \d+ times?/.test(t ?? ""), `tile says: ${t}`);
     await p.close();
   });
+  await check("/ : the CIS-8 example button checks a badge with a linked Ethereum key", async () => {
+    const p = await phone.newPage();
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    await p.getByRole("button", { name: "See a badge with a linked Ethereum key (CIS-8)" }).click();
+    await p.getByText(/Also runs as 0x4510/i).first().waitFor({ timeout: 20000 });
+    await p.close();
+  });
   await check("B-6: empty badge submit says 'Paste a badge first'", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/", { waitUntil: "networkidle" });

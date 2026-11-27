@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Check } from "@/lib/badge";
 import { ALL_STEPS, CheckList } from "./CheckList";
 import { FREE_STEPS } from "@/lib/steps";
+import { CIS8_EXAMPLE_BADGE, CIS8_EXAMPLE_LABEL } from "@/lib/examples";
 
 type Result = { verdict: "pass" | "warn" | "refused"; reasons: string[]; checks: Check[]; idpName: string | null };
 
@@ -15,7 +16,10 @@ export function BadgeChecker({ example }: { example?: string }) {
 
   async function check(e: React.FormEvent) {
     e.preventDefault();
-    const b = badge.trim();
+    await checkBadge(badge.trim());
+  }
+
+  async function checkBadge(b: string) {
     if (!b) {
       setResult(null);
       setError("Paste a badge first.");
@@ -55,6 +59,18 @@ export function BadgeChecker({ example }: { example?: string }) {
           {busy ? "Checking…" : "Check a badge"}
         </button>
       </form>
+      <p className="mt-2 text-sm">
+        <button
+          type="button"
+          onClick={() => {
+            setBadge(CIS8_EXAMPLE_BADGE);
+            void checkBadge(CIS8_EXAMPLE_BADGE);
+          }}
+          className="text-left underline decoration-dotted underline-offset-2 hover:text-seal"
+        >
+          {CIS8_EXAMPLE_LABEL}
+        </button>
+      </p>
       <div className="mt-4 min-h-6">
         {error ? <p className="text-sm text-no">{error}</p> : null}
         {result ? (

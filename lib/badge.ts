@@ -2,6 +2,7 @@
  * Badge parsing and the free part of the door: steps 1 to 6.
  * Every step writes one Check with pass | fail | skip, a short human label and raw evidence.
  */
+import { CIS8_EXAMPLE_BADGE } from "./examples";
 import { NONCE_OVERLAP, PAYMENT_INVALID, SETTLE_FAILED } from "./reasons";
 import { explorerTx } from "./explorer";
 import { createHash } from "node:crypto";
@@ -325,7 +326,7 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
   const lk = await checkLinkedKey(entry.externalRef, { owner: cb.on_chain.owner_account, agentWallet: entry.wallet }, (k) => deps.registry.ownerOfKey(k));
   if (lk.status === "fail") return refuse(6, "linked", lk.reason, { why: lk.why });
   if (!lk.linked) {
-    await push({ step: 6, id: "linked", status: "pass", detail: "Not linked to a key elsewhere. That's fine.", evidence: { linked: false } });
+    await push({ step: 6, id: "linked", status: "pass", detail: `Not linked to a key elsewhere. Linking is optional; badge ${CIS8_EXAMPLE_BADGE} shows one linked to an Ethereum key (CIS-8).`, evidence: { linked: false } });
   } else {
     v.linkedAddress = lk.address;
     await push({

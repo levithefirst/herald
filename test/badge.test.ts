@@ -129,6 +129,8 @@ describe("step 6, Linked key (CIS-8)", () => {
   it("not linked: passes as information", async () => {
     const v = await runFreeChecks({ badge: VALID }, fakeDeps());
     expect(v.checks.find((c) => c.id === "linked")).toMatchObject({ step: 6, status: "pass", evidence: { linked: false } });
+    // r3(8): says linking is optional and points at the on-chain example.
+    expect(v.checks.find((c) => c.id === "linked")!.detail).toBe("Not linked to a key elsewhere. Linking is optional; badge JyP9Yc3ppgHrG6uzTNRAd shows one linked to an Ethereum key (CIS-8).");
   });
   it("linked and active on the owner's account: shows the Ethereum address", async () => {
     const v = await runFreeChecks({ badge: VALID }, fakeDeps({ linked: "ok" }));

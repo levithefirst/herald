@@ -1,5 +1,6 @@
 "use client";
 
+import { CIS8_EXAMPLE_BADGE, CIS8_EXAMPLE_LABEL } from "@/lib/examples";
 import { useState } from "react";
 import type { Check } from "@/lib/badge";
 import { CheckList } from "@/components/CheckList";
@@ -25,15 +26,19 @@ export function ByoBadge() {
 
   async function go(e: React.FormEvent) {
     e.preventDefault();
+    await check(badge.trim());
+  }
+
+  async function check(b: string) {
     setRes(null);
     setError(null);
-    if (!badge.trim()) {
+    if (!b) {
       setError("Paste a badge first.");
       return;
     }
     setBusy(true);
     try {
-      const r = await fetch(`/api/byo?badge=${encodeURIComponent(badge.trim())}`);
+      const r = await fetch(`/api/byo?badge=${encodeURIComponent(b)}`);
       const j = await r.json();
       if (!r.ok && r.status !== 403 && !("verdict" in j)) setError(j.message ?? `HTTP ${r.status}`);
       else setRes(j as Byo);
@@ -67,6 +72,18 @@ export function ByoBadge() {
           {busy ? "Knocking…" : "Knock with it"}
         </button>
       </form>
+      <p className="mt-2 text-sm">
+        <button
+          type="button"
+          onClick={() => {
+            setBadge(CIS8_EXAMPLE_BADGE);
+            void check(CIS8_EXAMPLE_BADGE);
+          }}
+          className="text-left underline decoration-dotted underline-offset-2 hover:text-seal"
+        >
+          {CIS8_EXAMPLE_LABEL}
+        </button>
+      </p>
       {error ? <p className="mt-3 text-sm text-no">{error}</p> : null}
       {res ? (
         <div className="mt-4" aria-live="polite">

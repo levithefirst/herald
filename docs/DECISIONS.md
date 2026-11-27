@@ -286,3 +286,9 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     `npm i herald-door`, and has a browser-only form that builds the `HERALD_PUBLISHERS` entry to send back. The
     entry schema moved to `lib/publisherschema.ts` so the form and the server use the same check; a unit test feeds
     the form's output to `parsePublishers` unchanged. No publisher is claimed. Linked from the nav and `/go-live`.
+63. **CIS-8 is one click from the default path.** Herald's own badge and the Badged visitor have no linked key, so a
+    judge pasting the footer badge never saw the Linked-key step do anything. `/` and `/door` now have a button
+    under the badge box, "See a badge with a linked Ethereum key (CIS-8)", that checks agent-llm's badge
+    `JyP9Yc3ppgHrG6uzTNRAd` (linked to `0x45108612…03fB` on `<12801,0>`, on chain since 26 Nov). The not-linked
+    detail says linking is optional and names that example. No link was added in code; linking the Badged visitor
+    is an optional Grok Bot step in HANDOFF.
