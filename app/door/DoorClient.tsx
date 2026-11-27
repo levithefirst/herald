@@ -1,5 +1,6 @@
 "use client";
 
+import { RunLabel } from "@/components/RunLabel";
 import { useEffect, useRef, useState } from "react";
 import type { Check } from "@/lib/badge";
 import { CheckList } from "@/components/CheckList";
@@ -27,7 +28,15 @@ type Done = {
   };
 };
 
-type Status = { missing: Record<Visitor, string[]>; agent?: { ready: boolean; liveModel: boolean }; facilitator: boolean; balances: { badgedCcd: number | null; sponsorCcd: number | null }; receiptsPersisted: boolean };
+type Status = {
+  missing: Record<Visitor, string[]>;
+  agent?: { ready: boolean; liveModel: boolean };
+  facilitator: boolean;
+  balances: { badgedCcd: number | null; sponsorCcd: number | null };
+  receiptsPersisted: boolean;
+  price?: string;
+  passes?: { badged: boolean; llm: boolean };
+};
 
 type ReplayRow = { at: string; verdict: "admitted" | "refused"; reasons: string[]; checks: Check[]; txHash: string | null; explorerUrl: string | null; idpName: string | null };
 
@@ -176,7 +185,11 @@ export function DoorClient() {
             >
               <span className="block font-medium">{v.name}</span>
               <span className="mt-0.5 block text-sm text-text-2">{v.blurb}</span>
-              {!replay && missing.length ? <span className="mt-1 block text-xs text-warn">Not set up yet</span> : null}
+              {!replay && missing.length ? (
+                <span className="mt-1 block text-xs text-warn">Not set up yet</span>
+              ) : (
+                <RunLabel replay={replay} kind={v.id === "badged" ? "pays" : v.id === "borrowed" ? "refused_payment" : "free"} passLive={v.id === "badged" && !!status?.passes?.badged} price={status?.price} />
+              )}
             </button>
           );
         })}
@@ -260,7 +273,7 @@ export function DoorClient() {
           <CheckList checks={shownChecks} running={running} />
         </div>
       </section>
-      <AgentPanel ready={!!status?.agent?.ready} liveModel={!!status?.agent?.liveModel} replay={replay} />
+      <AgentPanel ready={!!status?.agent?.ready} liveModel={!!status?.agent?.liveModel} replay={replay} passLive={!!status?.passes?.llm} price={status?.price} />
       <ByoBadge />
       {status && !status.receiptsPersisted ? <p className="mt-3 text-xs text-warn">Receipts are kept in memory on this deployment: not persisted.</p> : null}
     </div>

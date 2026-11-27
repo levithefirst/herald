@@ -4,6 +4,7 @@ import { agentBadge, agentWallet, inProcessTools } from "@/lib/agentsetup";
 import { apiLimit, checkLimit, ipKey, limited } from "@/lib/ratelimit";
 import { withJsonErrors } from "@/lib/jsonerrors";
 import { acquireWalletLock, BUSY_MESSAGE } from "@/lib/walletlock";
+import { demoPassKeeper } from "@/lib/demopass";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,7 +51,8 @@ async function handlePOST(req: Request) {
           }
         };
         try {
-          const t = inProcessTools({ badge, wallet, source: () => source, onCheck: (check) => send({ type: "check", check }) });
+          // The pass the agent's last payment bought is kept server-side, so a second run in 15 minutes doesn't pay again.
+          const t = { ...inProcessTools({ badge, wallet, source: () => source, onCheck: (check) => send({ type: "check", check }) }), passKeeper: demoPassKeeper("agent-llm") };
           const run = await runAgent(t, {
             budgetCcd,
             providers,

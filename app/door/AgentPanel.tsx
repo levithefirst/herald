@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Check } from "@/lib/badge";
 import { CheckList } from "@/components/CheckList";
+import { runLabel } from "@/components/RunLabel";
 
 type AgentEvent =
   | { type: "starting" }
@@ -25,7 +26,7 @@ type Run = {
 
 type ReplayRow = { at: string; verdict: string; reasons: string[]; explorerUrl: string | null; source: string } | null;
 
-export function AgentPanel({ ready, liveModel, replay }: { ready: boolean; liveModel: boolean; replay?: boolean }) {
+export function AgentPanel({ ready, liveModel, replay, passLive = false, price }: { ready: boolean; liveModel: boolean; replay?: boolean; passLive?: boolean; price?: string }) {
   const [last, setLast] = useState<ReplayRow | undefined>(undefined);
   const [running, setRunning] = useState(false);
   const [events, setEvents] = useState<AgentEvent[]>([]);
@@ -110,7 +111,7 @@ export function AgentPanel({ ready, liveModel, replay }: { ready: boolean; liveM
           </p>
         </div>
         <button onClick={start} disabled={running} className="shrink-0 rounded-md bg-seal px-4 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover disabled:opacity-60">
-          {running ? "Running…" : replay ? "Show last run" : "Run it"}
+          {running ? "Running…" : runLabel({ replay: !!replay, kind: "pays", passLive, price })}
         </button>
       </div>
 
@@ -120,7 +121,7 @@ export function AgentPanel({ ready, liveModel, replay }: { ready: boolean; liveM
             <strong>REPLAY</strong>
             {last ? ` · ${last.source === "demo:llm-scripted" ? "SCRIPTED" : "LIVE"} · last real run, ${new Date(last.at).toUTCString().slice(5, 22)} UTC` : ""}
           </p>
-          {last === undefined ? <p className="mt-1 text-text-2">Press Run it to load the last real run.</p> : null}
+          {last === undefined ? <p className="mt-1 text-text-2">Press Show last run to load the last real run.</p> : null}
           {last === null ? <p className="mt-1 text-text-2">No agent run on the current door yet.</p> : null}
           {last ? (
             <>

@@ -13,6 +13,7 @@ import { generateText, stepCountIs, tool, wrapLanguageModel } from "ai";
 import { knockAndPay, parse402, type PayResult } from "./agentpay";
 import type { Transport } from "./visitor";
 import type { LoadedWallet } from "./wallet";
+import type { PassKeeper } from "./visitor";
 
 export const TASK = (budgetCcd: number) =>
   `Research how Herald's payer binding works. You have a budget of ${budgetCcd} CCD. Find the right article on The Herald Dispatch, check the price, pay only if it fits your budget, read it, and write a 3-sentence summary that ends with the explorer link of your payment.`;
@@ -36,6 +37,8 @@ export type AgentEvent =
   | { type: "summary"; text: string; source?: "model" | "tools" };
 
 export interface AgentTools {
+  /** Where the agent keeps the pass its last payment bought (server-side), so the next run doesn't pay again. */
+  passKeeper?: PassKeeper;
   readIndex: () => Promise<{ articles: { slug: string; title: string; summary: string; url: string }[]; price: { amountMicroCcd: string; asset: string } }>;
   door: (slug: string) => Transport;
   badge: string;
@@ -79,7 +82,7 @@ export function toolsSummaryLine(p: PayResult): string {
   const title = (p.content as { title?: string } | null)?.title;
   const what = title ? `read "${title}"` : "read the article";
   const price = p.priceMicroCcd ? `${Number(p.priceMicroCcd) / 1e6} CCD` : "the price";
-  const money = p.paid ? `Paid ${price} and ${what}${p.explorer ? ` (tx ${p.explorer})` : ""}.` : `Used a pass I already held (no new payment) and ${what}${p.explorer ? ` (bought in tx ${p.explorer})` : ""}.`;
+  const money = p.paid ? `Paid ${price} and ${what}${p.explorer ? ` (tx ${p.explorer})` : ""}.` : `${passLine(p)} I ${what}.`;
   return `${money} The model was too busy to write its own summary, so this line comes from the tool results.`;
 }
 
@@ -215,7 +218,12 @@ export function makeToolFns(t: AgentTools, budgetCcd: number, state: ToolState) 
         const u = await unknown(slug);
         if (u) return u;
         const cap = Math.min(maxPriceCcd, budgetCcd);
-        const p = await knockAndPay({ transport: t.door(slug), badge: t.badge, wallet: t.wallet, maxMicroCcd: BigInt(Math.round(cap * 1e6)), sign: t.sign });
+        const saved = t.passKeeper ? await t.passKeeper.get().catch(() => null) : null;
+        const p = await knockAndPay({ transport: t.door(slug), badge: t.badge, wallet: t.wallet, maxMicroCcd: BigInt(Math.round(cap * 1e6)), sign: t.sign, pass: saved });
+        if (t.passKeeper) {
+          if (p.passRefused) await t.passKeeper.clear().catch(() => {});
+          if (p.paid && p.pass) await t.passKeeper.set(p.pass, p.passExpiresAt ?? null).catch(() => {});
+        }
         if (p.paid || p.status === 200) state.payment = p;
         else if (p.status === 404) state.note = { kind: "not_found", slug };
         else if (p.refusedPrice) state.note = { kind: "over_budget", priceCcd: p.priceMicroCcd ? Number(p.priceMicroCcd) / 1e6 : null };
@@ -252,13 +260,22 @@ export function honestSummary(text: string, state: ToolState, budgetCcd: number)
   if (outcome === "not_paid") return { summary: `${notPaidLine(state.note, budgetCcd)} No money moved.`, outcome };
   const real = state.payment!.explorer;
   let summary = text.replace(EXPLORER_LINK, (m) => (real && m.replace(/[).,]+$/, "") === real ? m : "")).replace(/\s{2,}/g, " ").trim();
-  if (real && !summary.includes(real)) summary = `${summary ? `${summary} ` : ""}Payment: ${real}`;
-  if (outcome === "pass_reused" && !real) summary = `${summary ? `${summary} ` : ""}(No new payment: a pass I already held was reused.)`;
+  if (outcome === "pass_reused") {
+    // Say it plainly, and link the tx that bought the pass.
+    if (!summary.includes("Pass reused, no new payment")) summary = `${summary ? `${summary} ` : ""}${passLine(state.payment!)}`;
+  } else if (real && !summary.includes(real)) summary = `${summary ? `${summary} ` : ""}Payment: ${real}`;
   return { summary, outcome };
 }
 
+/** "Pass reused, no new payment (bought in tx <link>)." for a pass-reuse result. */
+export function passLine(p: PayResult): string {
+  return `Pass reused, no new payment (bought in tx ${p.explorer ?? p.boughtInTx ?? "an earlier run"}).`;
+}
+
 function paidSummary(p: PayResult | null) {
-  return p ? { status: p.status, paid: p.paid, priceCcd: p.priceMicroCcd ? Number(p.priceMicroCcd) / 1e6 : null, txHash: p.txHash, explorer: p.explorer, reasons: p.reasons } : null;
+  if (!p) return null;
+  const base = { status: p.status, paid: p.paid, priceCcd: p.priceMicroCcd ? Number(p.priceMicroCcd) / 1e6 : null, txHash: p.txHash, explorer: p.explorer, reasons: p.reasons };
+  return p.via === "pass" && p.status === 200 ? { ...base, via: "pass", boughtInTx: p.boughtInTx ?? null, note: passLine(p) } : base;
 }
 
 class FirstCallFailed extends Error {

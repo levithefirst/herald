@@ -245,3 +245,11 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     100 s run budget. No tools means nothing more can be paid. If every try fails, the line comes from the tool
     results and is shown as a result, not an error. Each model turn, tool and summary try emits a `timing` event,
     and the panel shows where the time went.
+57. **The hosted AI agent keeps its pass too, and buttons say what they'll cost.** Two hosted runs seconds apart
+    paid 7 CCD each. The agent now uses the same server-side pass store as the demo badged visitor (key
+    `agent-llm`, shared by `/api/demo/llm` and the CLI through Neon): `pay_and_read` knocks with the stored pass
+    first and pays only if it's expired, used up or refused (then it's dropped). A pass reuse says "Pass reused, no
+    new payment (bought in tx …)" in the tool result and the summary, linking the tx that bought it. On `/door`,
+    with Replay unticked, the Badged tile and the agent button read "Run live (pays 7 testnet CCD)", or "Run live
+    (pass reused, no new payment)" when `/api/demo/status` reports a live pass. The Borrowed tile reads "Run live
+    (signs a payment Herald refuses)" rather than "pays", because its payment is always refused and no money moves.

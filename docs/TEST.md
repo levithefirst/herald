@@ -285,3 +285,9 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm test` (`test/agent-summary.test.ts`, 3 tests, mocked models) | the loop model pays, its summary turns time out twice, the fallback model writes it: `outcome: paid`, the model's summary with the real link, one payment, `timing` events for model, tool and summary; every summary call is made with no tools (the loop has three); when every summary call fails the reworded line ("Paid 7 CCD and read "…" (tx …). The model was too busy to write its own summary, so this line comes from the tool results.") shows with no error event |
 | `test/llmagent.test.ts` | the old "live failure after paying" test now expects that result line instead of an error |
 | Live | Grok Bot: a hosted LIVE run on `/door` ends with the model's own summary (HANDOFF) |
+
+## r3(2), the hosted agent reuses its pass, and buttons warn before paying (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/agent-pass.test.ts`, 6 tests, the real door with passes) | two agent runs inside 15 minutes settle once; the second is `pass_reused` with `boughtInTx` = the first run's tx and its explorer link; the tool result's note is "Pass reused, no new payment (bought in tx …)"; button labels: "Show last run", "Run live (pays 7 testnet CCD)", "Run live (pass reused, no new payment)", and Borrowed "Run live (signs a payment Herald refuses)" |

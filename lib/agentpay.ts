@@ -21,6 +21,12 @@ export interface PayResult {
   content: unknown;
   reasons: string[];
   refusedPrice?: boolean;
+  /** Pass reuse: the tx that bought the pass. */
+  boughtInTx?: string | null;
+  /** A pass bought on this payment: when it expires. */
+  passExpiresAt?: string | null;
+  /** A pass was offered and refused (expired, used up, revoked), so this result paid or tried to pay afresh. */
+  passRefused?: boolean;
 }
 
 export function parse402(r: { headers: Record<string, string>; body: Record<string, unknown> }): PaymentRequired | null {
@@ -42,7 +48,7 @@ export async function knockAndPay(o: {
   if (o.pass) base["x-herald-pass"] = o.pass;
   const first = await o.transport(base);
   const done = (r: typeof first, extra: Partial<PayResult>): PayResult => {
-    const b = r.body as { data?: unknown; reasons?: string[]; receipt?: { txHash?: string; explorer?: { ccdexplorer?: string } } };
+    const b = r.body as { data?: unknown; reasons?: string[]; receipt?: { txHash?: string; boughtIn?: string; explorer?: { ccdexplorer?: string }; pass?: { expiresAt?: string } | null } };
     return {
       ok: r.status === 200,
       status: r.status,
@@ -54,10 +60,14 @@ export async function knockAndPay(o: {
       pass: r.headers["x-herald-pass"] ?? null,
       content: b.data ?? null,
       reasons: b.reasons ?? [],
+      boughtInTx: b.receipt?.boughtIn ?? null,
+      passExpiresAt: b.receipt?.pass?.expiresAt ?? null,
       ...extra,
     };
   };
   if (first.status === 200) return done(first, { via: o.pass ? "pass" : "none" });
+  // A stored pass that no longer works (expired, used up, revoked): forget it and knock once more without it.
+  if (o.pass) return { ...(await knockAndPay({ ...o, pass: null })), passRefused: true };
   if (first.status !== 402) return done(first, {});
   const pr = parse402(first);
   const req = pr?.accepts[0];

@@ -8,6 +8,7 @@ import { runAgent } from "../lib/llmagent";
 import { providersFromEnv } from "../lib/llmproviders";
 import { agentBadge, agentWallet, httpTools } from "../lib/agentsetup";
 import { acquireWalletLock, BUSY_MESSAGE } from "../lib/walletlock";
+import { demoPassKeeper } from "../lib/demopass";
 
 async function main() {
   if (process.env.CONCORDIUM_NETWORK !== "testnet") {
@@ -31,7 +32,8 @@ async function main() {
     console.log("\nCancelled: no further quote or payment.");
     ac.abort();
   });
-  const run = await runAgent(httpTools(base, badge, wallet), {
+  // Shares the hosted button's stored pass when DATABASE_URL is set, so the CLI doesn't pay again inside 15 minutes.
+  const run = await runAgent({ ...httpTools(base, badge, wallet), passKeeper: demoPassKeeper("agent-llm") }, {
     budgetCcd: budget,
     providers,
     noProviderReason,
