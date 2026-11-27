@@ -280,3 +280,9 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     evidence (the three anchor txs, herald-door 0.1.0 on npm, the mainnet registry read, the off-flag mainnet
     config). A "Before judging (by 9 Dec 2026)" block holds only what can still happen, each item saying who it
     waits on. "No users, no partners" stays, and the publisher paragraph links `/publish`.
+62. **/publish is for site owners, and the form never sends anything.** The nav had nothing for a site owner
+    (Register is for agent owners). `/publish` says, first person, what an owner gets (their payTo, their price,
+    receipts under their name, log-only first), shows `herald-door` snippets for Next.js and Express with
+    `npm i herald-door`, and has a browser-only form that builds the `HERALD_PUBLISHERS` entry to send back. The
+    entry schema moved to `lib/publisherschema.ts` so the form and the server use the same check; a unit test feeds
+    the form's output to `parsePublishers` unchanged. No publisher is claimed. Linked from the nav and `/go-live`.

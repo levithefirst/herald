@@ -205,6 +205,24 @@ async function main() {
     assert(!(await p.content()).includes("Accounts (Grok Bot)"), "old heading still there");
     await p.close();
   });
+  await check("/publish renders at 390 px with no sideways scroll, and the form makes an entry without submitting", async () => {
+    const p = await phone.newPage();
+    const posts: string[] = [];
+    p.on("request", (r) => r.method() === "POST" && posts.push(r.url()));
+    await p.goto(BASE + "/publish", { waitUntil: "networkidle" });
+    await p.getByRole("heading", { name: "Put Herald in front of your site" }).waitFor({ timeout: 5000 });
+    assert((await p.content()).includes("npm i herald-door"), "npm install line missing");
+    await p.getByLabel("Display name").fill("My Blog");
+    await p.getByLabel(/Slug prefix/).fill("my-blog");
+    await p.getByLabel(/site's address/).fill("https://blog.example.com");
+    await p.getByLabel(/payTo/).fill("4dGmvZdx8Wyhj9VZ1h7err1ddyDsDoPUPKzbHdFKAdtK17sgy6");
+    await p.getByRole("button", { name: "Make my entry" }).click();
+    await p.getByTestId("publish-entry").waitFor({ timeout: 3000 });
+    assert(posts.length === 0, "the form sent something");
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert(over <= 0, `overflow ${over}px`);
+    await p.close();
+  });
   await check("/go-live renders the dated plan from docs/GO-LIVE.md at 390 px", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/go-live", { waitUntil: "networkidle" });

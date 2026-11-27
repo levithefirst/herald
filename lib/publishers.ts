@@ -7,7 +7,8 @@
  * The Dispatch (my own dev log, run as a publisher so you can try the door) is the built-in entry "dispatch",
  * served in-process (origin "internal:dispatch") so its articles have no open origin to bypass the door.
  */
-import { z } from "zod";
+import { PublisherEntry, validOrigin } from "./publisherschema";
+export { validOrigin } from "./publisherschema";
 import { heraldDoor, type Decision, type DoorEngine, type Mode, type Resource } from "@herald/door";
 import { bumpCounter, hashKey, hitWindow } from "./counters";
 import { article } from "./articles";
@@ -17,18 +18,7 @@ import { priceAsset, priceMicroCcd } from "./x402";
 export const DISPATCH_ID = "dispatch";
 export const DISPATCH_LABEL = "My own dev log, run as a publisher so you can try the door. It's not a customer.";
 
-const Entry = z.object({
-  id: z.string().regex(/^[a-z0-9][a-z0-9-]{1,39}$/),
-  name: z.string().min(1).max(80),
-  origin: z.string().min(1).max(300),
-  payTo: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{50}$/),
-  price: z.union([z.string().regex(/^\d{1,15}$/), z.number().int().nonnegative()]).transform(String),
-  mode: z.enum(["enforce", "log-only"]).default("log-only"),
-  freeTier: z.number().int().nonnegative().max(10_000).default(3),
-  asset: z.string().regex(/^[A-Za-z0-9.-]{1,32}$/).default("CCD"),
-});
-
-export type Publisher = z.output<typeof Entry> & {
+export type Publisher = import("zod").z.output<typeof PublisherEntry> & {
   /** Built-in entries only: a banner, and the door never takes a payment (402 quote only). */
   quoteOnly?: string;
 };
@@ -56,18 +46,6 @@ export function eurrEntry(env: Record<string, string | undefined> = process.env)
   };
 }
 
-/** An origin must be internal:<name> or https (http only for localhost, for tests and a local dev box). */
-export function validOrigin(o: string): boolean {
-  if (/^internal:[a-z0-9-]+$/.test(o)) return true;
-  try {
-    const u = new URL(o);
-    if (u.search || u.hash || u.username || u.password) return false;
-    return u.protocol === "https:" || (u.protocol === "http:" && ["localhost", "127.0.0.1"].includes(u.hostname));
-  } catch {
-    return false;
-  }
-}
-
 export function dispatchEntry(): Publisher {
   return {
     id: DISPATCH_ID,
@@ -93,7 +71,7 @@ export function parsePublishers(raw: string | undefined, warn: (m: string) => vo
       list = [];
     }
     for (const [i, e] of (Array.isArray(list) ? list : []).entries()) {
-      const p = Entry.safeParse(e);
+      const p = PublisherEntry.safeParse(e);
       if (!p.success || !validOrigin(p.data.origin) || out.some((x) => x.id === p.data.id)) {
         warn(`[publishers] entry ${i} skipped (bad field, origin or duplicate id)`);
         continue;

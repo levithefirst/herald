@@ -319,3 +319,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Check | Result |
 |---|---|
 | `pnpm test` (`test/golive.test.ts`, 5 tests) | intro says Done rows happened and never "everything … is a plan"; the plan's rows are in date order, only past rows are Done (four, with the anchor txs, npm link and registry evidence); the Before-judging block's four items each say done or who they wait on; the page is still byte for byte the doc |
+
+## r3(7), /publish (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/publish-form.test.ts`, 2 tests) | the form's entry passes `parsePublishers` with no warning and comes back identical (log-only, 3 free, price in microCCD); bad input gets plain fixes for name, slug, payTo, price and origin |
+| `pnpm test:smoke` (Playwright, 390 px) | `/publish` renders with `npm i herald-door`, the form makes an entry, no POST leaves the page, no sideways scroll |
