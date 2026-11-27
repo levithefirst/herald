@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Check } from "@/lib/badge";
 import { CheckList } from "./CheckList";
+import { displayReasons } from "@/lib/reasons";
 
 type Row = { at: string; verdict: "admitted" | "refused"; reasons: string[]; checks: Check[]; txHash: string | null; explorerUrl: string | null; source: string };
-type Stats = { admitted: number; refused: number; lastKnockAt: string | null };
+type Stats = { admitted: number; refused: number; lastKnockAt: string | null; refusedWithoutBadge?: number; lastWithoutBadgeAt?: string | null };
 
 const WHO: { id: string; name: string }[] = [
   { id: "badged", name: "Badged crawler" },
@@ -103,7 +104,7 @@ export function FrontDoor() {
         {row ? (
           <>
             <p className={`mt-2 font-serif text-4xl font-semibold ${row.verdict === "admitted" ? "text-ok" : "text-no"}`}>{row.verdict === "admitted" ? "ADMITTED" : "REFUSED"}</p>
-            {row.reasons.length ? <p className="mt-1">{row.reasons.join(" ")}</p> : null}
+            {row.reasons.length ? <p className="mt-1">{displayReasons(row).join(" ")}</p> : null}
             {row.explorerUrl ? (
               <p className="mt-1 text-sm">
                 <a href={row.explorerUrl} target="_blank" rel="noreferrer">
@@ -116,6 +117,17 @@ export function FrontDoor() {
                 <CheckList checks={row.checks} steps={row.checks.map((c) => ({ step: c.step, label: c.label }))} compact />
               </div>
             ) : null}
+          </>
+        ) : who.id === "stranger" ? (
+          // Badge-less knocks are counted, not written as receipts, so this tile shows the counter.
+          <>
+            <p className="mt-2 font-serif text-4xl font-semibold text-no">FREE TIER</p>
+            <p className="mt-1" data-testid="badgeless-count">
+              {stats
+                ? `Turned away to the free tier ${stats.refusedWithoutBadge ?? 0} ${stats.refusedWithoutBadge === 1 ? "time" : "times"}${stats.lastWithoutBadgeAt ? `; last at ${new Date(stats.lastWithoutBadgeAt).toUTCString().slice(5, 22)} UTC` : ""}.`
+                : "Counting…"}
+            </p>
+            <p className="mt-1 text-sm text-text-2">No badge, so no receipt: Herald only counts these.</p>
           </>
         ) : (
           <p className="mt-2 text-text-2">No run on the current door yet.</p>

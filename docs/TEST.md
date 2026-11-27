@@ -270,3 +270,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm read:mainnet-registry -- --write docs/evidence/mainnet-registry-2026-11-27.md` (read-only HTTPS) | mainnet CIS-8004 `<10082,0>`, CIS-8 `<10081,0>`, same module refs as testnet: match |
 | `pnpm test` (`test/network.test.ts`, 4 tests) | flag off (unset, empty, `testnet`) is testnet and matches the app's constants; mainnet without the flag and a funded sponsor is refused with every missing item named; with all of it, the profile is mainnet but `loadConfig` still refuses to boot; the profile matches the evidence file |
 | `pnpm test` (`test/golive.test.ts`) | exactly two rows marked done, dated 27 Nov 2026, with the evidence path; every later row is still a plan; the first-publisher line says the slot is open |
+
+## r2f(6), front page and receipts say what happened (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/honest-labels.test.ts`, 4 tests) | `preflight_nonce_mismatch` is recognised; an old row's "The payment didn't check out." reads "Two runs from the same wallet overlapped; this payment was not sent."; other refusals keep their reason; `/api/stats` gives `lastWithoutBadgeAt` after a badge-less refusal |
+| `pnpm test:smoke` | the Anonymous scraper tile reads "Turned away to the free tier N times" |

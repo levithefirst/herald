@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { receipts, type Receipt } from "@/lib/receipts";
+import { displayReasons } from "@/lib/reasons";
 
 export const metadata: Metadata = { title: "Receipts", description: "Every decision Herald made at the door, with explorer links and no personal data." };
 export const dynamic = "force-dynamic";
@@ -64,7 +65,7 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
                     <Verdict r={r} />
                     <span className="font-mono text-xs text-text-2">{r.at.replace("T", " ").slice(0, 16)} UTC</span>
                   </div>
-                  <p className="mt-1 text-sm">{r.reasons.join(" ") || "All checks passed."}</p>
+                  <p className="mt-1 text-sm">{displayReasons(r).join(" ") || "All checks passed."}</p>
                   <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-text-2">
                     <dt>Badge</dt>
                     <dd className="font-mono break-all text-text">{r.badge ?? "none"}</dd>
@@ -99,7 +100,7 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
                         <Verdict r={r} />
                       </td>
                       <td className="px-3 py-2 font-mono text-xs break-all">{r.badge ?? "none"}</td>
-                      <td className="px-3 py-2">{r.reasons.join(" ") || "All checks passed."}</td>
+                      <td className="px-3 py-2">{displayReasons(r).join(" ") || "All checks passed."}</td>
                       <td className="px-3 py-2 text-xs">{r.resource}</td>
                       <td className="px-3 py-2">
                         <Payment r={r} />

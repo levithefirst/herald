@@ -230,3 +230,9 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     and a sponsor address, export and `HERALD_SPONSOR_FUNDED_CCD` are set, and even then `loadConfig` refuses to
     boot on mainnet in this build: switching is a reviewed code change. `/go-live` marks only those two rows done;
     every later row is still a plan, and the "first outside publisher" line claims no partner.
+55. **Two small honesty fixes.** The Anonymous scraper tile on `/` used to say "No run on the current door yet",
+    because badge-less requests are counted, not written as receipts. It now shows the counter from `/api/stats`:
+    "Turned away to the free tier N times; last at …" (`herald_counters.last_at`, `lastWithoutBadgeAt`). A refusal
+    whose facilitator reason is `preflight_nonce_mismatch` now says "Two runs from the same wallet overlapped; this
+    payment was not sent." at the door, and older rows that said "The payment didn't check out." are shown with the
+    same plain line on `/receipts` and the front page (`lib/reasons.ts`, client-safe).

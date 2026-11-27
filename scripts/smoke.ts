@@ -136,6 +136,14 @@ async function main() {
     await p.getByText(/REPLAY/).first().waitFor({ timeout: 15000 });
     await p.close();
   });
+  await check("front page: the Anonymous scraper tile shows the badge-less counter, not 'No run yet'", async () => {
+    const p = await phone.newPage();
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    await p.getByRole("tab", { name: "Anonymous scraper" }).click();
+    const t = await p.getByTestId("badgeless-count").textContent({ timeout: 5000 });
+    assert(/^Turned away to the free tier \d+ times?/.test(t ?? ""), `tile says: ${t}`);
+    await p.close();
+  });
   await check("B-6: empty badge submit says 'Paste a badge first'", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/", { waitUntil: "networkidle" });

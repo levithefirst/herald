@@ -26,6 +26,7 @@ export function setCounterWarn(f: (line: string) => void) {
 
 const memWindows = new Map<string, { start: number; n: number }>();
 const memCounters = new Map<string, number>();
+const memLastAt = new Map<string, string>();
 
 async function db() {
   const q = await sql();
@@ -33,6 +34,8 @@ async function db() {
   await once("counters", async () => {
     await q`create table if not exists herald_windows (key text not null, window_start timestamptz not null, n integer not null, primary key (key, window_start))`;
     await q`create table if not exists herald_counters (day date not null, scope text not null, lane text not null, verdict text not null, n integer not null, primary key (day, scope, lane, verdict))`;
+    // When the row was last bumped, so the front page can say "last at …" for badge-less refusals.
+    await q`alter table herald_counters add column if not exists last_at timestamptz`;
   });
   return q;
 }
@@ -66,8 +69,8 @@ export async function bumpCounter(scope: string, lane: string, verdict: CounterV
   });
   if (q) {
     try {
-      await q`insert into herald_counters (day, scope, lane, verdict, n) values (${day}::date, ${scope}, ${lane}, ${verdict}, 1)
-        on conflict (day, scope, lane, verdict) do update set n = herald_counters.n + 1`;
+      await q`insert into herald_counters (day, scope, lane, verdict, n, last_at) values (${day}::date, ${scope}, ${lane}, ${verdict}, 1, now())
+        on conflict (day, scope, lane, verdict) do update set n = herald_counters.n + 1, last_at = now()`;
       return;
     } catch (e) {
       warn(counterWarning(`bumpCounter ${scope}/${lane}/${verdict}`, e));
@@ -75,6 +78,7 @@ export async function bumpCounter(scope: string, lane: string, verdict: CounterV
   }
   const k = [day, scope, lane, verdict].join("|");
   memCounters.set(k, (memCounters.get(k) ?? 0) + 1);
+  memLastAt.set(k, new Date().toISOString());
 }
 
 export interface CounterRow {
@@ -83,6 +87,7 @@ export interface CounterRow {
   lane: string;
   verdict: CounterVerdict;
   n: number;
+  lastAt?: string | null;
 }
 
 export async function readCounters(sinceDay: string, scope?: string): Promise<CounterRow[]> {
@@ -93,9 +98,9 @@ export async function readCounters(sinceDay: string, scope?: string): Promise<Co
   if (q) {
     try {
       const rows = scope
-        ? await q`select day::text as day, scope, lane, verdict, n from herald_counters where day >= ${sinceDay} and scope = ${scope}`
-        : await q`select day::text as day, scope, lane, verdict, n from herald_counters where day >= ${sinceDay}`;
-      return rows.map((r) => ({ day: String(r.day), scope: String(r.scope), lane: String(r.lane), verdict: r.verdict as CounterVerdict, n: Number(r.n) }));
+        ? await q`select day::text as day, scope, lane, verdict, n, last_at from herald_counters where day >= ${sinceDay} and scope = ${scope}`
+        : await q`select day::text as day, scope, lane, verdict, n, last_at from herald_counters where day >= ${sinceDay}`;
+      return rows.map((r) => ({ day: String(r.day), scope: String(r.scope), lane: String(r.lane), verdict: r.verdict as CounterVerdict, n: Number(r.n), lastAt: r.last_at ? new Date(r.last_at as string).toISOString() : null }));
     } catch (e) {
       warn(counterWarning("readCounters", e));
     }
@@ -103,7 +108,7 @@ export async function readCounters(sinceDay: string, scope?: string): Promise<Co
   return [...memCounters.entries()]
     .map(([k, n]) => {
       const [day, sc, lane, verdict] = k.split("|") as [string, string, string, CounterVerdict];
-      return { day, scope: sc, lane, verdict, n };
+      return { day, scope: sc, lane, verdict, n, lastAt: memLastAt.get(k) ?? null };
     })
     .filter((r) => r.day >= sinceDay && (!scope || r.scope === scope));
 }
@@ -111,6 +116,7 @@ export async function readCounters(sinceDay: string, scope?: string): Promise<Co
 export function resetMemoryCounters() {
   memWindows.clear();
   memCounters.clear();
+  memLastAt.clear();
 }
 
 /** "X% of agent traffic this week carried a valid badge", plus counts by lane and verdict. */

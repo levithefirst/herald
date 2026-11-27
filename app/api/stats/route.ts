@@ -11,9 +11,11 @@ async function handleGET() {
     receipts().stats().catch(() => ({ admitted: 0, refused: 0, lastAt: null })),
     readCounters("2026-01-01").catch(() => []),
   ]);
-  const counted = counters.filter((c) => c.verdict === "no_badge" && (c.lane === "refused" || c.lane === "throttled")).reduce((a, c) => a + c.n, 0);
+  const badgeless = counters.filter((c) => c.verdict === "no_badge" && (c.lane === "refused" || c.lane === "throttled"));
+  const counted = badgeless.reduce((a, c) => a + c.n, 0);
+  const lastWithoutBadgeAt = badgeless.map((c) => c.lastAt).filter((x): x is string => !!x).sort().at(-1) ?? null;
   return Response.json(
-    { admitted: s.admitted, refused: s.refused + counted, refusedWithBadge: s.refused, refusedWithoutBadge: counted, lastKnockAt: s.lastAt, persisted: receipts().persisted },
+    { admitted: s.admitted, refused: s.refused + counted, refusedWithBadge: s.refused, refusedWithoutBadge: counted, lastWithoutBadgeAt, lastKnockAt: s.lastAt, persisted: receipts().persisted },
     { headers: { "cache-control": "no-store" } },
   );
 }

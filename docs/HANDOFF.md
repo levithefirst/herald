@@ -4,6 +4,8 @@ Kept current after every milestone. Public data only. Never paste a key, export 
 
 ## Done
 
+- FIX_PROMPT_R2_FOLLOWUP (27 Nov 2026, Claude): `r2f(1)` the agent's money line comes from tool results (no false "I paid"), unknown slugs refused in the tools; `r2f(4)` real sponsored fee on receipts (`CcdAmount` read as CCD was the bug) plus `pnpm receipts:backfill-fees`; `r2f(2)` one run per agent wallet (lock, 409) and aborts never pay; `r2f(3)` the demo badged visitor reuses its pass across runs; `r2f(5)` mainnet registry addresses read (match) and a mainnet profile behind a flag that stays off; `r2f(6)` the Anonymous scraper tile shows the badge-less counter, and nonce-overlap refusals say so. DECISIONS #50 to #55.
+
 - FIX_PROMPT_R2, all twelve fixes (27 Nov 2026, Claude): `r2(1)` no runtime article reads, JSON errors on every route; `r2(2)` one honest LIVE/SCRIPTED label; `r2(3)` step 7 fails closed; `r2(4)` replays on the current schema, stable links; `r2(5)` env-driven models with no card (Gemini, Ollama, Mistral); `r2(6)` `/prove/<badge>` with the Browser Wallet; `r2(7)` RegisterData anchors; `r2(8)` honest Dispatch, `HERALD_PUBLISHERS` reverse-proxy door; `r2(9)` `/go-live` and the EURR quote door; `r2(10)` herald-door tarball; `r2(11)` badge-less counter; `r2(12)` finish, plus `repin:all` recording the revoked-token rejection. Details in `docs/TEST.md` and `docs/DECISIONS.md` #37 to #49.
 
 - FIX_PROMPT, all eight fixes (26 Nov 2026, Claude): `fix(1)` Concordium ID 18+ proof at the person step, `fix(2)` `@herald/door` and The Herald Dispatch, `fix(3)` free tier and log-only, `fix(4)` hosted MCP, local MCP door, Mistral agent with labelled scripted fallback, CIS-8 Linked-key step, `fix(5)` 7 CCD pass, fee-floor guard, EURR/USDR switch, `fix(6)` cards on `https://useherald.vercel.app` and `repin:all`, `fix(7)` flood control, `fix(8)` front door, bring-your-own badge, Tester bugs. 139 unit tests, 12 smoke checks, clean clone and full-history secret scan green. Details per fix in `docs/TEST.md` and `docs/DECISIONS.md` #17 to #36.
@@ -190,6 +192,54 @@ Evidence: `docs/evidence/e2e-2026-11-27-r2.md`. CI green on every r2 commit. Pre
 | Counter, /prove, /go-live, EURR door | 6 → 8; 200; 200; quote-only 402, payment refused |
 | Ollama CLI LIVE run | ran, paid nothing (made-up slug, 404s) and then falsely claimed it paid; not committed as evidence. Fix in `docs/FIX_PROMPT_R2_FOLLOWUP.md` r2f(1) |
 | npm publish `herald-door` | blocked: no npm login or token on the box |
+
+## After FIX_PROMPT_R2_FOLLOWUP: commands Grok Bot runs, in order
+
+Same setup as the section below (`CONCORDIUM_NETWORK=testnet CONCORDIUM_SUBMIT_VIA=wallet-proxy`, `BASE=https://useherald.vercel.app`, `S=/workspace/herald-secrets`). Pull the branch, wait for the preview to redeploy. No new env names are required; `HERALD_NETWORK` and `HERALD_MAINNET_ENABLED` stay unset.
+
+### 1. Live smoke
+
+```sh
+SMOKE_BASE=$BASE pnpm test:smoke:live
+#   all smoke checks passed (now also: the Anonymous scraper tile shows "Turned away to the free tier N times")
+```
+
+### 2. Fix the 0.00 fee on existing paid receipts (r2f(4))
+
+```sh
+HERALD_ADMIN_TOKEN=$(cat $S/admin-token) pnpm receipts:backfill-fees -- --base $BASE
+#   would_fix  b34c9f11…  Paid 7 CCD · fee Herald sponsored 0.00 CCD · …
+#              → Paid 7 CCD · fee Herald sponsored 5.00 CCD · net to publisher 7 CCD, net cost to Herald 5.00 CCD
+#   DRY RUN: <n> paid receipts, <k> would be fixed, …
+HERALD_ADMIN_TOKEN=$(cat $S/admin-token) pnpm receipts:backfill-fees -- --base $BASE --send
+#   SENT: … <k> fixed, 0 unreadable
+```
+
+Use whichever file holds the admin token. Then open `$BASE/receipts`: every paid row says about 5.00 CCD, none 0.00.
+
+### 3. Pass reuse across demo runs (r2f(3)) and a fresh fee (r2f(4))
+
+```sh
+for i in 1 2; do curl -sN -X POST $BASE/api/demo/run -H 'content-type: application/json' -d '{"visitor":"badged"}' | tail -n 1; echo; done
+```
+
+Expected: the first run pays 7 CCD (a new tx; its receipt says "fee Herald sponsored 5.00 CCD", or about that); the second ends with `"passReused":true` and no new tx. If the pass from step 2's era is still alive, both runs may reuse it; that's fine.
+
+### 4. One run per wallet (r2f(2))
+
+```sh
+(curl -sN -X POST $BASE/api/demo/llm | tail -n 1 > /tmp/llm-a.txt &) ; sleep 1; curl -s -X POST $BASE/api/demo/llm -w '\n%{http_code}\n' | tail -n 2
+```
+
+Expected: the second call either waits and then runs after the first, or answers `409` with "Another run is using this agent's wallet right now. Try again in a minute." It never produces a second payment from the same nonce. Close a browser tab mid-run on `/door`: the receipts show no SCRIPTED payment after it.
+
+### 5. Ollama CLI run, honest even when the model goes wrong (r2f(1))
+
+Same command as step 5 below, plus `DATABASE_URL=$(cat $S/database-url)` so the CLI shares the hosted wallet lock. Expected: `Outcome: paid` with a `tx:` line, or, if the 3B model picks a slug that doesn't exist, `Outcome: not_paid` and a summary starting "I didn't pay: the article I asked for (…) doesn't exist (404)." with no explorer link. Commit `docs/evidence/agent-live-<date>.md` only for a run that paid.
+
+### 6. Check /go-live
+
+`$BASE/go-live` shows two rows dated 27 Nov 2026 marked **Done** (mainnet registry addresses read, evidence `docs/evidence/mainnet-registry-2026-11-27.md`; mainnet config behind a flag that stays off), every later row still a plan, and the "What a first outside publisher gets" paragraph. To re-read the mainnet addresses yourself (read-only, no key): `pnpm read:mainnet-registry`.
 
 ## After FIX_PROMPT_R2: commands Grok Bot runs, in order
 

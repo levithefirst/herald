@@ -2,6 +2,7 @@
  * Badge parsing and the free part of the door: steps 1 to 6.
  * Every step writes one Check with pass | fail | skip, a short human label and raw evidence.
  */
+import { NONCE_OVERLAP, PAYMENT_INVALID, SETTLE_FAILED } from "./reasons";
 import { explorerTx } from "./explorer";
 import { createHash } from "node:crypto";
 import { tokenAddressFromBase58 } from "@concordium/web-sdk";
@@ -37,8 +38,9 @@ export const REASONS = {
   registryDown: "I couldn't reach the Agent Registry, so I'm keeping the door shut.",
   cardUnreadable: "I couldn't read the agent's card to check it myself.",
   borrowed: "This agent paid with a wallet that isn't the one its owner registered. Looks like a borrowed badge.",
-  paymentInvalid: "The payment didn't check out.",
-  settleFailed: "The payment couldn't be settled on chain.",
+  paymentInvalid: PAYMENT_INVALID,
+  settleFailed: SETTLE_FAILED,
+  nonceOverlap: NONCE_OVERLAP,
 } as const;
 
 

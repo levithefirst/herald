@@ -2,6 +2,7 @@
  * The door. Steps 1 to 6 (free badge check) -> 7 x402 402 -> 8 payer binding -> 9 settle -> 10 admitted.
  * Used by GET /api/door/[resource] and, in-process with a streaming callback, by the /door demo runner.
  */
+import { isNonceOverlap } from "./reasons";
 import { createHash } from "node:crypto";
 import type { x402ResourceServer } from "@x402/core/server";
 import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
@@ -235,8 +236,9 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
   const vr = await rs.verifyPayment(payload, match, {}, ctx);
   if (!vr.isValid) {
     const borrowed = vr.invalidReason === "payer_not_agent_wallet";
-    await add({ step: 8, id: "payer", status: "fail", detail: borrowed ? REASONS.borrowed : `${REASONS.paymentInvalid} (${vr.invalidReason})` });
-    return refuse(borrowed ? REASONS.borrowed : REASONS.paymentInvalid);
+    const overlap = isNonceOverlap(vr.invalidReason);
+    await add({ step: 8, id: "payer", status: "fail", detail: borrowed ? REASONS.borrowed : overlap ? `${REASONS.nonceOverlap} (${vr.invalidReason})` : `${REASONS.paymentInvalid} (${vr.invalidReason})` });
+    return refuse(borrowed ? REASONS.borrowed : overlap ? REASONS.nonceOverlap : REASONS.paymentInvalid);
   }
   if (bindingError(vr.payer, ctx)) {
     await add({ step: 8, id: "payer", status: "fail", detail: REASONS.borrowed, evidence: { payerMatchesAgentWallet: false, checkedAgainst: ctx.expectedPayerSource } });
@@ -251,10 +253,15 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
   } catch (e) {
     const reason = (e as { response?: { errorReason?: string } })?.response?.errorReason;
     const borrowed = reason === "payer_not_agent_wallet";
-    await add({ step: 9, id: "settle", status: "fail", detail: borrowed ? REASONS.borrowed : `${REASONS.settleFailed} (${reason ?? "error"})` });
-    return refuse(borrowed ? REASONS.borrowed : REASONS.settleFailed);
+    const overlap = isNonceOverlap(reason);
+    await add({ step: 9, id: "settle", status: "fail", detail: borrowed ? REASONS.borrowed : overlap ? `${REASONS.nonceOverlap} (${reason})` : `${REASONS.settleFailed} (${reason ?? "error"})` });
+    return refuse(borrowed ? REASONS.borrowed : overlap ? REASONS.nonceOverlap : REASONS.settleFailed);
   }
   if (!settled.success || !settled.transaction) {
+    if (isNonceOverlap(settled.errorReason)) {
+      await add({ step: 9, id: "settle", status: "fail", detail: `${REASONS.nonceOverlap} (${settled.errorReason})`, evidence: { txHash: null } });
+      return refuse(REASONS.nonceOverlap);
+    }
     await add({ step: 9, id: "settle", status: "fail", detail: `${REASONS.settleFailed} (${settled.errorReason ?? "unknown"})`, evidence: { txHash: settled.transaction || null } });
     return refuse(REASONS.settleFailed, { txHash: settled.transaction || null });
   }
