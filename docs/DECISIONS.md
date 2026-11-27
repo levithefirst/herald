@@ -298,3 +298,9 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     fallback, and no console errors; detection waits 1.5 s. A locked wallet, a declined request and a wallet with
     no testnet identity each get their own message (`lib/walleterrors.ts`). Recording a real wallet proof needs the
     extension and levithefirst's testnet identity: steps in HANDOFF.
+65. **/receipts ships less.** The page loaded every column of 25 rows (the full `checks` JSON included) and rendered
+    each row twice, once as a phone card and once as a desktop table row: 110 KB of HTML, 8.6 s on a judge's cold
+    start. It now renders one responsive list, selects only the columns the list shows plus the failing checks (in
+    SQL, `jsonb_array_elements … where status = 'fail'`, which is all the refusal line needs), pages 25 at a time
+    with Newer / Older links, and leaves every check to `/receipts/<id>`. A composite index on
+    `herald_receipts (at desc, id desc)` is created on first use, like the others; no manual migration.

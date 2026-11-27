@@ -38,6 +38,11 @@ export interface ReceiptStore {
   stats(): Promise<{ admitted: number; refused: number; lastAt: string | null }>;
   /** Cursor page, newest first. Cursor is the last row's `${at}|${id}`. */
   page(limit: number, cursor?: string | null): Promise<{ rows: Receipt[]; next: string | null }>;
+  /**
+   * The /receipts list: only the columns it renders, and only the failing checks (enough for the refusal line).
+   * `dir: "older"` (default) pages back from the cursor, `"newer"` pages forward. Rows always come newest first.
+   */
+  pageSummary(limit: number, cursor?: string | null, dir?: "older" | "newer"): Promise<{ rows: Receipt[]; older: string | null; newer: string | null }>;
   /** Admitted rows with a transaction, newest first (for the fee backfill). */
   listPaid(limit: number): Promise<Receipt[]>;
   /** Rewrites a paid row's reasons and checks (the fee backfill only). */
@@ -92,6 +97,17 @@ export class MemoryReceiptStore implements ReceiptStore {
   async get(id: string) {
     return this.rows.find((r) => r.id === id) ?? null;
   }
+  async pageSummary(limit: number, cursor?: string | null, dir: "older" | "newer" = "older") {
+    const c = parseCursor(cursor);
+    const idx = c ? this.rows.findIndex((r) => r.at === c.at && r.id === c.id) : -1;
+    const [start, end] = idx < 0 ? [0, limit] : dir === "older" ? [idx + 1, idx + 1 + limit] : [Math.max(0, idx - limit), idx];
+    const rows = this.rows.slice(start, end).map((r) => ({ ...r, checks: r.checks.filter((x) => x.status === "fail") }));
+    return {
+      rows,
+      older: rows.length && Math.min(end, this.rows.length) < this.rows.length ? cursorOf(rows.at(-1)!) : null,
+      newer: rows.length && start > 0 ? cursorOf(rows[0]!) : null,
+    };
+  }
   async listPaid(limit: number) {
     return this.rows.filter((r) => r.verdict === "admitted" && r.txHash).slice(0, limit);
   }
@@ -133,6 +149,8 @@ export class NeonReceiptStore implements ReceiptStore {
       )`;
       await sql`create index if not exists herald_receipts_at on herald_receipts (at desc)`;
       await sql`create index if not exists herald_receipts_source_at on herald_receipts (source, at desc)`;
+      // The /receipts list orders by (at, id) and pages on it.
+      await sql`create index if not exists herald_receipts_at_id on herald_receipts (at desc, id desc)`;
       // Old rows (the first 10-step door) get 1; new rows are written with the current version.
       await sql`alter table herald_receipts add column if not exists schema_version integer not null default 1`;
     })();
@@ -183,6 +201,30 @@ export class NeonReceiptStore implements ReceiptStore {
       : await sql`select * from herald_receipts order by at desc, id desc limit ${limit}`;
     const out = rows.map(fromRow);
     return { rows: out, next: out.length === limit ? cursorOf(out.at(-1)!) : null };
+  }
+
+  async pageSummary(limit: number, cursor?: string | null, dir: "older" | "newer" = "older") {
+    await this.init();
+    const sql = await this.sql();
+    const c = parseCursor(cursor);
+    // Only what the list renders; the full checks stay on /receipts/<id>.
+    const rows = !c
+      ? await sql`select id, at, badge, verdict, reasons, tx_hash, explorer_url, idp_name, resource, source, schema_version,
+          coalesce((select jsonb_agg(x) from jsonb_array_elements(checks) x where x->>'status' = 'fail'), '[]'::jsonb) as checks
+          from herald_receipts order by at desc, id desc limit ${limit + 1}`
+      : dir === "older"
+        ? await sql`select id, at, badge, verdict, reasons, tx_hash, explorer_url, idp_name, resource, source, schema_version,
+            coalesce((select jsonb_agg(x) from jsonb_array_elements(checks) x where x->>'status' = 'fail'), '[]'::jsonb) as checks
+            from herald_receipts where (at, id) < (${c.at}::timestamptz, ${c.id}) order by at desc, id desc limit ${limit + 1}`
+        : await sql`select * from (select id, at, badge, verdict, reasons, tx_hash, explorer_url, idp_name, resource, source, schema_version,
+            coalesce((select jsonb_agg(x) from jsonb_array_elements(checks) x where x->>'status' = 'fail'), '[]'::jsonb) as checks
+            from herald_receipts where (at, id) > (${c.at}::timestamptz, ${c.id}) order by at asc, id asc limit ${limit + 1}) t order by at desc, id desc`;
+    const more = rows.length > limit;
+    let out = rows.map(fromRow);
+    if (more) out = dir === "newer" && c ? out.slice(1) : out.slice(0, limit);
+    const older = dir === "older" || !c ? (more ? cursorOf(out.at(-1)!) : null) : out.length ? cursorOf(out.at(-1)!) : null;
+    const newer = !c ? null : dir === "older" ? (out.length ? cursorOf(out[0]!) : null) : more ? cursorOf(out[0]!) : null;
+    return { rows: out, older, newer };
   }
 
   async listPaid(limit: number) {

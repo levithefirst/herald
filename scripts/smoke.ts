@@ -130,6 +130,19 @@ async function main() {
     if (Object.values(last.last).some((r) => r)) assert(!html.includes("No run on the current door yet"), "HTML says no run, /api/demo/last has runs");
     assert(!html.includes("Counting…"), "HTML still says Counting…");
   });
+  await check("/receipts: HTML under 60 KB, and under 3 s on the second of two loads", async () => {
+    const t = async () => {
+      const start = Date.now();
+      const r = await fetch(`${BASE}/receipts`);
+      const html = await r.text();
+      return { ms: Date.now() - start, kb: Buffer.byteLength(html) / 1024 };
+    };
+    await t();
+    const second = await t();
+    console.log(`      /receipts: ${second.kb.toFixed(1)} KB, ${second.ms} ms (second load)`);
+    assert(second.kb <= 60, `HTML is ${second.kb.toFixed(1)} KB`);
+    assert(second.ms <= 3000, `second load took ${second.ms} ms`);
+  });
   await check("/api/stats and /api/mcp answer without errors", async () => {
     const s = await getJson("/api/stats");
     assert(s.status === 200, `stats ${s.status}`);

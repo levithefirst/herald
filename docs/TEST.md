@@ -341,3 +341,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm test:smoke` (Playwright, no extension) | click "Prove with Concordium Browser Wallet": "I can't find the Concordium Browser Wallet in this browser." within 2 s, Chrome Web Store link, `pnpm id:attest` fallback, no console errors, no sideways scroll |
 | `pnpm test` (`test/wallet-errors.test.ts`, 3 tests) | locked, declined and no-identity answers each get their own plain line; other errors keep the wallet's words |
 | A real Browser Wallet proof | levithefirst, steps in HANDOFF |
+
+## r3(10), /receipts on a cold start (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| Live before the fix (`curl https://useherald.vercel.app/receipts`, from the sandbox) | 110,434 bytes; 2.01 s first, 0.59 s second (the judge measured 8.58 s cold) |
+| `pnpm test` (`test/receipts-page.test.ts`, 2 tests) | 60 rows page as 25 / 25 / 10, Older then Newer returns the same pages, the first page has no Newer; list rows carry only failing checks (under half the JSON), and the details view still has all of them |
+| `pnpm test:smoke` | `/receipts` HTML at most 60 KB and the second of two loads under 3 s; 390 px no sideways scroll |
