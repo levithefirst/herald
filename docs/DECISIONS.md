@@ -133,3 +133,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     the paid door refuses before the 402, before verify and settle, and on pass reuse: "I couldn't re-check the owner's
     Concordium ID proof against the chain right now, so I'm not letting anyone pay. Try again in a minute." Only a
     successful re-verify is cached, for 10 minutes.
+41. **Replays carry a door schema version.** `herald_receipts.schema_version` (old rows 1, the current 11-step door 2);
+    `/api/demo/last` only returns current-schema rows, so `/` never shows a pre-fix run. The badged fallback is the
+    7 CCD paid admission on the publisher API (`18367571…`). Admitted receipts carry the spread line built from the settle
+    result ("Paid 7 CCD · fee Herald sponsored 5.14 CCD · net to publisher 7 CCD, net cost to Herald 5.14 CCD"); if
+    the fee can't be read, the line says so instead of using a constant.
+42. **Stable links only.** A test fails if `herald-git-` or `git-ccr` appears outside history files (HANDOFF, evidence,
+    REGISTER, the prompts, recorded fixtures and the immutable versioned card files, including the revoked agent's).

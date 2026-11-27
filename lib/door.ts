@@ -11,7 +11,7 @@ import { newReceipt, type Receipt } from "./receipts";
 import { explorerTx } from "./explorer";
 import { bindingError, NETWORK, payloadSender, type DoorPaymentContext } from "./x402";
 import { issuePass, passScope, PASS_MESSAGES, verifyPass, type PassClaims, type PassStore } from "./pass";
-import { MEASURED_SPONSOR_FEE_MICROCCD, paidLine } from "./pricing";
+import { paidLine, spreadLine } from "./pricing";
 
 const ctx0 = (v: { expectedPayerSource: string | null }) => v.expectedPayerSource ?? "owner";
 
@@ -277,7 +277,9 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
 
   // 11. Admitted, with a pass for the next requests.
   const sponsorFee = facts?.sponsorCostMicroCcd ?? null;
-  const paid = paidLine({ priceAtomic: priceMicroCcd, asset, sponsorFeeMicroCcd: sponsorFee ?? MEASURED_SPONSOR_FEE_MICROCCD, measured: !sponsorFee, maxUses: deps.pass?.secret ? deps.pass.maxUses : 1, unit: req.resource.startsWith("crawl:") ? "articles" : "requests" });
+  // The fee comes from the settle result (finalized summary), never a constant.
+  const paid = paidLine({ priceAtomic: priceMicroCcd, asset, sponsorFeeMicroCcd: sponsorFee, measured: false, maxUses: deps.pass?.secret ? deps.pass.maxUses : 1, unit: req.resource.startsWith("crawl:") ? "articles" : "requests" });
+  const spread = spreadLine({ priceAtomic: priceMicroCcd, asset, sponsorFeeMicroCcd: sponsorFee, payee: req.resource.startsWith("crawl:") ? "publisher" : "Herald" });
   let pass: { token: string; claims: PassClaims } | null = null;
   if (deps.pass?.secret) {
     pass = issuePass({ badge: v.badge!, wallet: v.expectedPayer!, scope, tx: settled.transaction, minutes: deps.pass.minutes, max: deps.pass.maxUses }, deps.pass.secret);
@@ -285,7 +287,7 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
   }
   const data = await resource.produce();
   await add({ step: 10, id: "admitted", status: "pass" });
-  const receipt = newReceipt({ badge: v.badge, verdict: "admitted", reasons: [], checks, txHash: settled.transaction, explorerUrl: links.ccdexplorer, idpName: v.idpName, resource: req.resource, source: req.source });
+  const receipt = newReceipt({ badge: v.badge, verdict: "admitted", reasons: [spread], checks, txHash: settled.transaction, explorerUrl: links.ccdexplorer, idpName: v.idpName, resource: req.resource, source: req.source });
   await deps.record(receipt, v.ownerAccount);
   return {
     status: 200,
@@ -301,6 +303,7 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
         explorer: links,
         idpName: v.idpName,
         paid,
+        spread,
         pass: pass ? { token: pass.token, expiresAt: new Date(pass.claims.exp).toISOString(), uses: pass.claims.max, scope } : null,
         feePaidByYou: facts?.senderCostMicroCcd != null ? `${Number(facts.senderCostMicroCcd) / 1e6} CCD` : "0 CCD (sponsored)",
         whoStandsBehind: "A person who proved they're over 18 with Concordium ID. Herald never learns who.",

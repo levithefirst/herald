@@ -118,7 +118,7 @@ export function FrontDoor() {
             ) : null}
           </>
         ) : (
-          <p className="mt-2 text-text-2">No real run of the {who.name.toLowerCase()} recorded yet. Run it live on the door.</p>
+          <p className="mt-2 text-text-2">No run on the current door yet.</p>
         )}
       </div>
       <p className="mt-4">

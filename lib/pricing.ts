@@ -51,6 +51,21 @@ export function pricing(env: Record<string, string | undefined> = process.env): 
   return { ...base, ok: true };
 }
 
+/**
+ * "Paid 7 CCD · fee Herald sponsored 5.14 CCD · net to publisher 7 CCD, net cost to Herald 5.14 CCD", from the settle
+ * result. If the chain can't be read for the fee, it says so instead of guessing.
+ */
+export function spreadLine(p: { priceAtomic: string; asset: string; sponsorFeeMicroCcd: string | null; payee?: string }) {
+  const price = `${trim(Number(p.priceAtomic) / 1e6)} ${p.asset}`;
+  if (!p.sponsorFeeMicroCcd) return `Paid ${price} · fee Herald sponsored: not readable yet · net to ${p.payee ?? "publisher"} ${price}`;
+  const fee = `${(Number(p.sponsorFeeMicroCcd) / 1e6).toFixed(2)} CCD`;
+  return `Paid ${price} · fee Herald sponsored ${fee} · net to ${p.payee ?? "publisher"} ${price}, net cost to Herald ${fee}`;
+}
+
+function trim(n: number) {
+  return Number.isInteger(n) ? String(n) : n.toFixed(2);
+}
+
 /** "Paid 7 CCD; the fee Herald sponsored was 5.20 CCD; this pass covers 50 articles." */
 export function paidLine(p: { priceAtomic: string; asset: string; sponsorFeeMicroCcd: string | null; measured: boolean; maxUses: number; unit?: string }) {
   const price = `${Number(p.priceAtomic) / 1e6} ${p.asset}`;

@@ -7,6 +7,9 @@ import type { Check } from "./badge";
 
 export type ReceiptVerdict = "admitted" | "refused";
 
+/** Door schema: 1 = the first 10-step door (before FIX_PROMPT), 2 = the current 11-step door. Replays only show the current one. */
+export const DOOR_SCHEMA_VERSION = 2;
+
 export interface Receipt {
   id: string;
   at: string;
@@ -20,6 +23,7 @@ export interface Receipt {
   resource: string;
   /** "demo:<visitor>" for runs from /door, "api" otherwise. */
   source: string;
+  schemaVersion?: number;
 }
 
 export interface ReceiptStore {
@@ -53,8 +57,8 @@ export function ownerHash(owner: string | null): string | null {
   return owner ? createHash("sha256").update(`herald-owner:${owner}`).digest("hex") : null;
 }
 
-export function newReceipt(p: Omit<Receipt, "id" | "at">): Receipt {
-  return { id: randomUUID(), at: new Date().toISOString(), ...p };
+export function newReceipt(p: Omit<Receipt, "id" | "at" | "schemaVersion">): Receipt {
+  return { id: randomUUID(), at: new Date().toISOString(), schemaVersion: DOOR_SCHEMA_VERSION, ...p };
 }
 
 export class MemoryReceiptStore implements ReceiptStore {
@@ -64,7 +68,7 @@ export class MemoryReceiptStore implements ReceiptStore {
   async add(r: Receipt) {
     this.rows.unshift(r);
     this.rows = this.rows.slice(0, 500);
-    this.lastSource.set(r.source, r);
+    if ((r.schemaVersion ?? 1) === DOOR_SCHEMA_VERSION) this.lastSource.set(r.source, r);
   }
   async lastBySource(source: string) {
     return this.lastSource.get(source) ?? null;
@@ -118,6 +122,8 @@ export class NeonReceiptStore implements ReceiptStore {
       )`;
       await sql`create index if not exists herald_receipts_at on herald_receipts (at desc)`;
       await sql`create index if not exists herald_receipts_source_at on herald_receipts (source, at desc)`;
+      // Old rows (the first 10-step door) get 1; new rows are written with the current version.
+      await sql`alter table herald_receipts add column if not exists schema_version integer not null default 1`;
     })();
     return this.ready;
   }
@@ -125,8 +131,8 @@ export class NeonReceiptStore implements ReceiptStore {
   async add(r: Receipt, owner: string | null) {
     await this.init();
     const sql = await this.sql();
-    await sql`insert into herald_receipts (id, at, badge, verdict, reasons, checks, tx_hash, explorer_url, idp_name, resource, source, owner_hash)
-      values (${r.id}, ${r.at}, ${r.badge}, ${r.verdict}, ${JSON.stringify(r.reasons)}, ${JSON.stringify(r.checks)}, ${r.txHash}, ${r.explorerUrl}, ${r.idpName}, ${r.resource}, ${r.source}, ${ownerHash(owner)})`;
+    await sql`insert into herald_receipts (id, at, badge, verdict, reasons, checks, tx_hash, explorer_url, idp_name, resource, source, owner_hash, schema_version)
+      values (${r.id}, ${r.at}, ${r.badge}, ${r.verdict}, ${JSON.stringify(r.reasons)}, ${JSON.stringify(r.checks)}, ${r.txHash}, ${r.explorerUrl}, ${r.idpName}, ${r.resource}, ${r.source}, ${ownerHash(owner)}, ${r.schemaVersion ?? DOOR_SCHEMA_VERSION})`;
   }
 
   async list(limit: number) {
@@ -146,7 +152,7 @@ export class NeonReceiptStore implements ReceiptStore {
   async lastBySource(source: string) {
     await this.init();
     const sql = await this.sql();
-    const rows = await sql`select * from herald_receipts where source = ${source} order by at desc limit 1`;
+    const rows = await sql`select * from herald_receipts where source = ${source} and schema_version = ${DOOR_SCHEMA_VERSION} order by at desc limit 1`;
     return rows[0] ? fromRow(rows[0]) : null;
   }
 
@@ -189,6 +195,7 @@ function fromRow(r: Record<string, unknown>): Receipt {
     idpName: (r.idp_name as string) ?? null,
     resource: String(r.resource),
     source: String(r.source),
+    schemaVersion: Number(r.schema_version ?? 1),
   };
 }
 

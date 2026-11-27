@@ -175,3 +175,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Check | Result |
 |---|---|
 | `pnpm test` (`test/failclosed.test.ts`, `test/idproof.test.ts`) | `reverified: null` refuses on the knock (no 402), on a signed payment (verify and settle never called) and on pass reuse; the free check shows the person step as `skip` and verdict `warn`; a re-verified proof passes; only a successful re-verify is cached |
+
+## r2(4), presentation debt (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/links.test.ts`, `test/presentation.test.ts`) | no stale preview links outside history files; spread line from the settle result (and "not readable yet" when it isn't); a schema-1 row is never returned as a replay |
+| `pnpm test:smoke` | new check: every `/api/demo/last` row is on the current door's schema and the old 1 CCD admission is no longer pinned |

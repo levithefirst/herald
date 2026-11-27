@@ -87,6 +87,12 @@ async function main() {
       assert(b.message && !/\/var\/task|ENOENT/.test(b.message), `message ${b.message}`);
     });
   }
+  await check("/ replay tiles never show a pre-fix row (only the current door's schema)", async () => {
+    const r = await getJson("/api/demo/last");
+    const rows = Object.values(r.body.last as Record<string, { schemaVersion?: number; txHash?: string | null } | null>).filter(Boolean);
+    for (const row of rows) assert(row!.schemaVersion === 2, `stale row ${JSON.stringify(row).slice(0, 120)}`);
+    assert(!rows.some((x) => x!.txHash?.startsWith("bf32ec8e")), "the old 1 CCD admission is still pinned");
+  });
   await check("/api/stats and /api/mcp answer without errors", async () => {
     const s = await getJson("/api/stats");
     assert(s.status === 200, `stats ${s.status}`);

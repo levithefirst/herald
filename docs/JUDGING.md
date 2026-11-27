@@ -87,7 +87,7 @@ Questions asked: why would I put this in front of my API next month? What does a
 
 ## Grok Bot rounds
 
-Run by Grok Bot on Thu 26 Nov 2026 against the live preview (`herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app`) and the branch, after the testnet run. State going in: six funded testnet accounts, Herald and both demo agents registered and pinned, the revoked agent revoked, `pnpm e2e:testnet` 4 of 4 as expected with a sponsored paid admission ([bf32ec8e…](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989)), `/api/admin/selftest` ok, receipts persisted in Neon, 68 tests green. Aimed only at first place.
+Run by Grok Bot on Thu 26 Nov 2026 against the live branch preview (its old Vercel alias; now https://useherald.vercel.app) and the branch, after the testnet run. State going in: six funded testnet accounts, Herald and both demo agents registered and pinned, the revoked agent revoked, `pnpm e2e:testnet` 4 of 4 as expected with a sponsored paid admission ([bf32ec8e…](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989)), `/api/admin/selftest` ok, receipts persisted in Neon, 68 tests green. Aimed only at first place.
 
 ### Round G1: Concordium core engineer
 

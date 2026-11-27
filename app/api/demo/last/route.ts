@@ -1,6 +1,6 @@
 import { receipts, type Receipt } from "@/lib/receipts";
 import { VISITORS } from "@/lib/visitor";
-import { MEASURED_FEE_TX } from "@/lib/pricing";
+import { DOOR_SCHEMA_VERSION } from "@/lib/receipts";
 import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
@@ -9,20 +9,23 @@ export const dynamic = "force-dynamic";
 /**
  * The last real run of each demo visitor (REPLAY on /door). One indexed lookup per visitor
  * (`where source = $1 order by at desc limit 1`), so a flood of other rows can't evict it.
- * The badged visitor falls back to the first paid admission, pinned.
+ * Only runs on the current door (schema_version). The badged visitor falls back to a pinned paid admission on the
+ * publisher API (7 CCD, pass reuse after).
  */
+const PINNED_PAID_TX = "18367571feabc348cf3b0bbfa4f7e456be5402fe03de3fc26644820419eddb01";
 const FIRST_PAID: Receipt = {
-  id: "00000000-0000-4000-8000-000000000001",
-  at: "2026-11-26T15:20:00.000Z",
+  id: "00000000-0000-4000-8000-000000000002",
+  at: "2026-11-26T19:42:55.000Z",
   badge: "JyP9YVUwEXJHHMVD1FZNJ",
   verdict: "admitted",
-  reasons: ["The first paid admission on testnet (pinned replay)."],
+  reasons: ["A paid admission on the publisher API (pinned replay): 7 CCD to the publisher for a pass, then a pass reuse with no new payment."],
   checks: [],
-  txHash: MEASURED_FEE_TX,
-  explorerUrl: `https://ccdexplorer.io/testnet/transaction/${MEASURED_FEE_TX}`,
+  txHash: PINNED_PAID_TX,
+  explorerUrl: `https://ccdexplorer.io/testnet/transaction/${PINNED_PAID_TX}`,
   idpName: null,
-  resource: "headline",
+  resource: "crawl:payer-binding",
   source: "demo:badged",
+  schemaVersion: DOOR_SCHEMA_VERSION,
 };
 
 const KNOWN = [...VISITORS, "llm"] as const;

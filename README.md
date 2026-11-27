@@ -8,9 +8,13 @@ Stop guessing which AI crawlers to block. Let the accountable ones pay you per p
 
 Built on Concordium testnet for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon).
 
-<p align="center"><img src="docs/assets/door.gif" alt="The Herald door on a phone, refusing an agent with no badge" width="320"></p>
+## See it
 
-<sub>Still from the live door.</sub>
+1. **The video** (under 3 minutes): _link goes here once levithefirst uploads it_.
+2. **The front door:** [useherald.vercel.app](https://useherald.vercel.app/) opens on the live door, with the last real run of each visitor replaying and a live counter.
+3. **Run it yourself:** [useherald.vercel.app/door](https://useherald.vercel.app/door). Press the buttons; no wallet needed. Only the Badged crawler pays.
+
+<p align="center"><img src="docs/assets/door.gif" alt="The Herald door on a phone" width="320"></p>
 
 ## Why I built this
 
@@ -63,22 +67,23 @@ The check runs three times: on the claimed sender before verify, on the payer th
 | x402 `exact` with sponsored transactions | Own in-process facilitator with a sponsor account, 402 in CCD, payer binding hooks, settle and finality | [`lib/x402.ts`](lib/x402.ts), [`lib/door.ts`](lib/door.ts) |
 | Registry transactions | `{receive_name, parameter_hex}` → contract update → sign → submit → finalize | [`lib/signing.ts`](lib/signing.ts), [`scripts/`](scripts) |
 
-Herald is registered as an agent too, with its own badge (`JyP9YWaRAYoD7Uj4rKAsi`) and card at [`/.well-known/agent-card.json`](https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/.well-known/agent-card.json): a doorman with a badge that checks badges. How it was done: [`docs/REGISTER.md`](docs/REGISTER.md).
+Herald is registered as an agent too, with its own badge (`JyP9YWaRAYoD7Uj4rKAsi`) and card at [`/.well-known/agent-card.json`](https://useherald.vercel.app/.well-known/agent-card.json): a doorman with a badge that checks badges. How it was done: [`docs/REGISTER.md`](docs/REGISTER.md).
 
 ## Live
 
-- Demo: [herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/door](https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/door). Press the four buttons; no wallet needed.
-- Herald's badge: `JyP9YWaRAYoD7Uj4rKAsi` ([free check](https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/api/check/JyP9YWaRAYoD7Uj4rKAsi))
-- First paid admission on CCDExplorer: [bf32ec8e…](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989). The badged agent pays 1 CCD to Herald, and Herald's sponsor account pays the fee.
+- Demo: [useherald.vercel.app/door](https://useherald.vercel.app/door). Press the buttons; no wallet needed.
+- Herald's badge: `JyP9YWaRAYoD7Uj4rKAsi` ([free check](https://useherald.vercel.app/api/check/JyP9YWaRAYoD7Uj4rKAsi))
+- MCP server: `https://useherald.vercel.app/api/mcp` (four tools, no keys held)
+- A paid admission on the publisher API: [18367571…](https://ccdexplorer.io/testnet/transaction/18367571feabc348cf3b0bbfa4f7e456be5402fe03de3fc26644820419eddb01). The Badged crawler pays 7 CCD to the publisher's own account for a pass, then reuses the pass with no new payment. Herald's sponsor account pays the network fee.
 - Registrations, card pins and the revoke: tx table in [`docs/HANDOFF.md`](docs/HANDOFF.md)
-- Live e2e evidence: [`docs/evidence/e2e-2026-11-26.md`](docs/evidence/e2e-2026-11-26.md). Stranger, revoked and borrowed badge refused, badged admitted.
+- Live e2e evidence: [`docs/evidence/e2e-2026-11-26-crawl.md`](docs/evidence/e2e-2026-11-26-crawl.md) (and the first run on the old door, [`e2e-2026-11-26.md`](docs/evidence/e2e-2026-11-26.md)). The anonymous scraper gets the free tier, the revoked and borrowed badges are refused, the badged crawler pays once and is admitted.
 
 ## Put Herald in front of your API
 
 The free check works from any stack:
 
 ```sh
-curl https://<herald>/api/check/<badge>
+curl https://useherald.vercel.app/api/check/<badge>
 # 200 {"verdict":"pass", "idpName": "...", "checks": [...]}   or   403 {"verdict":"refused","reasons":[...]}
 ```
 
