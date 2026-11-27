@@ -64,7 +64,7 @@ export function FrontDoor({ initial }: { initial?: { last?: Record<string, Row |
   const row = last?.[who.id] ?? null;
 
   return (
-    <section aria-labelledby="front-door-h" className="dark rounded-2xl bg-bg p-4 text-text sm:p-6">
+    <section aria-labelledby="front-door-h" className="dark rounded-2xl border border-divider bg-bg p-4 text-text sm:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="front-door-h" className="font-serif text-2xl font-semibold">
           The door, live on testnet
@@ -146,7 +146,7 @@ export function FrontDoor({ initial }: { initial?: { last?: Record<string, Row |
         )}
       </div>
       <p className="mt-4">
-        <Link href="/door" className="inline-block rounded-md bg-seal px-4 py-2.5 font-medium text-on-seal no-underline hover:bg-seal-hover">
+        <Link href="/door" className="btn-press inline-block rounded-full bg-seal px-6 py-3 font-medium text-on-seal no-underline hover:bg-seal-hover">
           Run them live
         </Link>
       </p>

@@ -68,7 +68,7 @@ export function ByoBadge() {
           spellCheck={false}
           className="min-w-0 flex-1 rounded-md border border-border bg-bg px-3 py-2.5 font-mono text-sm text-text placeholder:text-text-2"
         />
-        <button type="submit" disabled={busy} className="rounded-md border border-text px-4 py-2.5 text-sm font-medium hover:bg-surface-2 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="btn-press rounded-full border border-border px-5 py-2.5 text-sm font-medium hover:bg-surface-2 disabled:opacity-60">
           {busy ? "Knocking…" : "Knock with it"}
         </button>
       </form>

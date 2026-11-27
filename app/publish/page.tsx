@@ -37,15 +37,16 @@ app.get("/posts/:slug", door.express((req) => {
 }));`;
 
 function Code({ children }: { children: string }) {
-  return <pre className="mt-2 overflow-x-auto rounded-md bg-surface-2 p-3 font-mono text-xs leading-relaxed">{children}</pre>;
+  return <pre className="mt-2 overflow-x-auto rounded-xl border border-divider bg-surface p-4 font-mono text-xs leading-relaxed">{children}</pre>;
 }
 
 export default function Publish() {
   return (
     <div className="min-h-dvh bg-bg text-text">
       <SiteHeader />
-      <main id="main" className="mx-auto max-w-2xl px-4 pt-8 pb-16 break-words">
-        <h1 className="font-serif text-3xl font-semibold sm:text-4xl">Put Herald in front of your site</h1>
+      <main id="main" className="mx-auto max-w-3xl px-4 pt-12 pb-16 sm:px-6 break-words">
+        <p className="eyebrow mb-4"><b>●</b> For publishers</p>
+        <h1 className="font-serif text-[clamp(2.6rem,9vw,5.5rem)] leading-[0.9] tracking-[-0.035em] uppercase">Put Herald in front of your site</h1>
         <p className="mt-3">
           AI agents read your pages anyway. With Herald, the ones that carry a Verified by Concordium badge can pay you per page, and everyone else keeps your free tier. I&apos;d start you in log-only mode, so nothing is blocked until your numbers say so.
         </p>

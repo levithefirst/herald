@@ -37,7 +37,7 @@ export function PublishForm() {
         Price per pass, in testnet CCD
         <input className={field} value={f.priceCcd} onChange={set("priceCcd")} inputMode="decimal" />
       </label>
-      <button type="submit" className="self-start rounded-md bg-seal px-4 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover">
+      <button type="submit" className="self-start btn-press rounded-full bg-seal px-5 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover">
         Make my entry
       </button>
       {out && !out.ok ? (

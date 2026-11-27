@@ -45,8 +45,9 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
   return (
     <>
       <SiteHeader />
-      <main id="main" className="mx-auto max-w-5xl px-4 pt-10">
-        <h1 className="font-serif text-3xl font-semibold">Receipts</h1>
+      <main id="main" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6">
+        <p className="eyebrow mb-4"><b>●</b> The ledger</p>
+        <h1 className="font-serif text-[clamp(2.6rem,9vw,5.5rem)] leading-[0.9] tracking-[-0.035em] uppercase">Receipts</h1>
         <p className="mt-2 max-w-2xl text-text-2">
           Every time Herald lets an agent in or turns a badged one away, it writes a receipt. Requests with no badge at all are counted, not logged one by one. No IP addresses, no owner accounts, nothing about the person. Newest first, {PAGE} to a page.
         </p>

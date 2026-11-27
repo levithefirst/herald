@@ -91,7 +91,7 @@ export default async function Crawl() {
 
         <h2 className="mt-10 font-serif text-2xl font-semibold">Try it</h2>
         <p className="mt-2 text-text-2">An anonymous scraper gets the free tier: a teaser, then a polite 429. A badged crawler pays and gets the whole article.</p>
-        <pre className="mt-4 overflow-x-auto rounded-lg bg-[#1A1416] p-4 font-mono text-[13px] leading-6 text-[#F6F1EC]">
+        <pre className="mt-4 overflow-x-auto rounded-lg border border-divider bg-surface p-4 font-mono text-[13px] leading-6 text-text">
           <code>{`# Anonymous scraper
 curl ${base}/api/crawl/payer-binding
 

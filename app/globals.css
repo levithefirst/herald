@@ -1,39 +1,23 @@
 @import "tailwindcss";
 
 /* Tokens from docs/BRAND.md. Light "vellum" on :root, dark "hall" on .dark. */
-:root {
-  --bg: #f7f3ed;
-  --surface: #ffffff;
-  --surface-2: #f1ebe3;
-  --border: #857c7a;
-  --divider: #e6dfd8;
-  --text: #1a1416;
-  --text-2: #5c5355;
-  --seal: #9e1c2b;
-  --seal-hover: #b32838;
-  --on-seal: #f7f3ed;
-  --link: #8a1020;
-  --ok: #1c7a42;
-  --warn: #8b6700;
-  --no: #a8321a;
-  color-scheme: light;
-}
-
+/* "After hours": one dark identity for the whole site. Lamp amber on night ink. */
+:root,
 .dark {
-  --bg: #120e10;
-  --surface: #1c1618;
-  --surface-2: #261e21;
-  --border: #6f6766;
-  --divider: #322a2c;
-  --text: #f6f1ec;
-  --text-2: #b3aaa8;
-  --seal: #e1535a;
-  --seal-hover: #e8666c;
-  --on-seal: #16080a;
-  --link: #ff8a8e;
-  --ok: #5edb81;
-  --warn: #f0cf4c;
-  --no: #f97c3d;
+  --bg: #0b0b09;
+  --surface: #141411;
+  --surface-2: #1d1d19;
+  --border: #5a574f;
+  --divider: #2b2a25;
+  --text: #f1ece0;
+  --text-2: #a8a396;
+  --seal: #ffb224;
+  --seal-hover: #ffc457;
+  --on-seal: #0b0b09;
+  --link: #ffc457;
+  --ok: #62e08e;
+  --warn: #8fb8ff;
+  --no: #ff6b4f;
   color-scheme: dark;
 }
 
@@ -52,9 +36,9 @@
   --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-no: var(--no);
-  --font-serif: var(--font-source-serif), "Newsreader", Georgia, serif;
-  --font-sans: var(--font-plex-sans), Inter, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-archivo), "Archivo", system-ui, sans-serif;
+  --font-sans: var(--font-archivo), "Archivo", system-ui, sans-serif;
+  --font-mono: var(--font-jbmono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -125,9 +109,11 @@ a {
 }
 .prose-herald h1 {
   font-family: var(--font-serif);
-  font-weight: 600;
-  font-size: 2rem;
-  line-height: 1.2;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.03em;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  line-height: 0.95;
   margin-bottom: 1rem;
 }
 .prose-herald h2 {
@@ -166,8 +152,9 @@ a {
   overflow-wrap: anywhere;
 }
 .prose-herald pre {
-  background: #1a1416;
-  color: #f6f1ec;
+  background: #141411;
+  color: #f1ece0;
+  border: 1px solid #2b2a25;
   padding: 1rem;
   border-radius: 8px;
   overflow-x: auto;
@@ -203,3 +190,57 @@ a {
 .rc-why { @apply mt-1 block text-sm md:mt-0; }
 .rc-meta { @apply mt-0.5 block font-mono text-xs break-all text-text-2; }
 .rc-pay { @apply mt-1 block text-xs md:mt-0; }
+
+/* Display type: Archivo stretched wide. Every .font-serif heading picks this up. */
+.font-serif {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.font-mono { font-stretch: 100%; }
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.eyebrow b { color: var(--seal); font-weight: 400; }
+.grain {
+  background-image: radial-gradient(rgba(255, 178, 36, 0.06) 1px, transparent 1px);
+  background-size: 4px 4px;
+}
+
+/* Hero set piece: a door left ajar, lamp light through the gap. */
+.door { position: relative; aspect-ratio: 3 / 4.4; width: min(56vw, 240px); perspective: 1400px; }
+@media (min-width: 1024px) { .door { width: min(20vw, 270px); } }
+.door-frame { position: absolute; inset: 0; border: 1px solid var(--divider); background: #ffb224; overflow: hidden; }
+.door-light { position: absolute; inset: 0; background: radial-gradient(120% 90% at 0% 50%, #fff1c9 0%, #ffb224 35%, #b86a00 75%, #4a2a00 100%); }
+.door-leaf {
+  position: absolute; inset: 0; transform-origin: right center; background: #141411;
+  border-left: 1px solid #3a3830;
+  background-image: linear-gradient(90deg, rgba(255,178,36,.10), transparent 18%), repeating-linear-gradient(0deg, transparent 0 46px, rgba(255,255,255,.025) 46px 47px);
+  transform: rotateY(-17deg);
+  animation: door-ajar 6s cubic-bezier(.65,0,.35,1) infinite;
+  box-shadow: -30px 0 60px rgba(0,0,0,.6);
+}
+.door-knob { position: absolute; left: 14%; top: 52%; width: 14px; height: 14px; border-radius: 50%; background: #ffb224; box-shadow: 0 0 18px #ffb224; }
+.door-peep { position: absolute; left: 50%; top: 22%; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%; border: 1px solid #3a3830; background: radial-gradient(circle, #ffb224 0 30%, #141411 32%); }
+.door-tag { position: absolute; right: -1px; bottom: 18px; background: var(--bg); border: 1px solid var(--divider); padding: 6px 10px; }
+@keyframes door-ajar {
+  0%, 18% { transform: rotateY(-17deg); }
+  40%, 70% { transform: rotateY(-30deg); }
+  92%, 100% { transform: rotateY(-17deg); }
+}
+
+.marquee { display: flex; width: max-content; animation: marquee 38s linear infinite; }
+.marquee > * { flex: none; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+.btn-press { transition: transform 120ms ease, background-color 160ms ease; }
+.btn-press:active { transform: translateY(1px) scale(0.98); }
+.btn-press:hover .arrow { transform: translateX(4px); }
+.arrow { display: inline-block; transition: transform 160ms ease; }
+
+.strike { position: relative; display: inline-block; }
+.strike::after { content: ""; position: absolute; left: -4%; right: -4%; top: 55%; height: 0.09em; background: var(--seal); transform: rotate(-3deg); }
