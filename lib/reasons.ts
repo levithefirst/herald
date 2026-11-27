@@ -19,3 +19,23 @@ export function displayReasons(r: { reasons: string[]; checks: { id: string; det
   if (!overlap) return r.reasons;
   return r.reasons.map((x) => (x === PAYMENT_INVALID || x === SETTLE_FAILED ? NONCE_OVERLAP : x));
 }
+
+export const FREE_TIER_REPLAY = "No badge, so the free tier: the title and the first paragraph only. The full article is for the fast lane.";
+export const THROTTLED_REPLAY = "No badge, and the free tier for this hour was used up: a 429 that explains the fast lane.";
+
+type ReplayLike = { verdict: string; checks: { id: string; evidence?: Record<string, unknown> }[] };
+
+/** What a replay row shows as its headline: the demo stranger's rows are free-tier or throttled, not "refused". */
+export function replayKind(r: ReplayLike): "admitted" | "refused" | "free" | "throttled" {
+  const lane = r.checks.find((c) => c.id === "badge")?.evidence?.lane;
+  if (lane === "free") return "free";
+  if (lane === "throttled") return "throttled";
+  return r.verdict === "admitted" ? "admitted" : "refused";
+}
+
+/** For a pass-reuse row: the tx that bought the pass, and its explorer link. */
+export function passBoughtIn(r: { checks: { id: string; evidence?: Record<string, unknown> }[] }): { tx: string; url: string | null } | null {
+  const ev = r.checks.find((c) => c.id === "payment" && c.evidence?.pass === "reused")?.evidence;
+  const tx = typeof ev?.boughtIn === "string" ? ev.boughtIn : null;
+  return tx ? { tx, url: typeof ev?.ccdexplorer === "string" ? ev.ccdexplorer : null } : null;
+}

@@ -171,6 +171,19 @@ async function main() {
     await p.locator("section[aria-labelledby=byo-h]").getByText(/402: pay|REFUSED|ADMITTED/).first().waitFor({ timeout: 30000 });
     await p.close();
   });
+  await check("/door replay: Anonymous shows a run or the counter, Badged shows a tx or the pass-buying tx", async () => {
+    const p = await phone.newPage();
+    await p.goto(BASE + "/door", { waitUntil: "networkidle" });
+    await p.getByLabel("Replay last run").check();
+    await p.getByRole("button", { name: /Anonymous scraper/ }).click();
+    await p.waitForTimeout(800);
+    assert(!(await p.content()).includes("No real run yet"), "Anonymous replay says 'No real run yet'");
+    await p.getByRole("button", { name: /Badged crawler/ }).click();
+    await p.waitForTimeout(800);
+    const html = await p.content();
+    assert(/tx [0-9a-f]{64}/.test(html) || html.includes("Pass bought in tx"), "Badged replay shows no payment hash");
+    await p.close();
+  });
   await check("B-4: /door says only the badged crawler pays", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/door", { waitUntil: "networkidle" });

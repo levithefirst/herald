@@ -7,6 +7,8 @@ import { config } from "@/lib/config";
 import { withJsonErrors } from "@/lib/jsonerrors";
 import { acquireWalletLock, BUSY_MESSAGE } from "@/lib/walletlock";
 import { demoPassKeeper } from "@/lib/demopass";
+import { record } from "@/lib/receipts";
+import { strangerReplayReceipt } from "@/lib/demostranger";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,6 +50,8 @@ async function handlePOST(req: Request) {
       };
       try {
         const r = await visit(visitor, transport, setup, (e) => send({ type: "event", event: e }));
+        // The stranger has no badge, so the door only counts it; write its one replay row here.
+        if (visitor === "stranger") await record(strangerReplayReceipt(r.final, `crawl:${DEMO_SLUG}`), null);
         send({ type: "done", status: r.final.status, lane: r.final.headers["x-herald-lane"] ?? null, body: r.final.body, passReused: r.passReused ?? false, reuse: r.reuse ? { status: r.reuse.status, via: (r.reuse.body as { via?: string }).via ?? null, reasons: (r.reuse.body as { reasons?: string[] }).reasons ?? [] } : null });
       } catch (e) {
         send({ type: "error", message: e instanceof Error ? e.message : "the run failed" });

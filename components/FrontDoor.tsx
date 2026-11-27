@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Check } from "@/lib/badge";
 import { CheckList } from "./CheckList";
-import { displayReasons } from "@/lib/reasons";
+import { displayReasons, passBoughtIn, replayKind } from "@/lib/reasons";
 
 type Row = { at: string; verdict: "admitted" | "refused"; reasons: string[]; checks: Check[]; txHash: string | null; explorerUrl: string | null; source: string };
 type Stats = { admitted: number; refused: number; lastKnockAt: string | null; refusedWithoutBadge?: number; lastWithoutBadgeAt?: string | null };
@@ -104,9 +104,18 @@ export function FrontDoor({ initial }: { initial?: { last?: Record<string, Row |
         </p>
         {row ? (
           <>
-            <p className={`mt-2 font-serif text-4xl font-semibold ${row.verdict === "admitted" ? "text-ok" : "text-no"}`}>{row.verdict === "admitted" ? "ADMITTED" : "REFUSED"}</p>
+            <p className={`mt-2 font-serif text-4xl font-semibold ${replayKind(row) === "admitted" ? "text-ok" : replayKind(row) === "refused" ? "text-no" : "text-warn"}`}>
+              {{ admitted: "ADMITTED", refused: "REFUSED", free: "FREE TIER", throttled: "FREE TIER USED" }[replayKind(row)]}
+            </p>
             {row.reasons.length ? <p className="mt-1">{displayReasons(row).join(" ")}</p> : null}
-            {row.explorerUrl ? (
+            {passBoughtIn(row) ? (
+              <p className="mt-1 text-sm" data-testid="pass-bought">
+                Pass bought in tx{" "}
+                <a href={passBoughtIn(row)!.url ?? row.explorerUrl ?? "#"} target="_blank" rel="noreferrer" className="font-mono">
+                  {passBoughtIn(row)!.tx.slice(0, 8)}…
+                </a>
+              </p>
+            ) : row.explorerUrl ? (
               <p className="mt-1 text-sm">
                 <a href={row.explorerUrl} target="_blank" rel="noreferrer">
                   Payment on CCDExplorer

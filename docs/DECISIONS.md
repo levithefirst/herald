@@ -267,3 +267,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     on the server (`frontDoorData()`, the same functions the APIs use, 1.5 s budget each); if a read runs out, the
     tile says "Loading the last real runs…" or "Loading the live counter…", never an empty state that reads as a
     fact. The smoke compares the raw HTML of both pages with `/api/demo/status` and `/api/demo/last`.
+60. **The Anonymous replay has a real row, and a pass reuse links the tx that bought it.** The demo stranger never
+    reached the paid door (it gets the free-tier teaser in the `herald-door` lane), so lib/door.ts's "one receipt
+    per demo visitor" never ran for it and `/api/demo/last.stranger` was always null. `/api/demo/run` now writes the
+    stranger's replay row itself (`demo:stranger`, verdict refused, the badge check carrying the lane), and replays
+    show it as FREE TIER / FREE TIER USED, not REFUSED. With no row yet, `/door` shows the same counter line as the
+    front page. A pass-reuse replay on `/door` and `/` shows "Pass bought in tx 8f1df1a6…" with the explorer link,
+    from the payment check's `boughtIn`.

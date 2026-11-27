@@ -306,3 +306,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm test:smoke` (raw HTML, no JS) | `/door`: "No model is configured" appears only when `/api/demo/status` says `liveModel: false` (local: no model, so it does); `/`: no "No run on the current door yet" while `/api/demo/last` has runs, and no "Counting…" |
 | `pnpm test:smoke:live` | the same two checks against useherald, where Gemini is configured (Grok Bot, HANDOFF) |
+
+## r3(5), the /door replays (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/door-replays.test.ts`, 3 tests) | a demo stranger run through the real `/api/demo/run` handler writes a `demo:stranger` row and `/api/demo/last?visitor=stranger` is non-null, shown as FREE TIER; a pass-reuse row gives its `boughtIn` tx; the front page renders "Pass bought in tx 8f1df1a6…" with the explorer link |
+| `pnpm test:smoke` (Playwright) | `/door` with Replay ticked: Anonymous never says "No real run yet"; Badged shows a 64-hex tx or "Pass bought in tx" |

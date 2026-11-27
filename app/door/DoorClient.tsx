@@ -1,5 +1,6 @@
 "use client";
 
+import { passBoughtIn, replayKind } from "@/lib/reasons";
 import { RunLabel } from "@/components/RunLabel";
 import { useEffect, useRef, useState } from "react";
 import type { Check } from "@/lib/badge";
@@ -51,6 +52,7 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
   const [status, setStatus] = useState<Status | null>(null);
   const [replay, setReplay] = useState(false);
   const [lastRuns, setLastRuns] = useState<Record<string, ReplayRow | null>>({});
+  const [badgeless, setBadgeless] = useState<{ n: number; at: string | null } | null>(null);
   const verdictRef = useRef<HTMLDivElement>(null);
 
   async function loadStatus() {
@@ -69,6 +71,10 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
 
   useEffect(() => {
     if (!replay) return;
+    fetch("/api/stats", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { refusedWithoutBadge?: number; lastWithoutBadgeAt?: string | null }) => setBadgeless({ n: d.refusedWithoutBadge ?? 0, at: d.lastWithoutBadgeAt ?? null }))
+      .catch(() => undefined);
     fetch("/api/demo/last", { cache: "no-store" })
       .then((r) => r.json())
       .then((d: { last: Record<string, ReplayRow | null> }) => setLastRuns(d.last ?? {}))
@@ -140,7 +146,9 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
   const replayRow = replay && visitor ? lastRuns[visitor] : null;
   const shownChecks = replay ? (replayRow?.checks ?? []) : checks;
   const verdict = replay
-    ? replayRow?.verdict
+    ? replayRow
+      ? replayKind(replayRow)
+      : null
     : done
       ? done.lane === "free"
         ? "free"
@@ -157,6 +165,9 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
   const ccdexplorer = replay ? replayRow?.explorerUrl : done?.body.receipt?.explorer.ccdexplorer;
   const ccdscan = txHash ? `https://testnet.ccdscan.io/?dcount=1&dentity=transaction&dhash=${txHash}` : null;
   const idp = replay ? replayRow?.idpName : (done?.body.receipt?.idpName ?? done?.body.idpName);
+  // A pass reuse has no tx of its own: link the tx that bought the pass.
+  const liveBought = (done?.body.receipt as { boughtIn?: string; explorer?: { ccdexplorer?: string } } | undefined)?.boughtIn;
+  const bought = replay ? (replayRow ? passBoughtIn(replayRow) : null) : liveBought ? { tx: liveBought, url: done?.body.receipt?.explorer?.ccdexplorer ?? null } : null;
 
   return (
     <div className="mt-6">
@@ -229,7 +240,14 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
           ) : verdict === "unavailable" ? (
             <p className="font-serif text-3xl font-semibold text-warn">Door closed</p>
           ) : (
-            <p className="font-serif text-3xl font-semibold text-text-2">{running ? "Checking…" : replay && visitor && !replayRow ? "No real run yet" : "Waiting for a knock"}</p>
+            replay && visitor === "stranger" && !replayRow ? (
+              <>
+                <p className="font-serif text-4xl font-semibold tracking-wide text-warn sm:text-5xl">FREE TIER</p>
+                <p className="mt-2 text-base">{badgeless ? `Turned away to the free tier ${badgeless.n} ${badgeless.n === 1 ? "time" : "times"}${badgeless.at ? `; last at ${new Date(badgeless.at).toUTCString().slice(5, 22)} UTC` : ""}.` : "Loading the live counter…"}</p>
+              </>
+            ) : (
+              <p className="font-serif text-3xl font-semibold text-text-2">{running ? "Checking…" : replay && visitor && !replayRow ? "No real run yet" : "Waiting for a knock"}</p>
+            )
           )}
           {reasons?.length ? <p className="mt-2 text-base">{reasons.join(" ")}</p> : null}
           {verdict === "admitted" ? (
@@ -240,6 +258,18 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
               <p>Who stands behind this agent: a person who proved they&apos;re over 18 with Concordium ID{idp ? ` (Identity Provider: ${idp})` : ""}. Herald never learns who.</p>
               {done?.body.data?.fact ? <p>What it got: {done.body.data.fact}</p> : null}
             </div>
+          ) : null}
+          {!txHash && bought ? (
+            <p className="mt-3 text-sm text-text-2" data-testid="pass-bought">
+              Pass bought in tx{" "}
+              {bought.url ? (
+                <a href={bought.url} target="_blank" rel="noreferrer" className="font-mono">
+                  {bought.tx.slice(0, 8)}…
+                </a>
+              ) : (
+                <span className="font-mono">{bought.tx.slice(0, 8)}…</span>
+              )}
+            </p>
           ) : null}
           {txHash ? (
             <p className="mt-3 font-mono text-xs break-all text-text-2">
