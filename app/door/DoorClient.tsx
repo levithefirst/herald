@@ -40,7 +40,7 @@ type Status = {
 
 type ReplayRow = { at: string; verdict: "admitted" | "refused"; reasons: string[]; checks: Check[]; txHash: string | null; explorerUrl: string | null; idpName: string | null };
 
-export function DoorClient() {
+export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; liveModel: boolean } } = {}) {
   const [visitor, setVisitor] = useState<Visitor | null>(null);
   const [checks, setChecks] = useState<Check[]>([]);
   const [log, setLog] = useState<string[]>([]);
@@ -273,7 +273,7 @@ export function DoorClient() {
           <CheckList checks={shownChecks} running={running} />
         </div>
       </section>
-      <AgentPanel ready={!!status?.agent?.ready} liveModel={!!status?.agent?.liveModel} replay={replay} passLive={!!status?.passes?.llm} price={status?.price} />
+      <AgentPanel ready={!!(status?.agent ?? initialAgent)?.ready} liveModel={!!(status?.agent ?? initialAgent)?.liveModel} replay={replay} passLive={!!status?.passes?.llm} price={status?.price} />
       <ByoBadge />
       {status && !status.receiptsPersisted ? <p className="mt-3 text-xs text-warn">Receipts are kept in memory on this deployment: not persisted.</p> : null}
     </div>

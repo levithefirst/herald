@@ -27,9 +27,10 @@ function ago(iso: string | null, now: number) {
 }
 
 /** The front door on /: the last real run of each visitor, auto-replaying (labelled REPLAY), and a live counter. */
-export function FrontDoor() {
-  const [last, setLast] = useState<Record<string, Row | null>>({});
-  const [stats, setStats] = useState<Stats | null>(null);
+export function FrontDoor({ initial }: { initial?: { last?: Record<string, Row | null>; stats?: Stats } } = {}) {
+  // Server-rendered data when it came back in time; otherwise undefined until the client fetch lands.
+  const [last, setLast] = useState<Record<string, Row | null> | undefined>(initial?.last);
+  const [stats, setStats] = useState<Stats | null>(initial?.stats ?? null);
   const [i, setI] = useState(0);
   const [pinned, setPinned] = useState(false);
   const [now, setNow] = useState<number | null>(null);
@@ -60,7 +61,7 @@ export function FrontDoor() {
   }, [pinned]);
 
   const who = WHO[i]!;
-  const row = last[who.id] ?? null;
+  const row = last?.[who.id] ?? null;
 
   return (
     <section aria-labelledby="front-door-h" className="dark rounded-2xl bg-bg p-4 text-text sm:p-6">
@@ -74,7 +75,7 @@ export function FrontDoor() {
               <span className="text-ok">{stats.admitted} agents admitted</span>, <span className="text-no">{stats.refused} refused</span>, {now ? ago(stats.lastKnockAt, now) : "…"}
             </>
           ) : (
-            "Counting…"
+            "Loading the live counter…"
           )}
         </p>
       </div>
@@ -118,6 +119,8 @@ export function FrontDoor() {
               </div>
             ) : null}
           </>
+        ) : last === undefined ? (
+          <p className="mt-2 text-text-2">Loading the last real runs…</p>
         ) : who.id === "stranger" ? (
           // Badge-less knocks are counted, not written as receipts, so this tile shows the counter.
           <>
@@ -125,7 +128,7 @@ export function FrontDoor() {
             <p className="mt-1" data-testid="badgeless-count">
               {stats
                 ? `Turned away to the free tier ${stats.refusedWithoutBadge ?? 0} ${stats.refusedWithoutBadge === 1 ? "time" : "times"}${stats.lastWithoutBadgeAt ? `; last at ${new Date(stats.lastWithoutBadgeAt).toUTCString().slice(5, 22)} UTC` : ""}.`
-                : "Counting…"}
+                : "Loading the live counter…"}
             </p>
             <p className="mt-1 text-sm text-text-2">No badge, so no receipt: Herald only counts these.</p>
           </>

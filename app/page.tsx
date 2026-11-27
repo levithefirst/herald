@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BadgeChecker } from "@/components/BadgeChecker";
 import { FrontDoor } from "@/components/FrontDoor";
+import { frontDoorData } from "@/lib/firstpaint";
 
 export const dynamic = "force-dynamic";
 
@@ -45,14 +46,14 @@ const STEPS = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
   return (
     <>
       <SiteHeader />
       <main id="main" className="mx-auto max-w-5xl px-4">
         <h1 className="sr-only">Herald, the doorman for AI agents</h1>
         <div className="pt-6 sm:pt-10">
-          <FrontDoor />
+          <FrontDoor initial={await frontDoorData()} />
         </div>
         <section className="pt-12 pb-12 sm:pt-16">
           {/* eslint-disable-next-line @next/next/no-img-element */}

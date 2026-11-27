@@ -299,3 +299,10 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `npm view herald-door` | `0.1.0`, `latest`, created 2026-11-27T07:12:37Z |
 | `pnpm lint:copy` | new rule: the stale npm claim (`STALE` in scripts/lint-copy.ts) fails in any tracked text file outside `docs/FIX_PROMPT*.md` (checked by adding a scratch file with the phrase: it failed) |
 | `pnpm test` (`test/lint-copy.test.ts`) | the stale-claim matcher, any case |
+
+## r3(4), first paint matches the live status (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test:smoke` (raw HTML, no JS) | `/door`: "No model is configured" appears only when `/api/demo/status` says `liveModel: false` (local: no model, so it does); `/`: no "No run on the current door yet" while `/api/demo/last` has runs, and no "Counting…" |
+| `pnpm test:smoke:live` | the same two checks against useherald, where Gemini is configured (Grok Bot, HANDOFF) |

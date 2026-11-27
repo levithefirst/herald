@@ -260,3 +260,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     the stale npm claim (the phrase in `STALE`, scripts/lint-copy.ts) in any tracked file outside `docs/FIX_PROMPT*.md`. The video link has a `<!-- VIDEO_URL -->` marker
     so levithefirst only pastes it. `repository`, `homepage` and `bugs` are in `packages/door/package.json` and ship
     with the next approved version; nothing was published.
+59. **The first paint can't contradict the live state.** `/door` was prerendered with `liveModel: false`, so its
+    HTML said "No model is configured" on a deployment with Gemini set, and `/` shipped "Counting…" and "No run on
+    the current door yet" until the client fetched. Now `/door` renders per request and gets the agent's ready and
+    live-model state from env on the server (`agentStatus()`, no network). `/` reads the last runs and the counter
+    on the server (`frontDoorData()`, the same functions the APIs use, 1.5 s budget each); if a read runs out, the
+    tile says "Loading the last real runs…" or "Loading the live counter…", never an empty state that reads as a
+    fact. The smoke compares the raw HTML of both pages with `/api/demo/status` and `/api/demo/last`.

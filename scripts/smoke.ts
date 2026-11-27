@@ -118,6 +118,18 @@ async function main() {
     const after = (await getJson("/api/stats")).body as { refusedWithoutBadge: number };
     assert(after.refusedWithoutBadge >= before.refusedWithoutBadge + 2, `${before.refusedWithoutBadge} -> ${after.refusedWithoutBadge}`);
   });
+  await check("first paint: /door's raw HTML agrees with /api/demo/status about the model", async () => {
+    const html = await (await fetch(`${BASE}/door`)).text();
+    const st = (await getJson("/api/demo/status")).body as { agent?: { liveModel?: boolean } };
+    if (st.agent?.liveModel) assert(!html.includes("No model is configured"), "HTML says no model, status says liveModel: true");
+    else assert(html.includes("No model is configured"), "HTML claims a model, status says none");
+  });
+  await check("first paint: /'s raw HTML shows the real last run, not an empty state", async () => {
+    const html = await (await fetch(`${BASE}/`)).text();
+    const last = (await getJson("/api/demo/last")).body as { last: Record<string, unknown> };
+    if (Object.values(last.last).some((r) => r)) assert(!html.includes("No run on the current door yet"), "HTML says no run, /api/demo/last has runs");
+    assert(!html.includes("Counting…"), "HTML still says Counting…");
+  });
   await check("/api/stats and /api/mcp answer without errors", async () => {
     const s = await getJson("/api/stats");
     assert(s.status === 200, `stats ${s.status}`);
