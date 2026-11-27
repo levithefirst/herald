@@ -147,6 +147,19 @@ async function main() {
     assert(!(await p.content()).includes("Accounts (Grok Bot)"), "old heading still there");
     await p.close();
   });
+  await check("/prove/<badge> renders and, with no wallet, shows the install link and the CLI fallback", async () => {
+    const p = await phone.newPage();
+    await p.goto(BASE + "/prove/" + BADGE, { waitUntil: "networkidle" });
+    await p.getByRole("heading", { name: "Prove it" }).waitFor({ timeout: 5000 });
+    assert((await p.content()).includes("birthday is not shown"), "explanation missing");
+    await p.getByRole("button", { name: /Prove with Concordium Browser Wallet/ }).click();
+    await p.getByText("can't find the Concordium Browser Wallet").waitFor({ timeout: 8000 });
+    assert(await p.getByRole("link", { name: "Chrome Web Store" }).isVisible(), "install link missing");
+    assert((await p.content()).includes("pnpm id:attest"), "CLI fallback missing");
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert(over <= 0, `overflow ${over}px`);
+    await p.close();
+  });
   await browser.close();
   console.log(failed ? `\n${failed} smoke check(s) failed` : "\nall smoke checks passed");
   process.exit(failed ? 1 : 0);

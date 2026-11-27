@@ -189,3 +189,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm test` (`test/llm-providers.test.ts`), real local HTTP server speaking OpenAI-compatible chat | Ollama-style run: read_index → quote → pay_and_read → summary, LIVE with the configured label, one payment; 402 and 401 providers fall back to SCRIPTED before paying; 503 "high demand" retried once then LIVE; a model calling a non-existent tool twice ends "the model got lost" without paying; env parsing (google then mistral, nothing configured, openai-compatible without a base URL is skipped) |
 | `pnpm agent:llm` with Ollama `qwen2.5:3b` on the box | Grok Bot (HANDOFF); prints the provider label it actually used |
+
+## r2(6), prove it with the Concordium Browser Wallet (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/idlegacy.test.ts`, 11 tests) on `test/fixtures/legacy-vp-visitor-badged.json` | fixture parses (one account credential, dob range, no value revealed); challenge derived from nonce and badge; a bound proof is stored as `web3id-v0`; refused: fixed test challenge, proof made for another badge, wrong owner, expired nonce, unknown nonce, reused nonce, failed chain check (nothing stored) |
+| `pnpm test:smoke` (Playwright, 390 px) | `/prove/<badge>` renders the two-line explanation; clicking the button with no wallet shows the Chrome Web Store link and the `pnpm id:attest` fallback; no horizontal scroll |
+| A real wallet proof on `https://useherald.vercel.app/prove/<badge>` | Grok Bot or levithefirst with the Browser Wallet (HANDOFF); the verify step needs gRPC, so Vercel only |

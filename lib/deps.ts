@@ -6,6 +6,7 @@ import { createIdpSource, createPersonSource, type IdentitySource } from "./iden
 import { defaultCardFetcher, type BadgeDeps } from "./badge";
 import { idStore } from "./idstore";
 import { parsePresentation, verifyOnChain } from "./idproof";
+import { isLegacyPresentation, parseLegacy, verifyLegacyOnChain } from "./idlegacy";
 
 let identity: IdentitySource | undefined;
 
@@ -14,8 +15,10 @@ export function personSource(): IdentitySource {
     getAttestation: (b) => idStore().getAttestation(b),
     reverify: async (a) => {
       try {
-        const { vp } = parsePresentation(a.presentation);
-        const r = await verifyOnChain(vp, grpc());
+        const r =
+          a.format === "web3id-v0" || isLegacyPresentation(a.presentation)
+            ? await verifyLegacyOnChain(parseLegacy(a.presentation).vp, grpc())
+            : await verifyOnChain(parsePresentation(a.presentation).vp, grpc());
         // An unreachable node is "unknown", not "invalid".
         if (!r.ok && /UNAVAILABLE|ECONNRESET|connect|timeout|deadline/i.test(r.error)) return null;
         return r.ok;
@@ -38,6 +41,8 @@ import { blockFacts, ownerCredentialIds } from "./idproof";
 import { parseBadge, isTrusted } from "./badge";
 
 /** Real dependencies for /api/id/*: registry for the owner, gRPC for credentials, block and verification. */
+const idp = createIdpSource(() => grpc());
+
 export function attestDeps(): AttestDeps {
   return {
     store: idStore(),
@@ -54,5 +59,10 @@ export function attestDeps(): AttestDeps {
     ownerCredIds: (owner) => ownerCredentialIds(grpc(), owner),
     blockFacts: (h) => blockFacts(grpc(), h),
     verify: (vp) => verifyOnChain(vp, grpc()),
+    verifyLegacy: (vp) => verifyLegacyOnChain(vp, grpc()),
+    issuers: async (owner) => {
+      const r = await idp.lookup(owner).catch(() => null);
+      return r?.status === "pass" ? r.idpIds : null;
+    },
   };
 }

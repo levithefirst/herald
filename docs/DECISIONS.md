@@ -146,3 +146,11 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     first call gets one retry after 2 s; SCRIPTED only when every provider fails before answering. Small models get a
     two-line system prompt, tiny zod-validated tool schemas, a 6-step cap, and the run ends ("the model got lost")
     without paying if the model calls a wrong tool twice.
+44. **Browser Wallet proofs bind the badge through the challenge.** The wallet's `requestVerifiablePresentation` makes
+    the legacy web3-id format, which has only a 32-byte challenge (no ResourceID, no BlockHash). Herald sets the
+    challenge to `sha256(nonce || "badge:" || badge)` with a single-use nonce it issued for that badge, and the page
+    sends the nonce back with the proof. Freshness comes from the 10-minute nonce. The credId in the credential DID
+    must be on the owner's account. On Vercel the proof is checked with `getPublicData` plus `verifyPresentation` at
+    the last finalized block, and that block is stored. Rows carry `format` (`web3id-v0` or `vp-v1`), and the per-visit
+    re-check uses the matching verifier. `/prove/<badge>` never blocks without a wallet: it shows the install link and
+    the `pnpm id:attest` fallback.

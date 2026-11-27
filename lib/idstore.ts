@@ -23,6 +23,8 @@ export interface Attestation {
   presentation: unknown;
   anchorTx: string | null;
   expiresAt: string;
+  /** "vp-v1" (CLI, VerifiablePresentationV1) or "web3id-v0" (Concordium Browser Wallet). Older rows are vp-v1. */
+  format?: "web3id-v0" | "vp-v1";
 }
 
 export interface IdStore {
@@ -70,6 +72,7 @@ class NeonIdStore implements IdStore {
       await q`create table if not exists herald_id_attestations (
         badge text primary key, owner_account text not null, statement text not null, verified_at timestamptz not null,
         block_hash text not null, presentation_json jsonb not null, anchor_tx text, expires_at timestamptz not null)`;
+      await q`alter table herald_id_attestations add column if not exists format text not null default 'vp-v1'`;
     });
     return q;
   }
@@ -93,10 +96,10 @@ class NeonIdStore implements IdStore {
   }
   async saveAttestation(a: Attestation) {
     const q = await this.db();
-    await q`insert into herald_id_attestations (badge, owner_account, statement, verified_at, block_hash, presentation_json, anchor_tx, expires_at)
-      values (${a.badge}, ${a.ownerAccount}, ${a.statement}, ${a.verifiedAt}, ${a.blockHash}, ${JSON.stringify(a.presentation)}, ${a.anchorTx}, ${a.expiresAt})
+    await q`insert into herald_id_attestations (badge, owner_account, statement, verified_at, block_hash, presentation_json, anchor_tx, expires_at, format)
+      values (${a.badge}, ${a.ownerAccount}, ${a.statement}, ${a.verifiedAt}, ${a.blockHash}, ${JSON.stringify(a.presentation)}, ${a.anchorTx}, ${a.expiresAt}, ${a.format ?? "vp-v1"})
       on conflict (badge) do update set owner_account = excluded.owner_account, statement = excluded.statement, verified_at = excluded.verified_at,
-        block_hash = excluded.block_hash, presentation_json = excluded.presentation_json, anchor_tx = excluded.anchor_tx, expires_at = excluded.expires_at`;
+        block_hash = excluded.block_hash, presentation_json = excluded.presentation_json, anchor_tx = excluded.anchor_tx, expires_at = excluded.expires_at, format = excluded.format`;
   }
   async getAttestation(b: string) {
     const q = await this.db();
@@ -111,6 +114,7 @@ class NeonIdStore implements IdStore {
       presentation: r.presentation_json,
       anchorTx: (r.anchor_tx as string) ?? null,
       expiresAt: new Date(r.expires_at as string).toISOString(),
+      format: r.format === "web3id-v0" ? ("web3id-v0" as const) : ("vp-v1" as const),
     };
   }
 }

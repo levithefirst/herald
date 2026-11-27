@@ -66,6 +66,11 @@ export function BadgeChecker({ example }: { example?: string }) {
             <div className="mt-4">
               <CheckList checks={result.checks} steps={ALL_STEPS.slice(0, FREE_STEPS)} compact />
             </div>
+            {result.checks.some((c) => c.id === "person" && c.status === "fail") ? (
+              <p className="mt-3 text-sm">
+                Own this badge? <a href={`/prove/${encodeURIComponent(badge.trim())}`}>Prove a person stands behind it</a> with your Concordium Browser Wallet.
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>
