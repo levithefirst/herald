@@ -8,6 +8,9 @@ export function SiteFooter() {
           <p>
             Built by <span className="text-text">levithefirst</span> for the Concordium Trusted Agents Hackathon. Testnet only.
           </p>
+          <p className="mt-1">
+            <a href="/go-live">Going live: the plan to mainnet</a>
+          </p>
           {repo ? (
             <p className="mt-1">
               <a href={repo}>Source on GitHub</a> · MIT licence

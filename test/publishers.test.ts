@@ -124,7 +124,10 @@ describe("publisher reverse-proxy door", () => {
 describe("HERALD_PUBLISHERS", () => {
   it("the Dispatch is always an entry, served in-process", () => {
     const l = parsePublishers(undefined);
-    expect(l.map((p) => [p.id, p.origin])).toEqual([[DISPATCH_ID, "internal:dispatch"]]);
+    expect(l.map((p) => [p.id, p.origin, p.asset])).toEqual([
+      [DISPATCH_ID, "internal:dispatch", "CCD"],
+      ["dispatch-eurr", "internal:dispatch", "EURR"],
+    ]);
     expect(publisherResource(l[0]!, ["payer-binding"])?.name).toBe("crawl:payer-binding");
     expect(publisherResource(l[0]!, ["no-such-post"])).toBeNull();
   });
@@ -140,10 +143,10 @@ describe("HERALD_PUBLISHERS", () => {
       ]),
       (m) => warns.push(m),
     );
-    expect(l.map((p) => p.id)).toEqual(["dispatch", "acme"]);
-    expect(l[1]).toMatchObject({ price: "5000000", mode: "log-only", freeTier: 3, asset: "CCD" });
+    expect(l.map((p) => p.id)).toEqual(["dispatch", "dispatch-eurr", "acme"]);
+    expect(l[2]).toMatchObject({ price: "5000000", mode: "log-only", freeTier: 3, asset: "CCD" });
     expect(warns).toHaveLength(3);
-    expect(parsePublishers("not json", () => {}).map((p) => p.id)).toEqual(["dispatch"]);
+    expect(parsePublishers("not json", () => {}).map((p) => p.id)).toEqual(["dispatch", "dispatch-eurr"]);
   });
 });
 

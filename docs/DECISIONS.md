@@ -171,3 +171,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     built-in entry, served in-process so its articles have no open origin. For a server that doesn't run Herald,
     `remoteCheckEngine()` in the package runs the free checks through the public `/api/check`, enough for log-only.
     No third-party entry is configured; that needs levithefirst's OK.
+47. **The path to production is a page built from the doc, and EURR is a labelled quote.** `/go-live` renders
+    `docs/GO-LIVE.md` from a file generated at build time (the same step as the articles), and a test checks
+    they're byte for byte the same, so the two can't drift. The dated milestones say they're plans; the only fact in
+    the table is today's state (no users, no partners). The EURR door is the built-in publisher `dispatch-eurr` on
+    the Dispatch's articles: the real door code returns a real x402 402 priced in EURR with the banner, and while
+    `HERALD_EURR_ENABLED` isn't `true` any payment or pass header is refused before the engine runs, so it can't
+    settle. It has its own resource family (`p.dispatch-eurr:`), so a CCD pass can't be used on it.

@@ -28,7 +28,33 @@ const Entry = z.object({
   asset: z.string().regex(/^[A-Za-z0-9.-]{1,32}$/).default("CCD"),
 });
 
-export type Publisher = z.output<typeof Entry>;
+export type Publisher = z.output<typeof Entry> & {
+  /** Built-in entries only: a banner, and the door never takes a payment (402 quote only). */
+  quoteOnly?: string;
+};
+
+export const EURR_ID = "dispatch-eurr";
+export const EURR_BANNER = "Quote only: Concordium hasn't issued testnet EURR to Herald yet.";
+
+export function eurrEnabled(env: Record<string, string | undefined> = process.env) {
+  return env.HERALD_EURR_ENABLED === "true";
+}
+
+/** The Dispatch priced in EURR (6 decimals). Until HERALD_EURR_ENABLED=true it returns a real 402 and never settles. */
+export function eurrEntry(env: Record<string, string | undefined> = process.env): Publisher {
+  const price = /^\d{1,15}$/.test(env.HERALD_EURR_PRICE_ATOMIC ?? "") ? env.HERALD_EURR_PRICE_ATOMIC! : "100000";
+  return {
+    id: EURR_ID,
+    name: "The Herald Dispatch (priced in EURR)",
+    origin: "internal:dispatch",
+    payTo: publisherPayTo(),
+    price,
+    mode: "enforce",
+    freeTier: 0,
+    asset: "EURR",
+    ...(eurrEnabled(env) ? {} : { quoteOnly: EURR_BANNER }),
+  };
+}
 
 /** An origin must be internal:<name> or https (http only for localhost, for tests and a local dev box). */
 export function validOrigin(o: string): boolean {
@@ -75,6 +101,7 @@ export function parsePublishers(raw: string | undefined, warn: (m: string) => vo
       out.push(p.data);
     }
   }
+  if (!out.some((p) => p.id === EURR_ID)) out.unshift(eurrEntry());
   if (!out.some((p) => p.id === DISPATCH_ID)) out.unshift(dispatchEntry());
   return out;
 }
@@ -127,7 +154,10 @@ export async function fetchOrigin(p: Publisher, url: URL, fetchImpl: FetchLike =
 export function publisherResource(p: Publisher, path: string[], search = "", fetchImpl: FetchLike = fetch): Resource | null {
   if (p.origin === "internal:dispatch") {
     const a = path.length === 1 ? article(path[0]!) : null;
-    return a ? articleResource(a) : null;
+    if (!a) return null;
+    const r = articleResource(a);
+    // Other entries on the same articles (the EURR door) get their own resource family, so passes don't cross.
+    return p.id === DISPATCH_ID ? r : { ...r, name: `p.${p.id}:${a.slug}`, description: `${p.name}: "${a.title}"` };
   }
   if (p.origin.startsWith("internal:")) return null;
   const url = originUrl(p.origin, path, search);
@@ -162,4 +192,27 @@ export function publisherDoor(p: Publisher, engine: DoorEngine, opts: { counter?
     onDecision: opts.onDecision ?? ((d) => countPublisherDecision(p, d)),
     source: `publisher:${p.id}`,
   });
+}
+
+const PAYMENT_HEADERS = ["payment-signature", "x-payment", "x-herald-pass"];
+
+/**
+ * One request to a publisher door, as a Response. A quote-only entry answers with the real 402 plus a banner,
+ * and refuses any payment or pass before the engine sees it, so it can never settle.
+ */
+export async function handlePublisherRequest(req: Request, p: Publisher, engine: DoorEngine, path: string[], fetchImpl: FetchLike = fetch): Promise<Response> {
+  const cors = { "access-control-allow-origin": "*", "access-control-expose-headers": "PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-Herald-Lane, X-Herald-Pass, X-Herald-Quote-Only, Retry-After" };
+  if (p.quoteOnly && PAYMENT_HEADERS.some((h) => req.headers.has(h))) {
+    return Response.json(
+      { error: "quote_only", banner: p.quoteOnly, message: `${p.quoteOnly} This door only quotes a price; it won't take a payment.` },
+      { status: 403, headers: { ...cors, "x-herald-quote-only": "true" } },
+    );
+  }
+  const search = new URL(req.url).search;
+  const res = await publisherDoor(p, engine).next(async () => publisherResource(p, path, search, fetchImpl))(req, {});
+  if (!p.quoteOnly) return res;
+  const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  const headers = new Headers(res.headers);
+  headers.set("x-herald-quote-only", "true");
+  return Response.json({ banner: p.quoteOnly, quoteOnly: true, ...body }, { status: res.status, headers });
 }

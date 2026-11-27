@@ -102,6 +102,13 @@ async function main() {
     const n = await fetch(`${BASE}/api/p/nobody/x`);
     assert(n.status === 404 && (await n.json()).error === "unknown_publisher", "unknown publisher not a JSON 404");
   });
+  await check("EURR door: quote-only banner on the 402 path, and a payment is refused before the facilitator", async () => {
+    const q = await fetch(`${BASE}/api/p/dispatch-eurr/payer-binding`, { headers: { "x-agent-badge": BADGE } });
+    const qj = (await q.json()) as { banner?: string };
+    assert(q.headers.get("x-herald-quote-only") === "true" && /Quote only/.test(qj.banner ?? ""), `no banner (${q.status})`);
+    const p = await fetch(`${BASE}/api/p/dispatch-eurr/payer-binding`, { headers: { "x-agent-badge": BADGE, "payment-signature": "e30=" } });
+    assert(p.status === 403 && (await p.json()).error === "quote_only", `payment not refused (${p.status})`);
+  });
   await check("/api/stats and /api/mcp answer without errors", async () => {
     const s = await getJson("/api/stats");
     assert(s.status === 200, `stats ${s.status}`);
@@ -154,6 +161,16 @@ async function main() {
     await p.goto(BASE + "/agents", { waitUntil: "networkidle" });
     await p.getByRole("heading", { name: "0. Accounts", exact: true }).waitFor({ timeout: 5000 });
     assert(!(await p.content()).includes("Accounts (Grok Bot)"), "old heading still there");
+    await p.close();
+  });
+  await check("/go-live renders the dated plan from docs/GO-LIVE.md at 390 px", async () => {
+    const p = await phone.newPage();
+    await p.goto(BASE + "/go-live", { waitUntil: "networkidle" });
+    await p.getByRole("heading", { name: "Going live", level: 1 }).waitFor({ timeout: 5000 });
+    const html = await p.content();
+    assert(html.includes("31 Jan 2027") && html.includes("First partner slot: open"), "milestones missing");
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert(over <= 0, `overflow ${over}px`);
     await p.close();
   });
   await check("/prove/<badge> renders and, with no wallet, shows the install link and the CLI fallback", async () => {

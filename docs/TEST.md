@@ -213,3 +213,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm test` (`test/publishers.test.ts`, 10 tests, a real local HTTP origin) | admitted request is forwarded and the origin's body returned; refused, unpaid (402) and unbadged requests never hit the origin; each publisher is asked to pay its own payTo at its own price, receipts say `publisher:<id>`; log-only never blocks (bad badge and no badge both served, `x-herald-would` says what would have happened); free-tier teaser cut from the origin, then a 429 that doesn't reach it; a 404 or dead origin after payment is an error body; `..` and encoded slashes can't leave the origin; `HERALD_PUBLISHERS` parsing (Dispatch always present, bad origins, duplicates and bad payTo skipped with a warning); `remoteCheckEngine` in log-only records pass / refuse / unknown and never blocks |
 | `pnpm lint:copy` | now also covers `content/articles/*.md` (22 files) |
 | `pnpm typecheck:door` | compiles `packages/door/examples/express-outside.ts` |
+
+## r2(9), going live, and the EURR quote door (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/eurr-door.test.ts`, 3 tests, the real door with a local facilitator) | the 402's `PAYMENT-REQUIRED` asks for `EURR`, `100000` atomic units, to the publisher's payTo on the testnet network, with the banner and `X-Herald-Quote-Only`; a signed payment and a pass are both refused with `quote_only` and the facilitator's settle count stays 0; with `HERALD_EURR_ENABLED=true` and a custom price the same door settles once under `p.dispatch-eurr:` |
+| `pnpm test` (`test/golive.test.ts`, 3 tests) | `/go-live` source equals `docs/GO-LIVE.md`; milestones from 27 Nov 2026 to 31 Jan 2027 written as plans, partner slot open, price, abuse and grants sections present; the renderer doesn't pass HTML or `javascript:` links through |
+| `pnpm test:smoke` | `/go-live` at 390 px with no sideways scroll; the EURR door shows the banner and refuses a payment header |

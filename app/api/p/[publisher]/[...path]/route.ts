@@ -1,4 +1,4 @@
-import { publisher, publisherDoor, publisherResource } from "@/lib/publishers";
+import { handlePublisherRequest, publisher } from "@/lib/publishers";
 import { heraldEngine } from "@/lib/engine";
 import { config } from "@/lib/config";
 import { apiLimit, limited } from "@/lib/ratelimit";
@@ -18,9 +18,8 @@ async function handleGET(req: Request, ctx: Ctx) {
   const { publisher: id, path } = await ctx.params;
   const p = publisher(id);
   if (!p) return Response.json({ error: "unknown_publisher", message: "No publisher with that id behind this door." }, { status: 404, headers: { "access-control-allow-origin": "*" } });
-  if (!p.payTo && p.mode === "enforce" && p.id !== "dispatch") return Response.json({ error: "unavailable", message: "This publisher has no payTo set, so the door is closed." }, { status: 503 });
-  const search = new URL(req.url).search;
-  return publisherDoor(p, heraldEngine()).next(async () => publisherResource(p, path, search))(req, ctx);
+  if (!p.payTo && p.mode === "enforce" && p.origin !== "internal:dispatch") return Response.json({ error: "unavailable", message: "This publisher has no payTo set, so the door is closed." }, { status: 503 });
+  return handlePublisherRequest(req, p, heraldEngine(), path);
 }
 
 export const GET = withJsonErrors(handleGET, "/api/p/[publisher]/[...path]");

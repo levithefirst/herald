@@ -1,6 +1,26 @@
 # Going live
 
-Herald runs on Concordium testnet today. This is what it takes to run it for real, and what I'd measure. No traction is claimed here because there isn't any yet.
+Herald runs on Concordium testnet today. This is what it takes to run it for real, and what I'd measure. No traction is claimed here because there isn't any yet. Everything dated below is a plan, not something that has happened.
+
+## 0. The plan, 27 November 2026 to 31 January 2027
+
+| By | Plan |
+|---|---|
+| 27 Nov 2026 | Today: the door runs on Concordium testnet at useherald.vercel.app. No users, no partners. |
+| 8 Dec 2026 | A Concordium Browser Wallet proof checked end to end on testnet, the existing attestations anchored on chain, the herald-door package installable from a tarball. |
+| 18 Dec 2026 | Read the mainnet registry addresses from `contract_info` with `network: mainnet` and check them against the ones in Concordium's docs (`<10082,0>` and `<10081,0>`). Mainnet config written behind a flag that stays off. |
+| 31 Dec 2026 | Register a company, which the grants programme needs. Run the ops checklist below against testnet. |
+| 15 Jan 2027 | Fund a mainnet sponsor account for 5,000 sponsored admissions: about €65 at the euro-pegged fee (635 energy at 1/50,000 € each is about €0.013 an admission), in CCD at that day's rate. |
+| 31 Jan 2027 | One paid admission on mainnet at a tiny price, then a grant application with three milestones. First partner slot: open. |
+
+### Ops checklist before mainnet
+
+- Sponsor balance alert below a threshold (the balance is already on `/api/health`), topped up from revenue.
+- Keys only in the host's secret store; no key ever in the repo, a log or a chat.
+- Rotate `HERALD_PASS_SECRET` and the admin token; check that old passes stop working.
+- Database backups on, and a restore tried once.
+- Rate limits and the demo caps reviewed for mainnet prices.
+- An incident note: how to switch the door to log-only in one env change, and who to tell.
 
 ## 1. The mainnet switch
 
@@ -39,7 +59,7 @@ Herald's facilitator sponsors every payment, so paying agents need no CCD for fe
 
 ## 4. Pricing in stablecoins
 
-The stablecoin path is built: `HERALD_PRICE_ASSET=EURR` (or `USDR`) with `HERALD_PRICE_ATOMIC` makes the door's 402 ask for that protocol-level token, and `@x402/concordium` reads its decimals from chain on the paying side. A unit test checks the EURR 402. The live demo stays in CCD because testnet EURR has no public faucet; Concordium issues it on request. Once a Herald account holds test EURR, the switch is one env var, no code change.
+The stablecoin path is built: `HERALD_PRICE_ASSET=EURR` (or `USDR`) with `HERALD_PRICE_ATOMIC` makes the door's 402 ask for that protocol-level token, and `@x402/concordium` reads its decimals from chain on the paying side. A unit test checks the EURR 402. The live demo stays in CCD because testnet EURR has no public faucet; Concordium issues it on request. Meanwhile `/api/p/dispatch-eurr/<slug>` is a labelled EURR door: it returns a real x402 402 priced in EURR with the banner "Quote only: Concordium hasn't issued testnet EURR to Herald yet", and it refuses any payment until `HERALD_EURR_ENABLED=true`. Once a Herald account holds test EURR, that's the one switch. If Concordium issues Herald its own test token instead (metadata at `/plt/htusd.json`, HTUSD, no value), the same door can price in it.
 
 ## 5. How people would actually use it
 
