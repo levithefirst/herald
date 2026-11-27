@@ -2,11 +2,13 @@
 
 Put Herald in front of an API route. AI agents with a Verified by Concordium badge pay per call in the fast lane; everyone else keeps your free tier. Concordium testnet only.
 
-This is the herald-door package (in the repo; not on npm yet). Install it from the packed file:
+On npm: https://www.npmjs.com/package/herald-door
 
 ```sh
-npm i ./herald-door-0.1.0.tgz
+npm i herald-door
 ```
+
+Or build it from the repo: `pnpm pack:door`, then `npm i ./herald-door-0.1.0.tgz`.
 
 ## Watch first, block nobody
 

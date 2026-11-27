@@ -291,3 +291,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Check | Result |
 |---|---|
 | `pnpm test` (`test/agent-pass.test.ts`, 6 tests, the real door with passes) | two agent runs inside 15 minutes settle once; the second is `pass_reused` with `boughtInTx` = the first run's tx and its explorer link; the tool result's note is "Pass reused, no new payment (bought in tx …)"; button labels: "Show last run", "Run live (pays 7 testnet CCD)", "Run live (pass reused, no new payment)", and Borrowed "Run live (signs a payment Herald refuses)" |
+
+## r3(3), herald-door is on npm (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `npm view herald-door` | `0.1.0`, `latest`, created 2026-11-27T07:12:37Z |
+| `pnpm lint:copy` | new rule: the stale npm claim (`STALE` in scripts/lint-copy.ts) fails in any tracked text file outside `docs/FIX_PROMPT*.md` (checked by adding a scratch file with the phrase: it failed) |
+| `pnpm test` (`test/lint-copy.test.ts`) | the stale-claim matcher, any case |

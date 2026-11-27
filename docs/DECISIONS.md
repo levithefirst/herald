@@ -184,7 +184,8 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     them for `dist/` (ESM plus `.d.ts`) when packing, and `files` ships only `dist` and the README. There's no
     publish script anywhere. `pnpm check:door-tarball` (also in CI) packs it, runs `npm i ./herald-door-0.1.0.tgz` in
     `packages/door/examples`, compiles the examples against the installed types and imports it in Node. Copy says
-    "the herald-door package (in the repo; not on npm yet)" until levithefirst approves an npm publish.
+    "the herald-door package (in the repo; not npm-published yet)" until levithefirst approves an npm publish.
+    (Retired 27 Nov 2026, see #58.)
 49. **Badge-less refusals are counted once, and a failed count says so.** Badge-less 403s on `/api/door/<resource>`
     and the publisher doors are counted by the engine (`herald_counters`, lane `refused`, verdict `no_badge`); the
     Dispatch's badge-less 429s are counted by its door hook. The door hooks now skip badge-less 403s, which the engine
@@ -253,3 +254,9 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     with Replay unticked, the Badged tile and the agent button read "Run live (pays 7 testnet CCD)", or "Run live
     (pass reused, no new payment)" when `/api/demo/status` reports a live pass. The Borrowed tile reads "Run live
     (signs a payment Herald refuses)" rather than "pays", because its payment is always refused and no money moves.
+58. **herald-door is on npm, so the copy says so (27 Nov 2026).** levithefirst published `herald-door@0.1.0`
+    (`latest`, 27 Nov 2026). The copy rule in #48 ("in the repo; not npm-published yet") is retired: `npm i herald-door`
+    and the npm link are the primary install everywhere, the tarball is the fallback. `pnpm lint:copy` now fails on
+    the stale npm claim (the phrase in `STALE`, scripts/lint-copy.ts) in any tracked file outside `docs/FIX_PROMPT*.md`. The video link has a `<!-- VIDEO_URL -->` marker
+    so levithefirst only pastes it. `repository`, `homepage` and `bugs` are in `packages/door/package.json` and ship
+    with the next approved version; nothing was published.

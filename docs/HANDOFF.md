@@ -110,6 +110,8 @@ The pinned cards live at the branch preview alias `herald-git-ccr-fa6a4ebd-3qac2
 
 1. Approve one public exception: the Vercel preview that hosts `/.well-known/agent-card.json` and `/cards/*` needs Deployment Protection off (or a public alias) so the registry can fetch and hash the cards. Nothing else goes public.
 2. Review the copy in `docs/ENCODE-COPY.md` and `docs/X-POST.md` (both first person, both drafts).
+3. The demo video link: in `README.md`, replace the text between `<!-- VIDEO_URL -->` and `<!-- /VIDEO_URL -->` with the link (one line, nothing else changes).
+4. `packages/door/package.json` now has `repository`, `homepage` and `bugs`. They ship only with the next npm version you approve; 0.1.0 on npm stays as it is.
 
 ## Placeholder assets still to replace
 

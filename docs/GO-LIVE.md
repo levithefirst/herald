@@ -68,7 +68,7 @@ The stablecoin path is built: `HERALD_PRICE_ASSET=EURR` (or `USDR`) with `HERALD
 
 ## 5. How people would actually use it
 
-1. **Middleware package herald-door** (in the repo; not on npm yet) for Next.js, Express and Hono: one line in front of a route, calling `/api/check` (free) or running the full door (paid).
+1. **Middleware package [herald-door](https://www.npmjs.com/package/herald-door)** (0.1.0 on npm, `npm i herald-door`) for Next.js, Express and Hono: one line in front of a route, calling `/api/check` (free) or running the full door (paid).
 2. **An MCP server that wraps any tool**: an MCP tool call goes through the door first, so a tool owner can require a badge and a payment per call.
 3. **An A2A gateway**: Herald sits in front of an A2A agent and checks the calling agent's card and badge before forwarding.
 

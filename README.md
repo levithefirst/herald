@@ -10,7 +10,7 @@ Built on Concordium testnet for the [Concordium Trusted Agents Hackathon](https:
 
 ## See it
 
-1. **The video** (under 3 minutes): _link goes here once levithefirst uploads it_.
+1. **The video** (under 3 minutes): <!-- VIDEO_URL -->_coming soon_<!-- /VIDEO_URL -->.
 2. **The front door:** [useherald.vercel.app](https://useherald.vercel.app/) opens on the live door, with the last real run of each visitor replaying and a live counter.
 3. **Run it yourself:** [useherald.vercel.app/door](https://useherald.vercel.app/door). Press the buttons; no wallet needed. Only the Badged crawler pays.
 
@@ -87,14 +87,13 @@ curl https://useherald.vercel.app/api/check/<badge>
 # 200 {"verdict":"pass", "idpName": "...", "checks": [...]}   or   403 {"verdict":"refused","reasons":[...]}
 ```
 
-Or put the whole door in front of a route with the herald-door package (in the repo; not on npm yet), in [`packages/door`](packages/door). Install it from the packed file:
+Or put the whole door in front of a route with the [herald-door](https://www.npmjs.com/package/herald-door) package (source in [`packages/door`](packages/door)):
 
 ```sh
-pnpm pack:door                       # builds dist/ with types, writes .pack/herald-door-0.1.0.tgz
-npm i ./herald-door-0.1.0.tgz        # in your project, after copying the tarball there
+npm i herald-door
 ```
 
-CI packs it, installs the tarball into `packages/door/examples` and compiles the examples against it (`pnpm check:door-tarball`). This is the code that runs [The Herald Dispatch](app/api/crawl/%5Bslug%5D/route.ts) (my own dev log, run as a publisher so you can try the door; it's not a customer), and CI compiles it from [`packages/door/examples/next-route.ts`](packages/door/examples/next-route.ts):
+If you'd rather build it yourself, `pnpm pack:door` writes `.pack/herald-door-0.1.0.tgz`, and `npm i ./herald-door-0.1.0.tgz` installs that. CI packs it, installs the tarball into `packages/door/examples` and compiles the examples against it (`pnpm check:door-tarball`). This is the code that runs [The Herald Dispatch](app/api/crawl/%5Bslug%5D/route.ts) (my own dev log, run as a publisher so you can try the door; it's not a customer), and CI compiles it from [`packages/door/examples/next-route.ts`](packages/door/examples/next-route.ts):
 
 ```ts
 import { heraldDoor } from "herald-door";
@@ -217,10 +216,11 @@ That's the kind of log the EU AI Act's record-keeping duties point at: who was l
 
 ## Limits and what's next
 
-- Testnet only. Mainnet is a documented switch in [`docs/GO-LIVE.md`](docs/GO-LIVE.md), not a code path.
-- Prices are in CCD. Stablecoin pricing (EURR/USDR) needs a token issuance on testnet, so it's next.
+- Testnet only. The mainnet profile is written in `lib/network.ts` behind a flag that stays off; the plan is in [`docs/GO-LIVE.md`](docs/GO-LIVE.md).
+- Prices are in CCD. The EURR door only quotes until Concordium issues Herald testnet EURR.
 - Revocation takes up to 60 seconds to reach the door (badge check cache).
-- Next: publish the herald-door package (in the repo; not on npm yet) for Next, Express and Hono; an MCP tool so MCP agents can knock; an optional "owner is 18+" gate with a zero-knowledge proof.
+- Done: [herald-door](https://www.npmjs.com/package/herald-door) 0.1.0 on npm, the MCP door, and the "owner is 18+" zero-knowledge proof.
+- Next: a first outside publisher in log-only mode, a recorded Concordium Browser Wallet proof, a testnet stablecoin, then mainnet.
 
 ## Licence
 

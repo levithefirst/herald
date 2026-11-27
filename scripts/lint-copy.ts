@@ -1,5 +1,6 @@
 /** Banned-words lint over README.md, docs/*.md and content/articles/*.md (public copy must sound like a person). */
 import { readdirSync, readFileSync, existsSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 
 export const BANNED = [
   "excited to share",
@@ -25,6 +26,23 @@ export function findBanned(text: string): string[] {
   return found;
 }
 
+/**
+ * Stale claims that were true once and must not come back. herald-door 0.1.0 is on npm since 27 Nov 2026.
+ * Checked in every tracked text file except the historical prompts (docs/FIX_PROMPT*.md) and this lint itself.
+ */
+export const STALE = ["not on npm"];
+const STALE_SKIP = (f: string) => /^docs\/FIX_PROMPT[^/]*\.md$/.test(f) || f === "scripts/lint-copy.ts" || f === "test/lint-copy.test.ts" || f.startsWith("lib/") && f.endsWith(".generated.ts");
+
+export function findStale(text: string): string[] {
+  const lower = text.toLowerCase();
+  return STALE.filter((w) => lower.includes(w));
+}
+
+function trackedTextFiles(): string[] {
+  const out = execFileSync("git", ["ls-files"], { encoding: "utf8" }).split("\n").filter(Boolean);
+  return out.filter((f) => /\.(md|ts|tsx|json|mjs|js|txt|yml|yaml)$/.test(f) && !STALE_SKIP(f) && existsSync(f));
+}
+
 function main() {
   const files = [
     "README.md",
@@ -38,6 +56,13 @@ function main() {
     lines.forEach((l, i) => {
       for (const w of findBanned(l)) bad.push(`${f}:${i + 1}  "${w}"`);
     });
+  }
+  for (const f of trackedTextFiles()) {
+    readFileSync(f, "utf8")
+      .split("\n")
+      .forEach((l, i) => {
+        for (const w of findStale(l)) bad.push(`${f}:${i + 1}  stale claim "${w}" (herald-door is on npm)`);
+      });
   }
   if (bad.length) {
     console.error("lint:copy FAILED\n" + bad.join("\n"));
