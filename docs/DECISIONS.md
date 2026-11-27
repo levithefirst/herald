@@ -325,3 +325,14 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     the body now carries `quote: { asset: "EURR", amount: "0.1", amountAtomic, payTo, quoteOnly: true }` and a line
     that a badge comes before the 402, with the same quote in `X-Herald-Quote-*` headers. Payment is still refused
     until `HERALD_EURR_ENABLED=true`. `/go-live`'s stablecoin section links the URL.
+69. **The free-tier cap: what I found, and what changed.** From the sandbox, badge-less hits on the live Dispatch
+    counted as 2, 2, 2, 1, 0 remaining, and four hits with one fixed `x-forwarded-for` counted 2, 2, 1, 1: never one
+    shared count. `/api/stats` says the store is persisted, and no `[counters]` warning was in the runtime logs,
+    but `hitWindow` swallowed database errors silently, so a memory fallback couldn't be ruled out either. Vercel
+    overwrites `x-forwarded-for` with the real client IP, so a fixed header can't hold the key; a client whose
+    egress rotates between a few IPs (this sandbox's seems to) looks like several clients. Changes: the client IP
+    now comes from `x-vercel-forwarded-for`, then `x-real-ip`, and only then the first `x-forwarded-for` hop
+    (`clientIp` in herald-door's source, used by the door and the rate limits); Neon is the source of truth and a
+    fallback to memory logs a line, is counted, and shows on `/api/health` (`checks.counters`); and the Dispatch's
+    answers carry `X-Herald-Counter: neon | memory`, so a live check can tell a shared count from a leaking one.
+    The published 0.1.0 package still keys on `x-forwarded-for`; the fix ships with the next approved version.

@@ -1,3 +1,4 @@
+import { counterBackend } from "@/lib/counters";
 import { NextResponse } from "next/server";
 import { registry } from "@/lib/registry";
 import { grpc, latestFinalized, balanceMicroCcd } from "@/lib/chain";
@@ -36,8 +37,14 @@ async function handleGET() {
     }),
   ]);
   const price = pricing();
+  // The free tier and rate limits count in Neon; memory means each isolate counts on its own, so the cap leaks.
+  const countersCheck = () => {
+    const c = counterBackend();
+    const ok = !c.configured || c.fallbacks === 0;
+    return { ok, ...c, ...(ok ? {} : { warning: "The window counter fell back to memory on this instance, so the free-tier cap isn't shared. See lastError." }) };
+  };
   const ok = mcp.ok && mcp.value === true && contract.ok && contract.value.matchesExpected && chain.ok && price.ok;
-  return NextResponse.json({ ok, network: cfg.CONCORDIUM_NETWORK, checks: { registryMcp: mcp, contractInfo: contract, grpc: chain, sponsor, price: { ok: price.ok, display: price.display, error: price.error ?? null, pass: price.pass } } }, { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } });
+  return NextResponse.json({ ok, network: cfg.CONCORDIUM_NETWORK, checks: { registryMcp: mcp, contractInfo: contract, grpc: chain, sponsor, price: { ok: price.ok, display: price.display, error: price.error ?? null, pass: price.pass }, counters: countersCheck() } }, { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } });
 }
 
 export const GET = withJsonErrors(handleGET, "/api/health");

@@ -143,6 +143,20 @@ async function main() {
     assert(second.kb <= 60, `HTML is ${second.kb.toFixed(1)} KB`);
     assert(second.ms <= 3000, `second load took ${second.ms} ms`);
   });
+  await check("free-tier cap: four badge-less hits from one client, the 4th is a 429 with the fast lane", async () => {
+    // Locally there's no Vercel header, so a unique x-forwarded-for stands in for one client. Live, Vercel keys on
+    // the real client IP; an egress that rotates IPs (some sandboxes do) shows up as several keys.
+    const ip = `198.51.100.${100 + Math.floor(Math.random() * 150)}`;
+    const res: { status: number; counter: string | null }[] = [];
+    for (let i = 0; i < 4; i++) {
+      const r = await fetch(`${BASE}/api/crawl/fast-lane`, { headers: LIVE ? {} : { "x-forwarded-for": ip } });
+      res.push({ status: r.status, counter: r.headers.get("x-herald-counter") });
+      await r.arrayBuffer();
+    }
+    console.log(`      free tier: ${res.map((r) => r.status).join(", ")} (counter: ${res.map((r) => r.counter).join(", ")})`);
+    if (LIVE) assert(res.every((r) => r.counter === "neon"), "the window counter isn't shared (memory)");
+    assert(res.some((r) => r.status === 429), "no 429 after four badge-less hits");
+  });
   await check("/api/stats and /api/mcp answer without errors", async () => {
     const s = await getJson("/api/stats");
     assert(s.status === 200, `stats ${s.status}`);

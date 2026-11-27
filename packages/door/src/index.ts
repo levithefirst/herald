@@ -105,6 +105,15 @@ export interface DoorOptions {
 /** Check ids of the paid part of the door; a refusal there still means the badge itself was fine. */
 const PAYMENT_STEPS = new Set(["payment", "payer", "settle"]);
 
+/**
+ * The client's IP for free-tier counting. Vercel sets x-vercel-forwarded-for and x-real-ip itself; the first
+ * x-forwarded-for hop is only a fallback for other hosts, since a client can put anything there.
+ */
+export function clientIp(get: (name: string) => string | null | undefined): string {
+  const v = get("x-vercel-forwarded-for")?.split(",")[0]?.trim();
+  return v || get("x-real-ip")?.trim() || get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+}
+
 export function hasAgentCredentials(h: Record<string, string | undefined>): boolean {
   return !!(h["x-agent-badge"] || h["x-agent-card"] || h["payment-signature"] || h["x-payment"] || h["x-herald-pass"]);
 }
@@ -244,7 +253,7 @@ export function heraldDoor(opts: DoorOptions) {
       if (!resource) return Response.json({ error: "not_found", message: "No such resource." }, { status: 404 });
       const headers: Record<string, string | undefined> = {};
       req.headers.forEach((v, k) => (headers[k.toLowerCase()] = v));
-      const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+      const ip = clientIp((n) => req.headers.get(n));
       const r = await handle({ url: req.url, headers, ip }, resource);
       return Response.json(r.body, {
         status: r.status,

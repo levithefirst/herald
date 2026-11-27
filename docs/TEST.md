@@ -368,3 +368,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Check | Result |
 |---|---|
 | `pnpm test` (`test/eurr-door.test.ts`) | no badge: still 403, body `quote` = 0.1 EURR / 100000 atomic / payee / `quoteOnly: true`, `needsBadge` line, `X-Herald-Quote-Asset/Amount/PayTo` headers, no `PAYMENT-REQUIRED`; the badged 402 and the refused payment tests still pass |
+
+## r3(14), the free-tier cap (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| Live repro from the sandbox (before the fix) | five badge-less hits: remaining 2, 2, 2, 1, 0; four with a fixed `x-forwarded-for`: 2, 2, 1, 1 (never a 429); `/api/stats` `persisted: true`; no `[counters]` lines in Vercel runtime logs |
+| `pnpm test` (`test/free-tier-cap.test.ts`, 3 tests, the real route) | four badge-less hits with the same `x-vercel-forwarded-for` and a different spoofed `x-forwarded-for` each time: 200, 200, 200, 429 with remaining 2, 1, 0 and the fast-lane explanation; IP precedence Vercel → x-real-ip → first XFF hop; an unreachable database logs a `[counters] hitWindow` line and `counterBackend()` says memory |
+| `pnpm test:smoke` | four hits from one client end in a 429; live, every answer must say `X-Herald-Counter: neon` |

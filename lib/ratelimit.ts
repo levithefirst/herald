@@ -2,6 +2,7 @@
  * Demo runner limits, so the button can't drain the testnet accounts:
  * per-IP 10 runs/hour (in memory, IP hashed, never stored) and a daily cap across everyone.
  */
+import { clientIp } from "@herald/door";
 import { createHash } from "node:crypto";
 import { receipts } from "./receipts";
 
@@ -11,7 +12,7 @@ const hits = new Map<string, number[]>();
 let memDaily: { day: string; n: number } = { day: "", n: 0 };
 
 export function ipKey(req: Request): string {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+  const ip = clientIp((n) => req.headers.get(n));
   return createHash("sha256").update(`herald-rl:${ip}`).digest("hex").slice(0, 16);
 }
 
@@ -48,7 +49,7 @@ export const API_LIMITS: Record<string, { perWindow: number; windowMs: number }>
 export async function apiLimit(req: Request, scope: keyof typeof API_LIMITS): Promise<{ ok: true } | { ok: false; reason: string; retryAfter: number }> {
   const { hashKey, hitWindow } = await import("./counters");
   const l = API_LIMITS[scope]!;
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+  const ip = clientIp((n) => req.headers.get(n));
   let n: number;
   try {
     n = await hitWindow(hashKey(`rl-${scope}`, ip), l.windowMs);

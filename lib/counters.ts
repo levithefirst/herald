@@ -40,18 +40,41 @@ async function db() {
   return q;
 }
 
-/** Adds one hit to `key` in the current fixed window and returns the count (including this hit). */
+/** Where the window counts last went: "neon" (shared by every instance) or "memory" (this instance only). */
+const backend = { last: "memory" as "neon" | "memory", fallbacks: 0, lastError: null as string | null, lastFallbackAt: null as string | null };
+
+export function counterBackend() {
+  return { backend: backend.last, shared: backend.last === "neon", fallbacks: backend.fallbacks, lastError: backend.lastError, lastFallbackAt: backend.lastFallbackAt, configured: !!process.env.DATABASE_URL };
+}
+
+function fellBack(what: string, e: unknown) {
+  backend.last = "memory";
+  backend.fallbacks++;
+  backend.lastFallbackAt = new Date().toISOString();
+  const line = counterWarning(what, e);
+  backend.lastError = line.slice(0, 200);
+  warn(line);
+}
+
+/**
+ * Adds one hit to `key` in the current fixed window and returns the count (including this hit). Neon is the source
+ * of truth; a fallback to memory (which every isolate counts on its own) logs a line and shows on /api/health.
+ */
 export async function hitWindow(key: string, windowMs: number, now = Date.now()): Promise<number> {
   const start = now - (now % windowMs);
-  const q = await db().catch(() => null);
+  const q = await db().catch((e) => {
+    if (process.env.DATABASE_URL) fellBack("hitWindow (connect)", e);
+    return null;
+  });
   if (q) {
     try {
-      const r = await q`insert into herald_windows (key, window_start, n) values (${key}, ${new Date(start).toISOString()}, 1)
+      const r = await q`insert into herald_windows (key, window_start, n) values (${key}, ${new Date(start).toISOString()}::timestamptz, 1)
         on conflict (key, window_start) do update set n = herald_windows.n + 1 returning n`;
       if (Math.random() < 0.02) await q`delete from herald_windows where window_start < now() - interval '2 days'`;
+      backend.last = "neon";
       return Number(r[0]?.n ?? 1);
-    } catch {
-      /* fall through to memory */
+    } catch (e) {
+      fellBack("hitWindow", e);
     }
   }
   const e = memWindows.get(key);
