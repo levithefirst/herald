@@ -59,20 +59,20 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
         {rows.length ? (
           <>
             {/* One list for every width: cards on phones, a grid row from md up. */}
-            <ol className="mt-6 flex flex-col gap-3 md:gap-0 md:rounded-lg md:border md:border-divider md:bg-surface">
+            <ol className="rc-list">
               {rows.map((r) => (
-                <li key={r.id} className="rounded-lg border border-divider bg-surface p-3 md:grid md:grid-cols-[10rem_6rem_1fr_9rem] md:gap-3 md:rounded-none md:border-0 md:border-b md:last:border-0">
-                  <span className="font-mono text-xs text-text-2">{r.at.replace("T", " ").slice(0, 19)}</span>
-                  <span className="ml-2 md:ml-0">
+                <li key={r.id} className="rc-row">
+                  <span className="rc-at">{r.at.replace("T", " ").slice(0, 19)}</span>
+                  <span className="rc-v">
                     <Verdict r={r} />
                   </span>
-                  <span className="mt-1 block text-sm md:mt-0">
+                  <span className="rc-why">
                     {displayReasons(r).join(" ") || "All checks passed."}
-                    <span className="mt-0.5 block font-mono text-xs break-all text-text-2">
+                    <span className="rc-meta">
                       {r.badge ?? "no badge"} · {r.resource}
                     </span>
                   </span>
-                  <span className="mt-1 block text-xs md:mt-0">
+                  <span className="rc-pay">
                     <Payment r={r} /> · <Link href={`/receipts/${r.id}`}>Details</Link>
                   </span>
                 </li>
