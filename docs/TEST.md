@@ -236,3 +236,9 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm test` (`test/badgeless-counter.test.ts`, 5 tests, the real route handlers) | two badge-less knocks on `/api/door/headline` raise `/api/stats` `refusedWithoutBadge` by exactly 2; same for `/api/crawl/<slug>` and for the no-free-tier publisher door (counted once, not twice); the warning line has no password, URL or Neon host; with an unreachable database the warning is emitted |
 | `pnpm test:smoke` (and `test:smoke:live` against useherald) | two badge-less knocks on `/api/door/headline` raise `refusedWithoutBadge` by at least 2 |
+
+## r2f(1), the agent never claims a payment that didn't happen (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/agent-honesty.test.ts`, 4 tests, mocked model) | the model asks for `payment-summary`, then writes "I paid 7 CCD" with a made-up explorer link: the run is `not_paid`, the summary is "I didn't pay: the article I asked for ("payment-summary") doesn't exist (404). No money moved.", no explorer link anywhere, and nothing knocked on the door; two 404 picks in a row end as "got lost" with no payment; `read_index` returns `slugs`; with a real payment only the real link survives |

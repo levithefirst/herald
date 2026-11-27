@@ -192,3 +192,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     `readCounters` used to swallow database errors and fall back to per-instance memory, which on Vercel makes the
     count look stuck; they now log one line (`[counters] … failed, counted in memory on this instance only`, with
     connection strings and Neon hosts cut out). `/api/stats` reads every scope, so it sees all of them.
+50. **The agent's money line comes from the tool results, never from the model.** After a run, if no `pay_and_read`
+    returned `paid: true` (or a 200 on a pass), the model's summary is replaced with a plain line built from the last
+    stopping result ("I didn't pay: the article I asked for ("…") doesn't exist (404).", over budget, refused). With a
+    payment, any explorer link that isn't the one the tool returned is cut, and the real one is added if missing.
+    `read_index` returns `slugs`, and `quote` / `pay_and_read` refuse an unknown slug inside the tool (`unknown slug,
+    pick one of: …`) before any knock. A 404 counts as a wrong pick; two in a row end the run without paying. Runs
+    carry `outcome: paid | pass_reused | not_paid`.

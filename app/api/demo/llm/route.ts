@@ -46,6 +46,7 @@ async function handlePOST(req: Request) {
             type: "done",
             run: {
               mode: run.mode,
+              outcome: run.outcome,
               provider: run.provider,
               offlineReason: run.offlineReason,
               summary: run.summary,

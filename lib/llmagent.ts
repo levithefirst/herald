@@ -40,8 +40,12 @@ export interface AgentTools {
   sign?: Parameters<typeof knockAndPay>[0]["sign"];
 }
 
+/** What actually happened with the money, from the tool results only (never from the model's text). */
+export type AgentOutcome = "paid" | "pass_reused" | "not_paid";
+
 export interface AgentRun {
   mode: "live" | "scripted";
+  outcome: AgentOutcome;
   provider: string | null;
   offlineReason: string | null;
   summary: string;
@@ -93,29 +97,93 @@ async function safe<T>(fn: () => Promise<T>): Promise<T | { error: string }> {
   }
 }
 
-export function makeToolFns(t: AgentTools, budgetCcd: number, state: { payment: PayResult | null }) {
+/** Why the run didn't pay, from the last tool result that stopped it. */
+export type StopNote = { kind: "not_found"; slug: string } | { kind: "over_budget"; priceCcd: number | null } | { kind: "refused"; reasons: string[] } | { kind: "error"; message: string };
+
+export interface ToolState {
+  payment: PayResult | null;
+  slugs?: string[];
+  note?: StopNote | null;
+}
+
+export function makeToolFns(t: AgentTools, budgetCcd: number, state: ToolState) {
+  /** Known slugs, read once. Unknown slugs are refused in the tool, before any knock or payment. */
+  const known = async () => {
+    if (!state.slugs) state.slugs = (await t.readIndex()).articles.map((a) => a.slug);
+    return state.slugs;
+  };
+  const unknown = async (slug: string) => {
+    const slugs = await known();
+    if (slugs.includes(slug)) return null;
+    state.note = { kind: "not_found", slug };
+    return { status: 404, error: `unknown slug, pick one of: ${slugs.join(", ")}` };
+  };
   return {
     readIndex: () =>
       safe(async () => {
         const i = await t.readIndex();
-        return { price: i.price, articles: i.articles.map((a) => ({ slug: a.slug, title: a.title, summary: a.summary })) };
+        state.slugs = i.articles.map((a) => a.slug);
+        return { price: i.price, slugs: state.slugs, articles: i.articles.map((a) => ({ slug: a.slug, title: a.title, summary: a.summary })) };
       }),
     quote: (slug: string) =>
       safe(async () => {
+        const u = await unknown(slug);
+        if (u) return u;
         const r = await t.door(slug)({ "x-agent-badge": t.badge });
+        if (r.status === 404) {
+          state.note = { kind: "not_found", slug };
+          return { status: 404, error: `unknown slug, pick one of: ${(await known()).join(", ")}` };
+        }
+        if (r.status !== 402 && r.status !== 200) state.note = { kind: "refused", reasons: (r.body.reasons as string[] | undefined) ?? [`HTTP ${r.status}`] };
         if (r.status !== 402) return { status: r.status, reasons: (r.body.reasons as string[] | undefined) ?? [], note: r.status === 200 ? "Already admitted (a pass is active)." : "Refused before payment." };
         const a = parse402(r)?.accepts[0];
         return a ? { status: 402, priceCcd: a.asset === "CCD" ? Number(a.amount) / 1e6 : null, asset: a.asset, payTo: a.payTo, feesPaidBy: a.extra?.feePayer ?? null } : { status: 402, error: "The door sent no payment terms." };
       }),
     payAndRead: (slug: string, maxPriceCcd: number) =>
       safe(async () => {
+        const u = await unknown(slug);
+        if (u) return u;
         const cap = Math.min(maxPriceCcd, budgetCcd);
         const p = await knockAndPay({ transport: t.door(slug), badge: t.badge, wallet: t.wallet, maxMicroCcd: BigInt(Math.round(cap * 1e6)), sign: t.sign });
         if (p.paid || p.status === 200) state.payment = p;
+        else if (p.status === 404) state.note = { kind: "not_found", slug };
+        else if (p.refusedPrice) state.note = { kind: "over_budget", priceCcd: p.priceMicroCcd ? Number(p.priceMicroCcd) / 1e6 : null };
+        else state.note = { kind: "refused", reasons: p.reasons.length ? p.reasons : [`HTTP ${p.status}`] };
         const c = p.content as { title?: string; text?: string } | null;
         return { ...paidSummary(p), title: c?.title ?? null, text: c?.text ?? null };
       }),
   };
+}
+
+export function outcomeOf(p: PayResult | null): AgentOutcome {
+  if (!p) return "not_paid";
+  if (p.paid) return "paid";
+  return p.status === 200 ? "pass_reused" : "not_paid";
+}
+
+/** The plain "I didn't pay" line, built from the tool results. */
+export function notPaidLine(note: StopNote | null | undefined, budgetCcd: number): string {
+  if (!note) return "I didn't pay: I didn't get as far as paying.";
+  if (note.kind === "not_found") return `I didn't pay: the article I asked for ("${note.slug}") doesn't exist (404).`;
+  if (note.kind === "over_budget") return `I didn't pay: the price${note.priceCcd !== null ? ` (${note.priceCcd} CCD)` : ""} was over my budget of ${budgetCcd} CCD.`;
+  if (note.kind === "refused") return `I didn't pay: the door refused me (${note.reasons.join(" ")}).`;
+  return `I didn't pay: ${note.message}`;
+}
+
+const EXPLORER_LINK = /https?:\/\/(?:[\w-]+\.)*(?:ccdexplorer\.io|ccdscan\.io)\/\S*/gi;
+
+/**
+ * Checks the model's summary against what the tools returned. No payment in the results: the summary is replaced
+ * with a plain line. A payment: any explorer link that isn't the real one is cut, and the real one is added if missing.
+ */
+export function honestSummary(text: string, state: ToolState, budgetCcd: number): { summary: string; outcome: AgentOutcome } {
+  const outcome = outcomeOf(state.payment);
+  if (outcome === "not_paid") return { summary: `${notPaidLine(state.note, budgetCcd)} No money moved.`, outcome };
+  const real = state.payment!.explorer;
+  let summary = text.replace(EXPLORER_LINK, (m) => (real && m.replace(/[).,]+$/, "") === real ? m : "")).replace(/\s{2,}/g, " ").trim();
+  if (real && !summary.includes(real)) summary = `${summary ? `${summary} ` : ""}Payment: ${real}`;
+  if (outcome === "pass_reused" && !real) summary = `${summary ? `${summary} ` : ""}(No new payment: a pass I already held was reused.)`;
+  return { summary, outcome };
 }
 
 function paidSummary(p: PayResult | null) {
@@ -132,8 +200,9 @@ class FirstCallFailed extends Error {
  * Runs one provider. The LIVE label is emitted after the first model response and before any tool runs.
  * If the first call fails, throws FirstCallFailed (caller tries the next provider or goes SCRIPTED).
  */
-export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: number; onEvent: (e: AgentEvent) => void | Promise<void>; state: { payment: PayResult | null; live: boolean } }): Promise<AgentRun> {
+export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: number; onEvent: (e: AgentEvent) => void | Promise<void>; state: ToolState & { live: boolean } }): Promise<AgentRun> {
   const fns = makeToolFns(t, o.budgetCcd, o.state);
+  // Wrong picks in a row: a call to a tool that doesn't exist, or a quote / pay_and_read for a slug that 404s.
   let wrongTools = 0;
   const model = wrapLanguageModel({
     model: p.model as Parameters<typeof wrapLanguageModel>[0]["model"],
@@ -155,10 +224,10 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
     } as Parameters<typeof wrapLanguageModel>[0]["middleware"],
   });
   const tools = {
-    read_index: tool({ description: "List the articles and the price.", inputSchema: z.object({}).passthrough(), execute: async () => fns.readIndex() }),
-    quote: tool({ description: "Price of one article, by slug.", inputSchema: z.object({ slug: z.string().min(1).max(64) }), execute: async ({ slug }) => fns.quote(slug) }),
+    read_index: tool({ description: "List the articles, their slugs and the price. Call this first.", inputSchema: z.object({}).passthrough(), execute: async () => fns.readIndex() }),
+    quote: tool({ description: "Price of one article. slug must be one of the slugs read_index returned.", inputSchema: z.object({ slug: z.string().min(1).max(64) }), execute: async ({ slug }) => fns.quote(slug) }),
     pay_and_read: tool({
-      description: "Pay for one article (max_price_ccd caps it) and read it.",
+      description: "Pay for one article (max_price_ccd caps it) and read it. slug must be one of the slugs read_index returned.",
       inputSchema: z.object({ slug: z.string().min(1).max(64), max_price_ccd: z.coerce.number().positive() }),
       execute: async ({ slug, max_price_ccd }) => fns.payAndRead(slug, max_price_ccd),
     }),
@@ -180,19 +249,26 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
           await o.onEvent({ type: "tool_result", tool: res.toolName, output: res.toolName === "pay_and_read" ? { ...out, text: typeof out.text === "string" ? `${out.text.slice(0, 160)}…` : null } : out });
         }
         const bad = (step.content ?? []).filter((c: { type: string }) => c.type === "tool-error").length;
-        wrongTools += bad;
+        const notFound = step.toolResults.filter((res) => (res.toolName === "quote" || res.toolName === "pay_and_read") && (res.output as { status?: number })?.status === 404).length;
+        const good = step.toolResults.length - notFound;
+        if (bad + notFound === 0 && good > 0) wrongTools = 0;
+        else wrongTools += bad + notFound;
       },
     });
     let summary = r.text.trim();
-    if (!summary || wrongTools >= 2) {
-      summary = o.state.payment
-        ? `${summary ? `${summary} ` : ""}The model stopped early after paying. Payment: ${o.state.payment.explorer ?? "pass reused"}`
-        : wrongTools >= 2
-          ? "The model got lost (it called the wrong tool twice), so I stopped without paying."
-          : "The model got lost before finishing, so I stopped without paying.";
+    let outcome = outcomeOf(o.state.payment);
+    if (outcome === "not_paid") {
+      // Whatever the model wrote, the money line comes from the tool results.
+      summary =
+        wrongTools >= 2
+          ? `The model got lost (two wrong picks in a row${o.state.note?.kind === "not_found" ? `, last "${o.state.note.slug}", which doesn't exist` : ""}), so I stopped without paying. No money moved.`
+          : honestSummary(summary, o.state, o.budgetCcd).summary;
+    } else {
+      if (!summary) summary = "The model stopped early after paying.";
+      ({ summary, outcome } = honestSummary(summary, o.state, o.budgetCcd));
     }
     await o.onEvent({ type: "summary", text: summary });
-    return { mode: "live", provider: p.label, offlineReason: null, summary, payment: o.state.payment, error: null };
+    return { mode: "live", outcome, provider: p.label, offlineReason: null, summary, payment: o.state.payment, error: null };
   } catch (e) {
     if (e instanceof FirstCallFailed || (!o.state.live && (e as { cause?: unknown })?.cause instanceof FirstCallFailed)) throw e instanceof FirstCallFailed ? e : (e as { cause: FirstCallFailed }).cause;
     if (!o.state.live) throw new FirstCallFailed(e);
@@ -203,18 +279,18 @@ export async function runLive(t: AgentTools, p: ProviderOption, o: { budgetCcd: 
       ? `The live agent paid and read the article, then the model failed before writing its summary (${reason}). Payment: ${o.state.payment.explorer ?? "pass reused"}`
       : `The live model failed before paying (${reason}). No money moved.`;
     await o.onEvent({ type: "summary", text: summary });
-    return { mode: "live", provider: p.label, offlineReason: null, summary, payment: o.state.payment, error: reason };
+    return { mode: "live", outcome: outcomeOf(o.state.payment), provider: p.label, offlineReason: null, summary, payment: o.state.payment, error: reason };
   }
 }
 
 /** Same tool sequence with fixed reasoning text. Real knock, real payment. Labelled SCRIPTED. */
 export async function runScripted(t: AgentTools, o: { budgetCcd: number; reason: string; onEvent: (e: AgentEvent) => void | Promise<void> }): Promise<AgentRun> {
-  const state = { payment: null as PayResult | null };
+  const state: ToolState = { payment: null };
   const fns = makeToolFns(t, o.budgetCcd, state);
   await o.onEvent({ type: "mode", mode: "scripted", reason: o.reason });
   const done = async (summary: string, error: string | null = null): Promise<AgentRun> => {
     await o.onEvent({ type: "summary", text: summary });
-    return { mode: "scripted", provider: null, offlineReason: o.reason, summary, payment: state.payment, error };
+    return { mode: "scripted", outcome: outcomeOf(state.payment), provider: null, offlineReason: o.reason, summary, payment: state.payment, error };
   };
   await o.onEvent({ type: "thought", text: "SCRIPTED: I need the article about the payer binding. Reading the index first." });
   await o.onEvent({ type: "tool_call", tool: "read_index", input: {} });
@@ -258,7 +334,7 @@ export async function runAgent(
     for (const p of o.providers) {
       // A busy free tier (429/503) gets one retry after 2 s. Nothing has been paid yet, so retrying is safe.
       for (let attempt = 0; attempt < 2; attempt++) {
-        const state = { payment: null as PayResult | null, live: false };
+        const state: ToolState & { live: boolean } = { payment: null, live: false };
         try {
           return await runLive(t, p, { budgetCcd: o.budgetCcd, onEvent: o.onEvent, state });
         } catch (e) {
@@ -277,6 +353,6 @@ export async function runAgent(
   } catch (e) {
     const message = `The agent stopped: ${plainReason(e)}.`;
     await o.onEvent({ type: "error", message });
-    return { mode: reasons.length || !o.providers.length ? "scripted" : "live", provider: null, offlineReason: null, summary: message, payment: null, error: message };
+    return { mode: reasons.length || !o.providers.length ? "scripted" : "live", outcome: "not_paid", provider: null, offlineReason: null, summary: message, payment: null, error: message };
   }
 }

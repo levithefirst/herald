@@ -35,8 +35,10 @@ async function main() {
     },
   });
   console.log(`\nProvider used: ${run.mode === "live" ? run.provider : "none (SCRIPTED)"}`);
+  console.log(`Outcome: ${run.outcome}`);
   console.log(`\n${run.summary}`);
-  if (run.payment?.explorer) console.log(`tx: ${run.payment.explorer}`);
+  // Only a link a tool returned for a real payment is ever printed.
+  if (run.outcome === "paid" && run.payment?.explorer) console.log(`tx: ${run.payment.explorer}`);
 }
 main().catch((e) => {
   console.error(e instanceof Error ? e.message : String(e));
