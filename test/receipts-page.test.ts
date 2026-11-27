@@ -10,7 +10,7 @@ async function store(n: number) {
       { step: 9, id: "settle", label: "Settled", status: i % 2 ? "fail" : "pass", detail: "The payment couldn't be settled on chain. (preflight_nonce_mismatch)" },
     ];
     const r: Receipt = { ...newReceipt({ badge: "b", verdict: i % 2 ? "refused" : "admitted", reasons: [i % 2 ? "The payment couldn't be settled on chain." : "ok"], checks, txHash: null, explorerUrl: null, idpName: null, resource: "crawl:x", source: "api" }), at: new Date(Date.UTC(2026, 10, 27, 0, 0, i)).toISOString() };
-    await s.add(r, null);
+    await s.add(r);
   }
   return s;
 }
