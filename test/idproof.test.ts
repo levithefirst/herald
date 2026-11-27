@@ -165,3 +165,16 @@ describe("step 6 person source", () => {
     expect(await s.lookup(OWNER, BADGE)).toMatchObject({ status: "pass", proof: { reverified: null } });
   });
 });
+
+describe("re-verification cache", () => {
+  it("caches only a success, and re-checks after a failure or an unreachable chain", async () => {
+    const att = { badge: BADGE, ownerAccount: OWNER, statement: "dob<=20081125", verifiedAt: NOW.toISOString(), blockHash: fx.blockHash, presentation: fx.presentation, anchorTx: null, expiresAt: new Date(NOW.getTime() + 86400_000).toISOString() };
+    const answers: (boolean | null)[] = [null, true, true];
+    let calls = 0;
+    const s = createPersonSource({ getAttestation: async () => att, reverify: async () => answers[calls++]!, now: () => NOW.getTime() });
+    expect((await s.lookup(OWNER, BADGE)).status).toBe("pass"); // null: source says pass, door maps to skip
+    await s.lookup(OWNER, BADGE); // true: cached
+    await s.lookup(OWNER, BADGE); // served from cache
+    expect(calls).toBe(2);
+  });
+});

@@ -169,3 +169,9 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `pnpm test` (`test/jsonerrors.test.ts`) | a crash with an ENOENT path becomes 503 JSON with no path, `ENOENT` or stack (also in the log line); a registry failure is 502; normal responses pass through |
 | `SMOKE_BASE=http://localhost:3100 pnpm test:smoke` | 16/16, new: `/api/byo` 200 JSON with the free steps (short and CAIP-19), `/api/demo/llm` without a wallet is JSON not 500, `/api/stats` and `/api/mcp` answer |
 | `pnpm test:smoke:live` against `https://useherald.vercel.app` | Grok Bot, after the redeploy (HANDOFF); also requires steps 1 to 7 and the 402 terms from `/api/byo` |
+
+## r2(3), fail closed on ZK re-verification (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/failclosed.test.ts`, `test/idproof.test.ts`) | `reverified: null` refuses on the knock (no 402), on a signed payment (verify and settle never called) and on pass reuse; the free check shows the person step as `skip` and verdict `warn`; a re-verified proof passes; only a successful re-verify is cached |

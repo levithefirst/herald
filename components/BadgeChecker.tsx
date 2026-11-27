@@ -5,7 +5,7 @@ import type { Check } from "@/lib/badge";
 import { ALL_STEPS, CheckList } from "./CheckList";
 import { FREE_STEPS } from "@/lib/steps";
 
-type Result = { verdict: "pass" | "refused"; reasons: string[]; checks: Check[]; idpName: string | null };
+type Result = { verdict: "pass" | "warn" | "refused"; reasons: string[]; checks: Check[]; idpName: string | null };
 
 export function BadgeChecker({ example }: { example?: string }) {
   const [badge, setBadge] = useState("");
@@ -59,8 +59,8 @@ export function BadgeChecker({ example }: { example?: string }) {
         {error ? <p className="text-sm text-no">{error}</p> : null}
         {result ? (
           <div className="rounded-lg border border-divider bg-surface p-4">
-            <p className="font-serif text-2xl font-semibold" style={{ color: result.verdict === "pass" ? "var(--ok)" : "var(--no)" }}>
-              {result.verdict === "pass" ? "Would be let in to pay" : "REFUSED"}
+            <p className="font-serif text-2xl font-semibold" style={{ color: result.verdict === "pass" ? "var(--ok)" : result.verdict === "warn" ? "var(--warn)" : "var(--no)" }}>
+              {result.verdict === "pass" ? "Would be let in to pay" : result.verdict === "warn" ? "Not confirmed right now" : "REFUSED"}
             </p>
             {result.reasons.length ? <p className="mt-1 text-sm">{result.reasons.join(" ")}</p> : null}
             <div className="mt-4">

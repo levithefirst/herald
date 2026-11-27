@@ -122,11 +122,13 @@ export function createPersonSource(d: PersonDeps): IdentitySource {
       if (new Date(a.expiresAt).getTime() < now()) return { status: "fail", reason: PERSON_MESSAGES.expired, why: "expired" };
       if (a.ownerAccount !== ownerAccount) return { status: "fail", reason: PERSON_MESSAGES.ownerChanged, why: "owner_changed" };
       const key = `${a.badge}:${a.verifiedAt}`;
+      // Only a successful re-verify is cached (10 minutes). A failure or "couldn't reach the chain" is re-checked next time.
       let hit = reCache.get(a.badge);
       if (!hit || hit.key !== key || now() - hit.at > TEN_MIN) {
         const v = await d.reverify(a).catch(() => null);
         hit = { at: now(), v, key };
-        if (v !== null) reCache.set(a.badge, hit);
+        if (v === true) reCache.set(a.badge, hit);
+        else reCache.delete(a.badge);
       }
       if (hit.v === false) return { status: "fail", reason: "The owner's proof no longer verifies against the chain.", why: "reverify_failed" };
       const idp = d.idp ? await d.idp.lookup(ownerAccount).catch(() => null) : null;

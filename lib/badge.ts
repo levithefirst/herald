@@ -31,6 +31,7 @@ export const REASONS = {
   cardChanged: "The agent's card was changed after it was registered.",
   badgeBroken: "The agent's card doesn't carry a valid Concordium badge.",
   noPerson: "Nobody has proved a real person stands behind this badge yet.",
+  reverifyDown: "I couldn't re-check the owner's Concordium ID proof against the chain right now, so I'm not letting anyone pay. Try again in a minute.",
   personUnconfirmed: "I couldn't confirm a person stands behind this agent right now, so I'm keeping the door shut.",
   registryDown: "I couldn't reach the Agent Registry, so I'm keeping the door shut.",
   cardUnreadable: "I couldn't read the agent's card to check it myself.",
@@ -345,11 +346,15 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
   } else {
     v.idpName = idr.idpName;
     v.proof = idr.proof;
+    const unverified = idr.proof.reverified !== true;
     await push({
-      step: 6,
+      step: 7,
       id: "person",
-      status: "pass",
-      detail: `Owner proved 18+ with Concordium ID (zero-knowledge, birthday not shown).${idr.idpName ? ` Identity Provider: ${idr.idpName}.` : ""}`,
+      // A proof on file that couldn't be re-checked against the chain is a warning (skip), never a pass.
+      status: unverified ? "skip" : "pass",
+      detail: unverified
+        ? "Proof on file, but I couldn't re-check it against the chain right now. The paid door stays shut until I can."
+        : `Owner proved 18+ with Concordium ID (zero-knowledge, birthday not shown).${idr.idpName ? ` Identity Provider: ${idr.idpName}.` : ""}`,
       evidence: {
         proof: idr.proof.statement,
         verifiedAt: idr.proof.verifiedAt,
@@ -370,7 +375,10 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
 /** Client-safe view: no owner account, no expected payer. */
 export function publicVerdict(v: FreeVerdict) {
   return {
-    verdict: v.passed ? ("pass" as const) : ("refused" as const),
+    // "warn": every step passed or was skipped, but at least one couldn't be confirmed (e.g. the proof couldn't be
+    // re-checked against the chain). Never shown as a pass; the paid door refuses in that state.
+    verdict: !v.passed ? ("refused" as const) : v.checks.some((c) => c.status === "skip") ? ("warn" as const) : ("pass" as const),
+    warnings: v.checks.filter((c) => c.status === "skip").map((c) => c.detail ?? c.label),
     badge: v.badge,
     tokenId: v.tokenId,
     idpName: v.idpName,

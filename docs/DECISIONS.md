@@ -128,3 +128,8 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     `{error, message}`, 502 when an upstream (registry, chain) failed, 503 otherwise, with a one-line server log and no
     path or stack. `pnpm test:smoke:live` runs the read-only smoke checks against a deployment and also requires the real
     402 terms from `/api/byo`; it never pays and skips the agent run.
+40. **Fail closed on re-verification.** If the stored Concordium ID proof can't be re-verified against the chain
+    (`reverified: null`), the person step is a `skip` warning, the free check's verdict is `warn` (never `pass`), and
+    the paid door refuses before the 402, before verify and settle, and on pass reuse: "I couldn't re-check the owner's
+    Concordium ID proof against the chain right now, so I'm not letting anyone pay. Try again in a minute." Only a
+    successful re-verify is cached, for 10 minutes.

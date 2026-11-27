@@ -123,9 +123,10 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
 
   // The paid door needs the person check to PASS. A "skip" (chain unreachable) is fine for the free
   // check's report, but nobody is asked to pay, let alone admitted, without it.
+  // Fail closed: before any 402, any settle and any pass reuse, the proof must have re-verified against the chain.
   const person = checks.find((c) => c.id === "person");
-  if (person?.status !== "pass") {
-    return refuse(REASONS.personUnconfirmed);
+  if (person?.status !== "pass" || v.proof?.reverified !== true) {
+    return refuse(v.proof && v.proof.reverified !== true ? REASONS.reverifyDown : REASONS.personUnconfirmed);
   }
 
   // Pass reuse: one payment bought a pass. Steps 1 to 7 just ran again (cached 60 s), so a revoked badge kills it.
