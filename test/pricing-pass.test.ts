@@ -30,6 +30,7 @@ describe("price guard", () => {
   it("EURR needs an explicit atomic price and isn't compared with the CCD floor", () => {
     expect(pricing({ HERALD_PRICE_ASSET: "EURR" }).ok).toBe(false);
     expect(pricing({ HERALD_PRICE_ASSET: "EURR", HERALD_PRICE_ATOMIC: "150000" })).toMatchObject({ ok: true, asset: "EURR", atomic: "150000" });
+    expect(pricing({ HERALD_PRICE_ASSET: "HTUSD", HERALD_PRICE_ATOMIC: "150000" })).toMatchObject({ ok: true, asset: "HTUSD", display: "0.15 HTUSD" });
     expect(pricing({ HERALD_PRICE_ASSET: "DOGE" }).ok).toBe(false);
   });
   it("writes the honest line next to every explorer link", () => {

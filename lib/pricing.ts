@@ -10,7 +10,8 @@ export const MEASURED_FEE_TX = "bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce7
 export const PASS_MINUTES = 15;
 export const PASS_MAX_USES = 50;
 
-export type PriceAsset = "CCD" | "EURR" | "USDR";
+/** HTUSD: Herald Test Dollar, a testnet-only PLT Herald has asked Concordium to issue (metadata in public/plt/htusd.json). */
+export type PriceAsset = "CCD" | "EURR" | "USDR" | "HTUSD";
 
 export interface Pricing {
   asset: PriceAsset;
@@ -32,8 +33,8 @@ export function pricing(env: Record<string, string | undefined> = process.env): 
   const asset = (env.HERALD_PRICE_ASSET || "CCD").toUpperCase() as PriceAsset;
   const floor = BigInt(env.HERALD_FEE_FLOOR_MICROCCD || "5200000");
   const pass = { minutes: PASS_MINUTES, maxUses: PASS_MAX_USES };
-  if (!["CCD", "EURR", "USDR"].includes(asset)) {
-    return { asset: "CCD", atomic: "0", display: "n/a", feeFloorMicroCcd: floor.toString(), ok: false, error: `HERALD_PRICE_ASSET must be CCD, EURR or USDR, not ${asset}`, pass, perRequestDisplay: "n/a" };
+  if (!["CCD", "EURR", "USDR", "HTUSD"].includes(asset)) {
+    return { asset: "CCD", atomic: "0", display: "n/a", feeFloorMicroCcd: floor.toString(), ok: false, error: `HERALD_PRICE_ASSET must be CCD, EURR, USDR or HTUSD, not ${asset}`, pass, perRequestDisplay: "n/a" };
   }
   const raw = env.HERALD_PRICE_ATOMIC || (asset === "CCD" ? env.HERALD_PRICE_MICROCCD || "7000000" : "");
   if (!/^\d+$/.test(raw)) {

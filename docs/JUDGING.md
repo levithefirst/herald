@@ -215,3 +215,30 @@ State: all eight fixes in code, 139 unit tests plus 12 smoke checks green, CI gr
 | Credible path to production | 9 |
 | Working end-to-end flow | 9 once HANDOFF steps 2 to 7 run (8 until then) |
 | Usefulness | 8 |
+
+## After FIX_PROMPT_R2 (27 Nov 2026, Claude)
+
+The round-2 audits ran on Thu 26 Nov 2026 against `https://useherald.vercel.app` @16a3473. These are their scores, not mine. "After" is my own estimate of what each fix should change; it isn't a re-audit, and the live parts only count once Grok Bot's HANDOFF steps have run.
+
+| Auditor | Before (26 Nov) | What would move it |
+|---|---|---|
+| Sensei | 32/40 | wallet proof page (r2(6)), on-chain anchors (r2(7)), an installable package (r2(10)) |
+| Promptah's panel | 0/6 for a top-3 slot, overall median 6 | no crash and one honest label (r2(1), r2(2)), a door ready for an outside publisher (r2(8)), a dated plan to production (r2(9)) |
+| Tester | 77/100 | the two criticals (r2(1)), fail-closed step 7 (r2(3)), stale replays and JSON errors (r2(4)), the badge-less counter (r2(11)) |
+
+| Fix | What it addressed | State |
+|---|---|---|
+| r2(1) | `/api/demo/llm` and `/api/byo` crashed on Vercel (runtime `readdirSync` of the articles). Articles are now compiled in at build time; every `/api` route answers JSON on error. | in code, smoke green; live check is HANDOFF step 2 |
+| r2(2) | The AI panel said LIVE before any model answered, then printed SCRIPTED lines. It now says LIVE only after the first successful model call, and exactly one label per run. | in code, tested |
+| r2(3) | Step 7 passed when the chain couldn't be reached. It now fails closed: no payment while the owner's proof can't be re-checked. | in code, tested |
+| r2(4) | Replays showed rows from the old door; the README pointed at old aliases. Rows carry a schema version, replays only show current ones, and every link uses the stable URL. | in code, tested |
+| r2(5) | No live model without a card. Providers come from env (Gemini native, any OpenAI-compatible endpoint such as Ollama, Mistral), with one retry on 429/503 and SCRIPTED only if none answers. | in code, tested against a real local HTTP server; Ollama CLI run is HANDOFF step 5 |
+| r2(6) | An owner could only prove 18+ from a terminal. `/prove/<badge>` uses the Concordium Browser Wallet, and the attest route takes the wallet's format, bound to the badge through the challenge. | in code, tested on Grok Bot's fixture; a real wallet run is HANDOFF step 6 |
+| r2(7) | Attestations had no on-chain trace. Each one gets a RegisterData anchor from the sponsor; a missing anchor never fails the door. | in code, tested; backfill is HANDOFF step 4 |
+| r2(8) | The Dispatch looked like a customer and was only about Herald. It's labelled as my own dev log, has three posts about other things, and `HERALD_PUBLISHERS` puts any site behind a reverse-proxy door with one env entry. | in code, tested; no outside publisher configured |
+| r2(9) | No believable path to production. `/go-live` renders the dated plan (plans, not claims), and an EURR door quotes a real 402 but never settles until enabled. | in code, tested |
+| r2(10) | The package couldn't be installed. herald-door packs with types and installs from the tarball in CI; nothing is published. | CI green |
+| r2(11) | Badge-less refusals didn't show in `/api/stats`. They're counted once per refusal and a failed count logs a line. | in code, tested; live check in `test:smoke:live` |
+| r2(12) | Clean clone, this section, HANDOFF commands. Also: `repin:all` now records a rejected update for a revoked token instead of exiting 1. | done |
+
+What still holds the scores back, honestly: there's no outside publisher or user, the hosted AI button depends on a free-tier Gemini key, and the wallet proof and anchors haven't run on chain yet.

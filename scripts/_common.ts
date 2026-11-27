@@ -60,7 +60,7 @@ export function roleAddress(role: string, a: Record<string, string>): string | u
  * Signs and submits the builder output when the role's key is present.
  * Otherwise writes out-payloads/<name>.json (gitignored) and prints the next command. Exit 0 either way.
  */
-export async function submitOrWrite(name: string, role: string, b: BuilderOutput, nextCommand: string, dryRun: boolean) {
+export async function submitOrWrite(name: string, role: string, b: BuilderOutput, nextCommand: string, dryRun: boolean, opts: { exitOnReject?: boolean } = {}) {
   const s = summarize(b);
   console.log(`Transaction: ${s.receiveName} on ${s.contract} (testnet), max energy ${s.maxEnergy}, parameter ${s.parameterBytes} bytes, sender ${s.sender ?? "?"}`);
   const walletName = ROLES[role];
@@ -80,7 +80,8 @@ export async function submitOrWrite(name: string, role: string, b: BuilderOutput
   console.log(`  CCDExplorer: ${r.explorerUrl}`);
   console.log(`  CCDScan:     ${r.ccdscanUrl}`);
   if (r.rejectReason) console.log(`  reject reason: ${r.rejectReason}`);
-  if (r.outcome !== "success") process.exit(1);
+  // Callers that expect some rejections (repin:all on a revoked token) handle the outcome themselves.
+  if (r.outcome !== "success" && opts.exitOnReject !== false) process.exit(1);
   return r;
 }
 

@@ -69,8 +69,16 @@ async function main() {
       continue;
     }
     try {
-      const r = await submitOrWrite(`repin-${ag.name}-v${card.version}`, ag.role, b, `sign with the ${ag.role} key`, false);
+      const r = await submitOrWrite(`repin-${ag.name}-v${card.version}`, ag.role, b, `sign with the ${ag.role} key`, false, { exitOnReject: false });
       if (!r) failures++;
+      else if (r.outcome !== "success") {
+        // e.g. -7202 for a revoked token: the chain refused it, which is the expected answer, so record it and go on.
+        if (!active) console.log(`${ag.name}: the contract refused the update for a revoked token (tx ${r.txHash}, ${r.rejectReason?.slice(0, 120) ?? "rejected"}). Recorded, not fatal.`);
+        else {
+          failures++;
+          console.error(`${ag.name}: update rejected (tx ${r.txHash}, ${r.rejectReason?.slice(0, 120) ?? "rejected"})`);
+        }
+      }
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       if (!active) console.log(`${ag.name}: the contract refused the update for a revoked token (${msg.slice(0, 120)}). Recorded, not fatal.`);
