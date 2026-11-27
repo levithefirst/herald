@@ -351,7 +351,7 @@ Add the anchor txs, the new e2e tx and the agent-live tx to the Tx table above.
 ## Approvals that stay with levithefirst (none of these are done)
 
 - Any outside publisher or API behind the door (a `HERALD_PUBLISHERS` entry), and any message asking someone to join.
-- Publishing `herald-door` to npm (the name is free; the package is ready, with no publish step).
+- ~~Publishing `herald-door` to npm~~ Done by levithefirst, 27 Nov 2026: `herald-door@0.1.0` is `latest` (https://www.npmjs.com/package/herald-door). Further versions still need his OK.
 - Submitting the PLT issuance form for HTUSD and the Discord ask for test EURR (links in "Live LLM and test stablecoin" above; levithefirst submits). Once a token lands: `HERALD_EURR_ENABLED=true` for EURR, or `HERALD_PRICE_ASSET=HTUSD` with `HERALD_PRICE_ATOMIC` for HTUSD.
 - A hosted LLM key with no card, if the Gemini free tier isn't enough.
 - Mainnet, any production deploy, making the repo public, uploading the video, the Encode submission, the X post.
