@@ -3,13 +3,14 @@ import { parseBadge } from "@/lib/badge";
 import { parsePresentation, verifyOnChain } from "@/lib/idproof";
 import { grpc } from "@/lib/chain";
 import { apiLimit, limited } from "@/lib/ratelimit";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
 /** The stored proof for a badge, re-verified against the chain right now. Public: it reveals nothing but the statement. */
-export async function GET(req: Request, ctx: { params: Promise<{ badge: string }> }) {
+async function handleGET(req: Request, ctx: { params: Promise<{ badge: string }> }) {
   const lim = await apiLimit(req, "id");
   if (!lim.ok) return limited(lim);
   const { badge } = await ctx.params;
@@ -46,3 +47,5 @@ export async function GET(req: Request, ctx: { params: Promise<{ badge: string }
     { headers: { "cache-control": "no-store", "access-control-allow-origin": "*" } },
   );
 }
+
+export const GET = withJsonErrors(handleGET, "/api/id/attestation/[badge]");

@@ -1,11 +1,12 @@
 import { articles } from "@/lib/articles";
 import { canonicalUrl, PUBLISHER, publisherPayTo } from "@/lib/crawl";
 import { pricing } from "@/lib/pricing";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 
 /** The Dispatch's index: free for everyone. Full articles sit behind the door at /api/crawl/{slug}. */
-export function GET() {
+function handleGET() {
   return Response.json(
     {
       publisher: PUBLISHER,
@@ -16,3 +17,5 @@ export function GET() {
     { headers: { "access-control-allow-origin": "*", "cache-control": "public, max-age=60" } },
   );
 }
+
+export const GET = withJsonErrors(handleGET, "/api/crawl");

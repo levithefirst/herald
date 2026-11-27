@@ -4,6 +4,7 @@ import { createIdpSource } from "@/lib/identity";
 import { registry, driftCheck } from "@/lib/registry";
 import { getFacilitator } from "@/lib/x402";
 import { visitorSetupFromEnv } from "@/lib/visitor-setup";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,7 +31,7 @@ async function t<T>(name: string, fn: () => Promise<T>) {
  *   curl -H "authorization: Bearer $HERALD_ADMIN_TOKEN" https://<herald>/api/admin/selftest
  * Public data only in the output: addresses, heights, IdP names, balances.
  */
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   if (!authorized(req)) return Response.json({ error: "unauthorized" }, { status: 401 });
   const setup = visitorSetupFromEnv();
   const results = await Promise.all([
@@ -61,3 +62,5 @@ export async function GET(req: Request) {
   ]);
   return Response.json({ ok: results.every((r) => r.ok), results }, { headers: { "cache-control": "no-store" } });
 }
+
+export const GET = withJsonErrors(handleGET, "/api/admin/selftest");

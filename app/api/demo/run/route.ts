@@ -4,6 +4,7 @@ import { visit, VISITORS, type Transport } from "@/lib/visitor";
 import { visitorSetupFromEnv } from "@/lib/visitor-setup";
 import { checkLimit, ipKey } from "@/lib/ratelimit";
 import { config } from "@/lib/config";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ const Body = z.object({ visitor: z.enum(VISITORS) });
  * Server-side demo runner. Streams each check as it actually resolves (server-sent events).
  * Same visit() code as the CLI; the transport calls the same knock() the HTTP door route calls.
  */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   config();
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "visitor must be one of " + VISITORS.join(", ") }, { status: 400 });
@@ -49,3 +50,5 @@ export async function POST(req: Request) {
   });
   return new Response(stream, { headers: { "content-type": "text/event-stream", "cache-control": "no-store, no-transform", "x-accel-buffering": "no" } });
 }
+
+export const POST = withJsonErrors(handlePOST, "/api/demo/run");

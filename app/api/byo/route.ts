@@ -3,6 +3,7 @@ import { localKnock } from "@/lib/localdoor";
 import { quoteFrom } from "@/lib/mcptools";
 import { apiLimit, limited } from "@/lib/ratelimit";
 import { pricing } from "@/lib/pricing";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export const maxDuration = 30;
  * Bring your own badge: runs the free steps live, then shows the real 402 the Dispatch's door returns for it,
  * with the pass terms and how to pay it from your own wallet. Herald never signs anything for you.
  */
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const lim = await apiLimit(req, "door");
   if (!lim.ok) return limited(lim);
   const badge = new URL(req.url).searchParams.get("badge")?.trim() ?? "";
@@ -46,3 +47,5 @@ export async function GET(req: Request) {
     { headers: { "cache-control": "no-store" } },
   );
 }
+
+export const GET = withJsonErrors(handleGET, "/api/byo");

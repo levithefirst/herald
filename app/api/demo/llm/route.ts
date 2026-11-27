@@ -2,6 +2,7 @@ import { runAgent } from "@/lib/llmagent";
 import { providersFromEnv } from "@/lib/llmproviders";
 import { agentBadge, agentWallet, inProcessTools } from "@/lib/agentsetup";
 import { apiLimit, checkLimit, ipKey, limited } from "@/lib/ratelimit";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ const json = (status: number, error: string, message: string) => Response.json({
  * The "Real AI agent" on /door, streamed as server-sent events. The label (LIVE or SCRIPTED) is decided after the
  * first model call and never changes mid-run. Every failure is JSON or a final `{type:"error"}` event, never a 500.
  */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   try {
     const wallet = agentWallet();
     const badge = agentBadge();
@@ -64,3 +65,5 @@ export async function POST(req: Request) {
     return json(503, "agent_unavailable", "The AI agent couldn't start right now. Try again in a minute.");
   }
 }
+
+export const POST = withJsonErrors(handlePOST, "/api/demo/llm");

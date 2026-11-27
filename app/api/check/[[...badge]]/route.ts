@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { parseBadge, publicVerdict, runFreeChecks } from "@/lib/badge";
 import { badgeDeps } from "@/lib/deps";
 import { FREE_STEPS } from "@/lib/steps";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,7 +16,7 @@ const CORS = { "access-control-allow-origin": "*", "cache-control": "no-store" }
  *   /api/check?badge=<badge>
  * 200 with verdict "pass", 403 with verdict "refused", 400 JSON for a malformed badge.
  */
-export async function GET(req: Request, ctx: { params: Promise<{ badge?: string[] }> }) {
+async function handleGET(req: Request, ctx: { params: Promise<{ badge?: string[] }> }) {
   const { badge: parts } = await ctx.params;
   const fromPath = parts?.length ? parts.map((p) => decodeURIComponent(p)).join("/") : null;
   const fromQuery = new URL(req.url).searchParams.get("badge");
@@ -34,3 +35,5 @@ export async function GET(req: Request, ctx: { params: Promise<{ badge?: string[
   const v = await runFreeChecks({ badge, source: fromPath ? "URL path" : "query" }, badgeDeps());
   return NextResponse.json({ ...publicVerdict(v), freeSteps: FREE_STEPS }, { status: v.passed ? 200 : 403, headers: CORS });
 }
+
+export const GET = withJsonErrors(handleGET, "/api/check/[[...badge]]");

@@ -1,5 +1,6 @@
 import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
 import { BodySchema, facilitatorOr503, payToAllowed } from "../_shared";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,7 +10,7 @@ export const maxDuration = 60;
  * Public settle endpoint, restricted: it only sponsors payments to Herald's own payTo and needs the admin token.
  * The door itself settles in-process and never goes through this route.
  */
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const { f, res } = facilitatorOr503();
   if (!f) return res;
   const token = process.env.HERALD_ADMIN_TOKEN;
@@ -20,3 +21,5 @@ export async function POST(req: Request) {
   const r = await f.settle(parsed.data.paymentPayload as unknown as PaymentPayload, parsed.data.paymentRequirements as unknown as PaymentRequirements);
   return Response.json(r);
 }
+
+export const POST = withJsonErrors(handlePOST, "/api/facilitator/settle");

@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { apiLimit, limited } from "@/lib/ratelimit";
 import { heraldCheckBadge, heraldQuote, heraldReceipts, heraldSubmit } from "@/lib/mcptools";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -60,9 +61,11 @@ async function handle(req: Request): Promise<Response> {
   return new Response(res.body, { status: res.status, headers: h });
 }
 
-export const POST = handle;
-export const GET = handle;
-export const DELETE = handle;
-export function OPTIONS() {
+export const POST = withJsonErrors(handle, "/api/mcp");
+export const GET = withJsonErrors(handle, "/api/mcp");
+export const DELETE = withJsonErrors(handle, "/api/mcp");
+function handleOPTIONS() {
   return new Response(null, { status: 204, headers: CORS });
 }
+
+export const OPTIONS = withJsonErrors(handleOPTIONS, "/api/mcp");

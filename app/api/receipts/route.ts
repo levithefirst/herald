@@ -1,10 +1,11 @@
 import { receipts } from "@/lib/receipts";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Public receipts log, newest first, cursor-paged (`?cursor=<next>`). No IPs, no owner accounts. */
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const u = new URL(req.url);
   const limit = Math.min(Number(u.searchParams.get("limit") ?? 50) || 50, 200);
   const store = receipts();
@@ -15,3 +16,5 @@ export async function GET(req: Request) {
     return Response.json({ persisted: store.persisted, receipts: [], next: null, error: "receipts store unavailable" }, { status: 503 });
   }
 }
+
+export const GET = withJsonErrors(handleGET, "/api/receipts");

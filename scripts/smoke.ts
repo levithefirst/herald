@@ -8,6 +8,8 @@ import { chromium } from "@playwright/test";
 
 const BASE = (process.env.SMOKE_BASE ?? "http://localhost:3100").replace(/\/$/, "");
 const BADGE = process.env.SMOKE_BADGE ?? "JyP9YVUwEXJHHMVD1FZNJ";
+/** Live mode (`pnpm test:smoke:live`): read-only checks against a real deployment, strict about the 402 terms, no payments. */
+const LIVE = process.env.SMOKE_LIVE === "1";
 const CAIP = `ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:${BADGE}`;
 let failed = 0;
 
@@ -58,6 +60,38 @@ async function main() {
     const src = (x: Record<string, unknown>) => ((x.checks as { step: number; evidence?: { source?: string } }[])[0]?.evidence?.source ?? "");
     assert(src(a.body) === "URL path", `path source: ${src(a.body)}`);
     assert(src(b.body) === "query", `query source: ${src(b.body)}`);
+  });
+
+  await check("BYO badge API answers 200 JSON with the free steps" + (LIVE ? " and the real 402 terms" : ""), async () => {
+    const r = await getJson(`/api/byo?badge=${BADGE}`);
+    assert(r.status === 200, `status ${r.status}: ${JSON.stringify(r.body).slice(0, 160)}`);
+    const steps = (r.body.checks as { step: number }[]).map((c) => c.step);
+    assert(steps.length >= 1 && steps.includes(1), `checks ${steps.join(",")}`);
+    if (LIVE) {
+      assert([1, 2, 3, 4, 5, 6, 7].every((n) => steps.includes(n)), `steps 1-7 missing: ${steps.join(",")}`);
+      const q = r.body.quote as { price?: { display?: string }; payTo?: string; feePayer?: string } | null;
+      assert(q && q.price?.display && q.payTo && q.feePayer, `no 402 terms: ${JSON.stringify(r.body.reasons)}`);
+    }
+  });
+  await check("BYO badge API takes the CAIP-19 form", async () => {
+    const r = await getJson(`/api/byo?badge=${encodeURIComponent(CAIP)}`);
+    assert(r.status === 200 && r.body.badge === BADGE, `status ${r.status}, badge ${String(r.body.badge)}`);
+  });
+  if (!LIVE) {
+    // Locally there's no agent wallet; live this would start a real (paying) run, so it's skipped there.
+    await check("/api/demo/llm without a wallet answers clear JSON, not a 500", async () => {
+      const r = await fetch(BASE + "/api/demo/llm", { method: "POST" });
+      assert(r.status !== 500, "500");
+      assert((r.headers.get("content-type") ?? "").includes("application/json"), `content-type ${r.headers.get("content-type")}`);
+      const b = (await r.json()) as { message?: string };
+      assert(b.message && !/\/var\/task|ENOENT/.test(b.message), `message ${b.message}`);
+    });
+  }
+  await check("/api/stats and /api/mcp answer without errors", async () => {
+    const s = await getJson("/api/stats");
+    assert(s.status === 200, `stats ${s.status}`);
+    const m = await fetch(BASE + "/api/mcp", { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) });
+    assert(m.status === 200, `mcp ${m.status}`);
   });
 
   const exe = ["/opt/pw-browsers/chromium", process.env.CHROMIUM_PATH].find((p) => p && existsSync(p));

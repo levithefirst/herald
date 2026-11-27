@@ -124,3 +124,7 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     is paid under an undecided label. A failure after LIVE stays LIVE and shows the error. Receipt sources:
     `demo:llm-live`, `demo:llm-scripted`. Every tool returns `{ error }` with a plain reason instead of throwing; errors
     are mapped to plain words (`plainReason`) so no path, stack or env name reaches the page.
+39. **Every `/api` route is wrapped in `withJsonErrors`** (`lib/jsonerrors.ts`): an unexpected error is JSON
+    `{error, message}`, 502 when an upstream (registry, chain) failed, 503 otherwise, with a one-line server log and no
+    path or stack. `pnpm test:smoke:live` runs the read-only smoke checks against a deployment and also requires the real
+    402 terms from `/api/byo`; it never pays and skips the agent run.

@@ -3,6 +3,7 @@ import { registry } from "@/lib/registry";
 import { grpc, latestFinalized, balanceMicroCcd } from "@/lib/chain";
 import { config, TESTNET_REGISTRY } from "@/lib/config";
 import { pricing } from "@/lib/pricing";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,7 +17,7 @@ async function step<T>(fn: () => Promise<T>): Promise<{ ok: true; value: T } | {
 }
 
 /** MCP healthz + contract_info + gRPC block height + facilitator sponsor balance. Public data only. */
-export async function GET() {
+async function handleGET() {
   const cfg = config();
   const r = registry();
   const [mcp, contract, chain, sponsor] = await Promise.all([
@@ -38,3 +39,5 @@ export async function GET() {
   const ok = mcp.ok && mcp.value === true && contract.ok && contract.value.matchesExpected && chain.ok && price.ok;
   return NextResponse.json({ ok, network: cfg.CONCORDIUM_NETWORK, checks: { registryMcp: mcp, contractInfo: contract, grpc: chain, sponsor, price: { ok: price.ok, display: price.display, error: price.error ?? null, pass: price.pass } } }, { status: ok ? 200 : 503, headers: { "cache-control": "no-store" } });
 }
+
+export const GET = withJsonErrors(handleGET, "/api/health");

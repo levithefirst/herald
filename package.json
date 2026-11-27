@@ -35,7 +35,8 @@
     "repin:all": "tsx scripts/repin-all.ts",
     "test:smoke": "tsx scripts/smoke.ts",
     "gen:articles": "tsx scripts/gen-articles.ts",
-    "pretest": "tsx scripts/gen-articles.ts"
+    "pretest": "tsx scripts/gen-articles.ts",
+    "test:smoke:live": "SMOKE_LIVE=1 tsx scripts/smoke.ts"
   },
   "dependencies": {
     "@ai-sdk/mistral": "4.0.91",

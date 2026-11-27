@@ -5,12 +5,13 @@ import { receipts } from "@/lib/receipts";
 import { getFacilitator } from "@/lib/x402";
 import { agentBadge, agentWallet } from "@/lib/agentsetup";
 import { providersFromEnv } from "@/lib/llmproviders";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /** Which visitors are ready, plus the badged visitor's and the sponsor's balances (public data). */
-export async function GET() {
+async function handleGET() {
   const setup = visitorSetupFromEnv();
   const ready = Object.fromEntries(VISITORS.map((v) => [v, plan(v, setup).missing]));
   let facilitator = false;
@@ -33,3 +34,5 @@ export async function GET() {
     { headers: { "cache-control": "no-store" } },
   );
 }
+
+export const GET = withJsonErrors(handleGET, "/api/demo/status");

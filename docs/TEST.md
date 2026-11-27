@@ -161,3 +161,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm test` (`test/llmagent.test.ts`) | no provider → SCRIPTED only; provider 402 on first call → SCRIPTED with "no budget", LIVE never shown; live success shows LIVE before any tool runs; live failure after paying stays LIVE, shows the error, one payment; second provider used when the first fails; budget cap; each tool returns `{ error }`; no event or result contains `/var/task`, `ENOENT`, `node_modules` or a stack frame |
 | `pnpm build && pnpm start` with `content/` removed, `curl -X POST /api/demo/llm` (no wallet) | `503` JSON "The AI agent isn't set up on this deployment yet…"; `/api/crawl`, `/api/byo`, `/api/crawl/payer-binding` all 200 with no runtime article reads |
+
+## r2(2), bring your own badge and JSON errors everywhere (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/jsonerrors.test.ts`) | a crash with an ENOENT path becomes 503 JSON with no path, `ENOENT` or stack (also in the log line); a registry failure is 502; normal responses pass through |
+| `SMOKE_BASE=http://localhost:3100 pnpm test:smoke` | 16/16, new: `/api/byo` 200 JSON with the free steps (short and CAIP-19), `/api/demo/llm` without a wallet is JSON not 500, `/api/stats` and `/api/mcp` answer |
+| `pnpm test:smoke:live` against `https://useherald.vercel.app` | Grok Bot, after the redeploy (HANDOFF); also requires steps 1 to 7 and the 402 terms from `/api/byo` |

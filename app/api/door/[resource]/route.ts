@@ -3,6 +3,7 @@ import { knock } from "@/lib/door";
 import { doorDeps } from "@/lib/door-deps";
 import { config } from "@/lib/config";
 import { apiLimit, limited } from "@/lib/ratelimit";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ export const maxDuration = 60;
  * The door. Send X-Agent-Badge (or X-Agent-Card). Without PAYMENT-SIGNATURE you get 403 (refused) or 402 (pay).
  * With a valid payment signed by the badge's agentWallet you get 200 and the resource.
  */
-export async function GET(req: Request, ctx: { params: Promise<{ resource: string }> }) {
+async function handleGET(req: Request, ctx: { params: Promise<{ resource: string }> }) {
   config(); // refuses to boot off testnet
   const lim = await apiLimit(req, "door");
   if (!lim.ok) return limited(lim, { "access-control-allow-origin": "*" });
@@ -38,7 +39,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ resource: strin
   });
 }
 
-export function OPTIONS() {
+function handleOPTIONS() {
   return new Response(null, {
     status: 204,
     headers: {
@@ -48,3 +49,7 @@ export function OPTIONS() {
     },
   });
 }
+
+export const GET = withJsonErrors(handleGET, "/api/door/[resource]");
+
+export const OPTIONS = withJsonErrors(handleOPTIONS, "/api/door/[resource]");

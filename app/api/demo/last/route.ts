@@ -1,6 +1,7 @@
 import { receipts, type Receipt } from "@/lib/receipts";
 import { VISITORS } from "@/lib/visitor";
 import { MEASURED_FEE_TX } from "@/lib/pricing";
+import { withJsonErrors } from "@/lib/jsonerrors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,7 +39,7 @@ async function last(v: string): Promise<Receipt | null> {
   }
 }
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const one = new URL(req.url).searchParams.get("visitor");
   if (one) {
     if (!(KNOWN as readonly string[]).includes(one)) return Response.json({ error: "bad_request", message: `visitor must be one of ${KNOWN.join(", ")}` }, { status: 400 });
@@ -47,3 +48,5 @@ export async function GET(req: Request) {
   const entries = await Promise.all(KNOWN.map(async (v) => [v, await last(v)] as const));
   return Response.json({ last: Object.fromEntries(entries) }, { headers: { "cache-control": "no-store" } });
 }
+
+export const GET = withJsonErrors(handleGET, "/api/demo/last");
