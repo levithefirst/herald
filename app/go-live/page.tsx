@@ -13,7 +13,7 @@ export default function GoLive() {
     <div className="min-h-dvh bg-bg text-text">
       <SiteHeader />
       <main id="main" className="mx-auto max-w-3xl px-4 pt-8 pb-16 break-words">
-        <Markdown source={GO_LIVE_MD} />
+        <Markdown source={GO_LIVE_MD} repoBlobBase={repo ? `${repo.replace(/\/$/, "")}/blob/HEAD` : null} />
         <p className="mt-10 text-sm text-text-2">
           This page is built from {repo ? <a href={`${repo.replace(/\/$/, "")}/blob/HEAD/docs/GO-LIVE.md`}>docs/GO-LIVE.md</a> : <code className="font-mono">docs/GO-LIVE.md</code>} in the repo.
         </p>

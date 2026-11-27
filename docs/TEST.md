@@ -262,3 +262,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Check | Result |
 |---|---|
 | `pnpm test` (`test/demo-pass.test.ts`, 3 tests, the real door with passes and a local facilitator) | two `visit("badged")` runs inside 15 minutes settle once; the second is admitted on the saved pass (`passReused`, first event `savedPass`); a used-up pass is dropped and the next run pays once; a pass past its expiry isn't offered |
+
+## r2f(5), the code-only go-live steps (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm read:mainnet-registry -- --write docs/evidence/mainnet-registry-2026-11-27.md` (read-only HTTPS) | mainnet CIS-8004 `<10082,0>`, CIS-8 `<10081,0>`, same module refs as testnet: match |
+| `pnpm test` (`test/network.test.ts`, 4 tests) | flag off (unset, empty, `testnet`) is testnet and matches the app's constants; mainnet without the flag and a funded sponsor is refused with every missing item named; with all of it, the profile is mainnet but `loadConfig` still refuses to boot; the profile matches the evidence file |
+| `pnpm test` (`test/golive.test.ts`) | exactly two rows marked done, dated 27 Nov 2026, with the evidence path; every later row is still a plan; the first-publisher line says the slot is open |

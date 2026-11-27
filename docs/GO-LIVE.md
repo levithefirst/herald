@@ -8,10 +8,15 @@ Herald runs on Concordium testnet today. This is what it takes to run it for rea
 |---|---|
 | 27 Nov 2026 | Today: the door runs on Concordium testnet at useherald.vercel.app. No users, no partners. |
 | 8 Dec 2026 | A Concordium Browser Wallet proof checked end to end on testnet, the existing attestations anchored on chain, the herald-door package installable from a tarball. |
-| 18 Dec 2026 | Read the mainnet registry addresses from `contract_info` with `network: mainnet` and check them against the ones in Concordium's docs (`<10082,0>` and `<10081,0>`). Mainnet config written behind a flag that stays off. |
+| 27 Nov 2026 | **Done.** Read the mainnet registry addresses from `contract_info` with `network: mainnet` (read-only): `<10082,0>` and `<10081,0>`, the same as Concordium's docs, on the same module versions as testnet. Evidence: [docs/evidence/mainnet-registry-2026-11-27.md](docs/evidence/mainnet-registry-2026-11-27.md). |
+| 27 Nov 2026 | **Done.** Mainnet config written behind a flag that stays off (`HERALD_NETWORK=mainnet` plus `HERALD_MAINNET_ENABLED`, in `lib/network.ts`): it refuses to start without a funded sponsor, and this build refuses to boot on mainnet at all. |
 | 31 Dec 2026 | Register a company, which the grants programme needs. Run the ops checklist below against testnet. |
 | 15 Jan 2027 | Fund a mainnet sponsor account for 5,000 sponsored admissions: about €65 at the euro-pegged fee (635 energy at 1/50,000 € each is about €0.013 an admission), in CCD at that day's rate. |
 | 31 Jan 2027 | One paid admission on mainnet at a tiny price, then a grant application with three milestones. First partner slot: open. |
+
+### What a first outside publisher gets
+
+Their own payTo (payments go straight to their account), their own price, receipts under their own name, and log-only mode first, so nothing is blocked until their numbers say so. It's one `HERALD_PUBLISHERS` entry. No publisher has signed up; the slot is open.
 
 ### Ops checklist before mainnet
 

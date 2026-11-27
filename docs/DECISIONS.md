@@ -222,3 +222,11 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     knocks with it first. If the door admits it, the run ends "Pass reused, no new payment"; if it's expired, used up
     or refused, it's forgotten and the run pays once. The door still checks the pass on every use, and the receipts
     keep one paid row per pass.
+54. **The two code-only go-live steps are done now, not on 18 Dec.** `pnpm read:mainnet-registry` calls
+    `contract_info` with `network: mainnet` on the hosted MCP (HTTPS, read-only, no key): `<10082,0>` and
+    `<10081,0>`, as in Concordium's docs, on the same module refs as testnet; the output is
+    `docs/evidence/mainnet-registry-2026-11-27.md`. `lib/network.ts` holds both profiles (registry, CIS-8, chain
+    id, explorer, wallet-proxy, gRPC host). `HERALD_NETWORK=mainnet` is refused unless `HERALD_MAINNET_ENABLED=true`
+    and a sponsor address, export and `HERALD_SPONSOR_FUNDED_CCD` are set, and even then `loadConfig` refuses to
+    boot on mainnet in this build: switching is a reviewed code change. `/go-live` marks only those two rows done;
+    every later row is still a plan, and the "first outside publisher" line claims no partner.

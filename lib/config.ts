@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { networkProfile } from "./network";
 
 /** Concordium testnet genesis-derived chain id (CAIP-2). Mainnet is documented in docs/GO-LIVE.md only. */
 export const TESTNET_CHAIN = "ccd:4221332d34e1694168c2a0c0b3fd0f27" as const;
@@ -54,6 +55,11 @@ export function parseTrustedRegistries(value: string): { index: bigint; subindex
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): HeraldConfig {
+  // The mainnet profile exists (lib/network.ts) but this build never boots on it, even with every check passing.
+  if ((env.HERALD_NETWORK ?? "testnet").trim().toLowerCase() === "mainnet") {
+    networkProfile(env); // names what's missing first
+    throw new Error("Herald config refused: mainnet is written down but switched off in this build. See docs/GO-LIVE.md.");
+  }
   const parsed = EnvSchema.safeParse({ CONCORDIUM_NETWORK: "testnet", ...stripEmpty(env) });
   if (!parsed.success) {
     // Only variable names and messages, never values.

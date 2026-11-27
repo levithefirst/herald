@@ -14,7 +14,12 @@ describe("/go-live", () => {
 
   it("has dated plans to 31 Jan 2027, written as plans, with the open partner slot", () => {
     expect(DOC).toMatch(/Everything dated below is a plan, not something that has happened\./);
-    for (const d of ["27 Nov 2026", "8 Dec 2026", "18 Dec 2026", "31 Dec 2026", "15 Jan 2027", "31 Jan 2027"]) expect(DOC).toContain(`| ${d} |`);
+    for (const d of ["27 Nov 2026", "8 Dec 2026", "31 Dec 2026", "15 Jan 2027", "31 Jan 2027"]) expect(DOC).toContain(`| ${d} |`);
+    // Only the two code-only steps are marked done, each with its date; every later row stays a plan.
+    expect(DOC.match(/\| 27 Nov 2026 \| \*\*Done\.\*\*/g)).toHaveLength(2);
+    expect(DOC).toContain("docs/evidence/mainnet-registry-2026-11-27.md");
+    for (const later of ["8 Dec 2026", "31 Dec 2026", "15 Jan 2027", "31 Jan 2027"]) expect(DOC).not.toMatch(new RegExp(`\\| ${later} \\| \\*\\*Done`));
+    expect(DOC).toContain("No publisher has signed up; the slot is open.");
     expect(DOC).toContain("First partner slot: open.");
     expect(DOC).toContain("No users, no partners.");
     expect(DOC).toMatch(/contract_info/);
