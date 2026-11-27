@@ -44,7 +44,10 @@ describe("pass token", () => {
   it("verifies, and rejects a tampered, expired, wrong-scope or wrong-badge pass", () => {
     const { token } = issuePass({ ...base, now: 1_000_000 }, SECRET);
     expect(verifyPass(token, SECRET, { scope: "crawl", badge: VALID, now: 1_000_001 }).ok).toBe(true);
-    expect(verifyPass(token.replace(/.$/, (c) => (c === "A" ? "B" : "A")), SECRET, { scope: "crawl", badge: VALID, now: 1_000_001 })).toMatchObject({ ok: false });
+    // Tamper with the claims (changing the signature's last base64 character can hit padding bits only).
+    const [p0, body, sig] = token.split(".");
+    const forged = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(body!, "base64url").toString()), max: 5000 })).toString("base64url");
+    expect(verifyPass(`${p0}.${forged}.${sig}`, SECRET, { scope: "crawl", badge: VALID, now: 1_000_001 })).toMatchObject({ ok: false, why: "bad_signature" });
     expect(verifyPass(token, "other-secret-0123456789", { scope: "crawl", badge: VALID, now: 1_000_001 })).toMatchObject({ ok: false, why: "bad_signature" });
     expect(verifyPass(token, SECRET, { scope: "crawl", badge: VALID, now: 1_000_000 + 16 * 60_000 })).toMatchObject({ ok: false, why: "expired" });
     expect(verifyPass(token, SECRET, { scope: "door", badge: VALID, now: 1_000_001 })).toMatchObject({ ok: false, why: "wrong_scope" });
