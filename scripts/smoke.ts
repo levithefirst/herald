@@ -242,11 +242,18 @@ async function main() {
   });
   await check("/prove/<badge> renders and, with no wallet, shows the install link and the CLI fallback", async () => {
     const p = await phone.newPage();
+    const consoleErrors: string[] = [];
+    p.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
+    p.on("pageerror", (e) => consoleErrors.push(e.message));
     await p.goto(BASE + "/prove/" + BADGE, { waitUntil: "networkidle" });
     await p.getByRole("heading", { name: "Prove it" }).waitFor({ timeout: 5000 });
     assert((await p.content()).includes("birthday is not shown"), "explanation missing");
+    const clicked = Date.now();
     await p.getByRole("button", { name: /Prove with Concordium Browser Wallet/ }).click();
-    await p.getByText("can't find the Concordium Browser Wallet").waitFor({ timeout: 8000 });
+    // r3(9): the click path with no extension answers within 2 s, with no console errors.
+    await p.getByText("I can't find the Concordium Browser Wallet in this browser.").waitFor({ timeout: 2000 });
+    assert(Date.now() - clicked <= 2500, `no-wallet answer took ${Date.now() - clicked} ms`);
+    assert(consoleErrors.length === 0, `console errors: ${consoleErrors.join(" | ").slice(0, 200)}`);
     assert(await p.getByRole("link", { name: "Chrome Web Store" }).isVisible(), "install link missing");
     assert((await p.content()).includes("pnpm id:attest"), "CLI fallback missing");
     const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

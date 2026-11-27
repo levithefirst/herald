@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { walletErrorMessage } from "@/lib/walleterrors";
 
 const INSTALL = "https://chromewebstore.google.com/detail/concordium-wallet/mnnkpffndmickbiakofclnpoiajlegmg";
 
@@ -35,7 +36,8 @@ export function ProveClient({ badge }: { badge: string }) {
     let wallet;
     try {
       const { detectConcordiumProvider } = await import("@concordium/browser-wallet-api-helpers");
-      wallet = await detectConcordiumProvider(2000);
+      // Short wait: with no extension the page answers within about 1.5 s.
+      wallet = await detectConcordiumProvider(1500);
     } catch {
       setSt({ s: "no-wallet" });
       return;
@@ -46,7 +48,14 @@ export function ProveClient({ badge }: { badge: string }) {
       const cj = await readJson(c);
       if (!c.ok) throw new Error(cj.message ?? "Herald couldn't issue a challenge.");
       setSt({ s: "busy", line: "Approve the proof in your wallet. It shows only that you're over 18." });
-      const vp = await wallet.requestVerifiablePresentation(cj.wallet.challenge, cj.wallet.statements);
+      let vp;
+      try {
+        vp = await wallet.requestVerifiablePresentation(cj.wallet.challenge, cj.wallet.statements);
+      } catch (e) {
+        // Locked, declined or no identity: its own plain message, not a generic failure.
+        setSt({ s: "error", message: walletErrorMessage(e) });
+        return;
+      }
       setSt({ s: "busy", line: "Herald is checking the proof against the chain…" });
       const a = await fetch("/api/id/attest", {
         method: "POST",

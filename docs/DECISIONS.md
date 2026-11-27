@@ -292,3 +292,9 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     `JyP9Yc3ppgHrG6uzTNRAd` (linked to `0x45108612…03fB` on `<12801,0>`, on chain since 26 Nov). The not-linked
     detail says linking is optional and names that example. No link was added in code; linking the Badged visitor
     is an optional Grok Bot step in HANDOFF.
+64. **/prove's click path is tested, and the wallet's answers are plain.** The no-wallet state rendered, but nobody
+    had pressed the button without the extension. The smoke (Playwright, no extension) now clicks it and expects
+    "I can't find the Concordium Browser Wallet in this browser." within 2 s, the install link and the CLI
+    fallback, and no console errors; detection waits 1.5 s. A locked wallet, a declined request and a wallet with
+    no testnet identity each get their own message (`lib/walleterrors.ts`). Recording a real wallet proof needs the
+    extension and levithefirst's testnet identity: steps in HANDOFF.

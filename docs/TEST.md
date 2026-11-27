@@ -333,3 +333,11 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 |---|---|
 | `pnpm test` (`test/badge.test.ts`) | the not-linked step 6 detail says linking is optional and names `JyP9Yc3ppgHrG6uzTNRAd` |
 | `pnpm test:smoke` (Playwright, live registry) | on `/`, the CIS-8 example button checks agent-llm's badge and the result says "Also runs as 0x4510…" |
+
+## r3(9), /prove without the extension (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test:smoke` (Playwright, no extension) | click "Prove with Concordium Browser Wallet": "I can't find the Concordium Browser Wallet in this browser." within 2 s, Chrome Web Store link, `pnpm id:attest` fallback, no console errors, no sideways scroll |
+| `pnpm test` (`test/wallet-errors.test.ts`, 3 tests) | locked, declined and no-identity answers each get their own plain line; other errors keep the wallet's words |
+| A real Browser Wallet proof | levithefirst, steps in HANDOFF |
