@@ -7,7 +7,7 @@ Herald runs on Concordium testnet today. This is what it takes to run it for rea
 | By | Plan |
 |---|---|
 | 27 Nov 2026 | **Done.** The three Concordium ID attestations anchored on chain, one RegisterData tx each from the sponsor: [f8d0a624…](https://ccdexplorer.io/testnet/transaction/f8d0a6243b39fe6afb33f01dcd89e7261e9cc5c8db056bce19e7f6fececc2888), [82ef3e97…](https://ccdexplorer.io/testnet/transaction/82ef3e97edbedea94f536c1680750f72c86d76ff93772f3ceb08a9b7639f327f), [fe369e20…](https://ccdexplorer.io/testnet/transaction/fe369e20e2b81a579e6c3ef0810e7c8b4a9e92d7edb698beb27ccb4e35a0f44d). Evidence: [docs/evidence/e2e-2026-11-27-r2.md](docs/evidence/e2e-2026-11-27-r2.md). |
-| 27 Nov 2026 | **Done.** [herald-door 0.1.0](https://www.npmjs.com/package/herald-door) published on npm (`npm i herald-door`). |
+| 27 Nov 2026 | **Done.** [herald-door](https://www.npmjs.com/package/herald-door) published on npm (`npm i herald-door`): 0.1.0 on 27 Nov 2026, then 0.1.1 the same day with the free-tier IP fix (Vercel's own client-IP header, not `x-forwarded-for`) and package metadata. |
 | 27 Nov 2026 | **Done.** Read the mainnet registry addresses from `contract_info` with `network: mainnet` (read-only): `<10082,0>` and `<10081,0>`, the same as Concordium's docs, on the same module versions as testnet. Evidence: [docs/evidence/mainnet-registry-2026-11-27.md](docs/evidence/mainnet-registry-2026-11-27.md). |
 | 27 Nov 2026 | **Done.** A mainnet badge check in log-only mode (registry lookup only, read-only, no key, no money): `pnpm check:mainnet-badge` found the mainnet registry at `<10082,0>` with 5,501 agents registered. Herald has no mainnet badge of its own, so none was checked. Evidence: [docs/evidence/mainnet-check-2026-11-27.md](docs/evidence/mainnet-check-2026-11-27.md). |
 | 27 Nov 2026 | **Done.** Mainnet config written behind a flag that stays off (`HERALD_NETWORK=mainnet` plus `HERALD_MAINNET_ENABLED`, in `lib/network.ts`): it refuses to start without a funded sponsor, and this build refuses to boot on mainnet at all. |
@@ -79,7 +79,7 @@ The stablecoin path is built: `HERALD_PRICE_ASSET=EURR` (or `USDR`) with `HERALD
 
 ## 5. How people would actually use it
 
-1. **Middleware package [herald-door](https://www.npmjs.com/package/herald-door)** (0.1.0 on npm, `npm i herald-door`) for Next.js, Express and Hono: one line in front of a route, calling `/api/check` (free) or running the full door (paid).
+1. **Middleware package [herald-door](https://www.npmjs.com/package/herald-door)** (0.1.1 on npm, `npm i herald-door`) for Next.js, Express and Hono: one line in front of a route, calling `/api/check` (free) or running the full door (paid).
 2. **An MCP server that wraps any tool**: an MCP tool call goes through the door first, so a tool owner can require a badge and a payment per call.
 3. **An A2A gateway**: Herald sits in front of an A2A agent and checks the calling agent's card and badge before forwarding.
 

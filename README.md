@@ -93,7 +93,7 @@ Or put the whole door in front of a route with the [herald-door](https://www.npm
 npm i herald-door
 ```
 
-If you'd rather build it yourself, `pnpm pack:door` writes `.pack/herald-door-0.1.0.tgz`, and `npm i ./herald-door-0.1.0.tgz` installs that. CI packs it, installs the tarball into `packages/door/examples` and compiles the examples against it (`pnpm check:door-tarball`). This is the code that runs [The Herald Dispatch](app/api/crawl/%5Bslug%5D/route.ts) (my own dev log, run as a publisher so you can try the door; it's not a customer), and CI compiles it from [`packages/door/examples/next-route.ts`](packages/door/examples/next-route.ts):
+If you'd rather build it yourself, `pnpm pack:door` writes `.pack/herald-door-0.1.1.tgz`, and `npm i ./herald-door-0.1.1.tgz` installs that. CI packs it, installs the tarball into `packages/door/examples` and compiles the examples against it (`pnpm check:door-tarball`). This is the code that runs [The Herald Dispatch](app/api/crawl/%5Bslug%5D/route.ts) (my own dev log, run as a publisher so you can try the door; it's not a customer), and CI compiles it from [`packages/door/examples/next-route.ts`](packages/door/examples/next-route.ts):
 
 ```ts
 import { heraldDoor } from "herald-door";
@@ -219,7 +219,7 @@ That's the kind of log the EU AI Act's record-keeping duties point at: who was l
 - Testnet only. The mainnet profile is written in `lib/network.ts` behind a flag that stays off; the plan is in [`docs/GO-LIVE.md`](docs/GO-LIVE.md).
 - Prices are in CCD. The EURR door only quotes until Concordium issues Herald testnet EURR.
 - Revocation takes up to 60 seconds to reach the door (badge check cache).
-- Done: [herald-door](https://www.npmjs.com/package/herald-door) 0.1.0 on npm, the MCP door, and the "owner is 18+" zero-knowledge proof.
+- Done: [herald-door](https://www.npmjs.com/package/herald-door) 0.1.1 on npm, the MCP door, and the "owner is 18+" zero-knowledge proof.
 - Next: a first outside publisher in log-only mode, a recorded Concordium Browser Wallet proof, a testnet stablecoin, then mainnet.
 
 ## Licence

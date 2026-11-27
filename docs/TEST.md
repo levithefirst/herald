@@ -226,7 +226,7 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 
 | Check | Result |
 |---|---|
-| `pnpm check:door-tarball` (CI step) | packs `.pack/herald-door-0.1.0.tgz` (dist/index.js, dist/index.d.ts, README, LICENSE, package.json pointing at dist), `npm i ./herald-door-0.1.0.tgz` in `packages/door/examples`, `tsc` compiles all three examples against the installed types, Node imports `heraldDoor`, `remoteCheckEngine`, `MemoryFreeTierCounter` |
+| `pnpm check:door-tarball` (CI step) | packs `.pack/herald-door-0.1.1.tgz` (dist/index.js, dist/index.d.ts, README, LICENSE, package.json pointing at dist), `npm i ./herald-door-0.1.1.tgz` in `packages/door/examples`, `tsc` compiles all three examples against the installed types, Node imports `heraldDoor`, `remoteCheckEngine`, `MemoryFreeTierCounter` |
 | `pnpm typecheck:door`, `pnpm test` | the app and tests still import `@herald/door` (workspace alias to the source) |
 | npm publish | not done, no publish step (needs levithefirst's OK) |
 
@@ -296,7 +296,7 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 
 | Check | Result |
 |---|---|
-| `npm view herald-door` | `0.1.0`, `latest`, created 2026-11-27T07:12:37Z |
+| `npm view herald-door` | `0.1.1` is `latest` (published 2026-11-27T20:53:21.495Z); `0.1.0` created 2026-11-27T07:12:37Z |
 | `pnpm lint:copy` | new rule: the stale npm claim (`STALE` in scripts/lint-copy.ts) fails in any tracked text file outside `docs/FIX_PROMPT*.md` (checked by adding a scratch file with the phrase: it failed) |
 | `pnpm test` (`test/lint-copy.test.ts`) | the stale-claim matcher, any case |
 

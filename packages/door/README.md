@@ -8,7 +8,7 @@ On npm: https://www.npmjs.com/package/herald-door
 npm i herald-door
 ```
 
-Or build it from the repo: `pnpm pack:door`, then `npm i ./herald-door-0.1.0.tgz`.
+Or build it from the repo: `pnpm pack:door`, then `npm i ./herald-door-0.1.1.tgz`.
 
 ## Watch first, block nobody
 

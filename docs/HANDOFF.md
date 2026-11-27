@@ -215,7 +215,11 @@ Evidence: `docs/evidence/e2e-2026-11-27-r2f.md`. CI green on r2f(1)–(6); usehe
 
 Evidence: `docs/evidence/e2e-2026-11-27-r3.md` and `docs/evidence/mainnet-check-2026-11-27.md`. r3(1)–r3(14) were checked live. `/go-live` now marks the mainnet log-only badge check Done. The agent's pass-reuse summary shows the buying tx link once (test in `test/agent-honesty.test.ts`). The submission fields are in `docs/SUBMISSION.md`, and an outreach draft (not sent) is in `docs/OUTREACH-DRAFT.md`.
 
-**npm 0.1.1 is not published yet.** levithefirst approved it on 27 Nov, but `NPM_TOKEN` isn't set in Grok Bot's shell, and `/tmp/npmrc-herald` only reads `${NPM_TOKEN}`. Grok Bot won't log in with a password. The gate passes on the current tree. To publish, in a shell where `NPM_TOKEN` is set:
+**npm token:** stored at `/workspace/herald-secrets/npm-token.txt` (chmod 600, never print it), expires 27 Dec 2026. Use it with `export NPM_TOKEN="$(cat /workspace/herald-secrets/npm-token.txt)"` and `NPM_CONFIG_USERCONFIG=/tmp/npmrc-herald` (that file reads `${NPM_TOKEN}`). Renew it before 27 Dec 2026.
+
+**npm 0.1.1: published** 27 Nov 2026, about 9:52 PM WAT, by Grok Bot with levithefirst's approval. `latest` is 0.1.1 (https://www.npmjs.com/package/herald-door). It carries the free-tier IP fix and `repository` / `homepage` / `bugs` metadata, and a clean install imports fine. The steps below were used and are kept for the next version.
+
+~~npm 0.1.1 is not published yet.~~ levithefirst approved it on 27 Nov, but `NPM_TOKEN` isn't set in Grok Bot's shell, and `/tmp/npmrc-herald` only reads `${NPM_TOKEN}`. Grok Bot won't log in with a password. The gate passes on the current tree. To publish, in a shell where `NPM_TOKEN` is set:
 
 ```sh
 cd packages/door && npm version 0.1.1 --no-git-tag-version && cd ../.. \
