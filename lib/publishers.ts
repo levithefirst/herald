@@ -176,6 +176,12 @@ export function publisherDoor(p: Publisher, engine: DoorEngine, opts: { counter?
 
 const PAYMENT_HEADERS = ["payment-signature", "x-payment", "x-herald-pass"];
 
+/** The price as a judge reads it: "0.1" EURR (6 decimals), plus the atomic amount and the payee. */
+export function quoteOf(p: Publisher): { asset: string; amount: string; amountAtomic: string; payTo: string; quoteOnly: boolean } {
+  const n = Number(p.price) / 1e6;
+  return { asset: p.asset, amount: String(Number.isInteger(n) ? n : Number(n.toFixed(6))), amountAtomic: p.price, payTo: p.payTo, quoteOnly: !!p.quoteOnly };
+}
+
 /**
  * One request to a publisher door, as a Response. A quote-only entry answers with the real 402 plus a banner,
  * and refuses any payment or pass before the engine sees it, so it can never settle.
@@ -194,5 +200,14 @@ export async function handlePublisherRequest(req: Request, p: Publisher, engine:
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   const headers = new Headers(res.headers);
   headers.set("x-herald-quote-only", "true");
-  return Response.json({ banner: p.quoteOnly, quoteOnly: true, ...body }, { status: res.status, headers });
+  // The quote is shown to everyone, badge or not; the real x402 402 still needs a badge first.
+  const quote = quoteOf(p);
+  headers.set("x-herald-quote-asset", quote.asset);
+  headers.set("x-herald-quote-amount", quote.amount);
+  headers.set("x-herald-quote-payto", quote.payTo);
+  const noBadge = !req.headers.has("x-agent-badge") && !req.headers.has("x-agent-card");
+  return Response.json(
+    { banner: p.quoteOnly, quoteOnly: true, quote, ...(noBadge ? { needsBadge: "A badge is needed before the 402: send X-Agent-Badge to get the real x402 payment terms. Payment stays refused until EURR is enabled." } : {}), ...body },
+    { status: res.status, headers },
+  );
 }

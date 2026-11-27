@@ -362,3 +362,9 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | Check | Result |
 |---|---|
 | `pnpm test` (`test/refusal-details.test.ts`, 12 tests) | one test per cause (nonce overlap, other nonce, signature, payee, amount, funds, expiry, sponsor, bad x402 header, unknown facilitator code), an older row with no detail (and with a bare `(error)`), and only failing checks speak |
+
+## r3(13), the EURR quote without a badge (27 Nov 2026)
+
+| Check | Result |
+|---|---|
+| `pnpm test` (`test/eurr-door.test.ts`) | no badge: still 403, body `quote` = 0.1 EURR / 100000 atomic / payee / `quoteOnly: true`, `needsBadge` line, `X-Herald-Quote-Asset/Amount/PayTo` headers, no `PAYMENT-REQUIRED`; the badged 402 and the refused payment tests still pass |

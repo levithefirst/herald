@@ -103,3 +103,19 @@ describe("EURR quote-only door", () => {
     expect(body.receipt.spread).toMatch(/^Paid 0\.25 EURR .*net to publisher 0\.25 EURR/);
   });
 });
+
+describe("EURR quote without a badge (r3(13))", () => {
+  it("keeps the 403 but shows the EURR price in the body and headers, and says a badge comes first", async () => {
+    const { engine } = setup();
+    const r = await handlePublisherRequest(new Request(URL_), entry(), engine, ["payer-binding"]);
+    expect(r.status).toBe(403);
+    expect(r.headers.get("x-herald-quote-only")).toBe("true");
+    expect(r.headers.get("x-herald-quote-asset")).toBe("EURR");
+    expect(r.headers.get("x-herald-quote-amount")).toBe("0.1");
+    expect(r.headers.get("x-herald-quote-payto")).toBe(PAYTO);
+    const b = (await r.json()) as Record<string, unknown>;
+    expect(b).toMatchObject({ banner: EURR_BANNER, quoteOnly: true, quote: { asset: "EURR", amount: "0.1", amountAtomic: "100000", payTo: PAYTO, quoteOnly: true } });
+    expect(b.needsBadge).toMatch(/^A badge is needed before the 402/);
+    expect(r.headers.get("PAYMENT-REQUIRED")).toBeNull();
+  });
+});

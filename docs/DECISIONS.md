@@ -320,3 +320,8 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     header, a reused payment, or "refused by the facilitator (<code>)". An older row with no detail says "The
     payment was refused before anything was sent (no detail was recorded for this older row)." Display only: the
     stored rows and the chain are unchanged.
+68. **The EURR quote is visible without a badge.** `curl /api/p/dispatch-eurr/fast-lane` used to answer 403 "No
+    badge" with the banner and no price, so a judge never saw the EURR quote. The 403 stays (no badge, no 402), but
+    the body now carries `quote: { asset: "EURR", amount: "0.1", amountAtomic, payTo, quoteOnly: true }` and a line
+    that a badge comes before the 402, with the same quote in `X-Herald-Quote-*` headers. Payment is still refused
+    until `HERALD_EURR_ENABLED=true`. `/go-live`'s stablecoin section links the URL.
