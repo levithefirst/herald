@@ -55,7 +55,7 @@ export function BadgeChecker({ example }: { example?: string }) {
           spellCheck={false}
           className="min-w-0 flex-1 rounded-md border border-border bg-surface px-3 py-2.5 font-mono text-sm text-text placeholder:text-text-2"
         />
-        <button type="submit" disabled={busy} className="btn-press rounded-full bg-seal px-5 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover disabled:opacity-60">
+        <button type="submit" disabled={busy} className="btn-press rounded-sm bg-seal px-5 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover disabled:opacity-60">
           {busy ? "Checking…" : "Check a badge"}
         </button>
       </form>

@@ -76,7 +76,7 @@ export function ProveClient({ badge }: { badge: string }) {
         type="button"
         onClick={prove}
         disabled={st.s === "busy"}
-        className="btn-press rounded-full border border-border px-5 py-2.5 text-sm font-medium text-text hover:bg-surface-2 disabled:opacity-60"
+        className="btn-press rounded-sm border border-border px-5 py-2.5 text-sm font-medium text-text hover:bg-surface-2 disabled:opacity-60"
       >
         Prove with Concordium Browser Wallet
       </button>

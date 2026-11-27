@@ -3,8 +3,8 @@ export function SiteFooter() {
   const repo = process.env.NEXT_PUBLIC_REPO_URL;
   return (
     <footer className="mt-24 border-t border-divider">
-      <div className="mx-auto max-w-7xl px-4 pt-12 pb-8 sm:px-6">
-        <p className="font-serif text-[clamp(3rem,14vw,11rem)] leading-[0.8] tracking-tight text-surface-2 uppercase select-none" aria-hidden="true">
+      <div className="mx-auto max-w-6xl px-4 pt-12 pb-8 sm:px-6">
+        <p className="font-serif text-[clamp(3rem,13vw,9rem)] leading-[0.85] font-semibold tracking-[-0.02em] text-surface-2 select-none" aria-hidden="true">
           Herald
         </p>
         <div className="mt-8 flex flex-col gap-6 text-sm text-text-2 sm:flex-row sm:items-start sm:justify-between">

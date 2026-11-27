@@ -146,7 +146,7 @@ export function FrontDoor({ initial }: { initial?: { last?: Record<string, Row |
         )}
       </div>
       <p className="mt-4">
-        <Link href="/door" className="btn-press inline-block rounded-full bg-seal px-6 py-3 font-medium text-on-seal no-underline hover:bg-seal-hover">
+        <Link href="/door" className="btn-press inline-block rounded-sm bg-seal px-6 py-3 font-medium text-on-seal no-underline hover:bg-seal-hover">
           Run them live
         </Link>
       </p>

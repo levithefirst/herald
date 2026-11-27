@@ -14,7 +14,7 @@ export default function Door() {
       <SiteHeader dark />
       <main id="main" className="mx-auto max-w-3xl px-4 pt-12 pb-16 sm:px-6">
         <p className="eyebrow mb-4"><b>●</b> Live on testnet</p>
-        <h1 className="font-serif text-[clamp(2.6rem,9vw,5.5rem)] leading-[0.9] tracking-[-0.035em] uppercase">The door</h1>
+        <h1 className="font-serif text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.02em]">The door</h1>
         <p className="mt-2 text-text-2">
           Four crawlers knock on a real article at The Herald Dispatch (my own dev log, run as a publisher so you can try the door; it&apos;s not a customer). Only the Badged crawler pays. The others show where Herald stops them. Every run is live on Concordium testnet.
         </p>

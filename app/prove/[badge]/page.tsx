@@ -13,7 +13,7 @@ export default async function Prove({ params }: { params: Promise<{ badge: strin
       <SiteHeader />
       <main id="main" className="mx-auto max-w-3xl px-4 pt-12 pb-16 sm:px-6">
         <p className="eyebrow mb-4"><b>●</b> Concordium ID</p>
-        <h1 className="font-serif text-[clamp(2.6rem,9vw,5.5rem)] leading-[0.9] tracking-[-0.035em] uppercase">Prove it</h1>
+        <h1 className="font-serif text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.02em]">Prove it</h1>
         <p className="mt-2 text-text-2">
           You prove, with your Concordium ID, that the account owning this badge belongs to someone over 18. Your birthday is not shown to Herald or anyone else.
         </p>

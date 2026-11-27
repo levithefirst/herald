@@ -110,7 +110,7 @@ export function AgentPanel({ ready, liveModel, replay, passLive = false, price }
             A model with a wallet and a budget researches the payer binding, decides whether the price fits, pays through the MCP door and summarizes. {liveModel ? "It tries the configured model first; if that call fails before anything is paid, it runs the labelled scripted version." : "No model is configured on this deployment, so it runs the labelled scripted version."}
           </p>
         </div>
-        <button onClick={start} disabled={running} className="shrink-0 btn-press rounded-full bg-seal px-5 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover disabled:opacity-60">
+        <button onClick={start} disabled={running} className="shrink-0 btn-press rounded-sm bg-seal px-5 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover disabled:opacity-60">
           {running ? "Running…" : runLabel({ replay: !!replay, kind: "pays", passLive, price })}
         </button>
       </div>
