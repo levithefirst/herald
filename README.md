@@ -50,7 +50,7 @@ curl -s -o /dev/null -D - -H "X-Agent-Badge: JyP9YVUwEXJHHMVD1FZNJ" \
 
 ## Why I built this
 
-I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real, accountable person stands behind it, before it could pay to get in? Right now an agent is just an API key or an IP address. If it scrapes you, spams you or runs up a bill, there's nobody to go back to. Concordium already solved the hard half: every account on the chain comes from an identity that an Identity Provider checked, and Concordium ID lets the owner prove facts about it in zero knowledge. Herald asks the owner to prove they're over 18, bound to the badge, without showing their birthday. It checks the agent's badge, makes it pay from the wallet its owner registered, and lets it in. You learn that someone is accountable. You never learn who.
+I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real, accountable person stands behind it, before it could pay to get in? Right now an agent is just an API key or an IP address. If it scrapes you, spams you or runs up a bill, there's nobody to go back to. Concordium already solved the hard half: every account on the chain comes from an identity that an Identity Provider checked, and Concordium ID lets the owner prove facts about it in zero knowledge. Herald asks the owner to prove, bound to the badge, that a real, accountable person stands behind the agent, without showing anything personal. It checks the agent's badge, makes it pay from the wallet its owner registered, and lets it in. You learn that someone is accountable. You never learn who.
 
 ## Who it's for
 
@@ -67,8 +67,8 @@ Herald door (Next.js route handler, Node runtime)
    1-5  Badge check ─ hosted Agent Registry (check_badge, get_agent_wallet)
    │                 + Herald re-fetches the card and hashes it itself
    6    Linked key  ─ CIS-8: if the agent also runs as an Ethereum key, that link must hold on chain
-   7    Person      ─ Concordium ID: owner proved 18+ in zero knowledge, bound to this badge,
-   │                  verified on chain (birthday never shown)
+   7    Person      ─ a real, accountable person stands behind it: Concordium ID proof in
+   │                  zero knowledge, bound to this badge, verified on chain (nothing personal shown)
    │   any fail → 403 "Refused" + human reason + receipt (no payment asked)
    8    402         ─ x402 exact, 7 CCD buys a 15-minute pass (50 requests), feePayer = Herald's sponsor
    9    Payer bind  ─ facilitator verifies the sender's signature,
@@ -96,7 +96,7 @@ The check runs three times: on the claimed sender before verify, on the payer th
 | Agent Registry (CIS-8004 `<12802,0>`) via the hosted MCP service | `check_badge`, `get_agent_wallet`, `contract_info`, `tools/list` drift check, all builder tools for registration | [`lib/registry.ts`](lib/registry.ts), [`lib/badge.ts`](lib/badge.ts), [`scripts/mcp.ts`](scripts/mcp.ts) |
 | Verified by Concordium badge | Parsed (short or CAIP-19), trusted-registry allow-list, read from `capabilities.extensions` of a card | [`lib/badge.ts`](lib/badge.ts) |
 | ERC-8004 / A2A Agent Card | Herald composes its own card, serves the exact hashed bytes, and re-hashes every visitor's card itself | [`lib/card.ts`](lib/card.ts), [`app/.well-known/agent-card.json/route.ts`](app/.well-known/agent-card.json/route.ts), [`scripts/build-card.ts`](scripts/build-card.ts) |
-| Concordium ID (zero-knowledge proof) | The badge owner proves "dob ≤ today − 18 years" with a VerifiablePresentationV1 bound to the badge (nonce, ResourceID, owner's credential, fresh block). Herald verifies it on chain and re-verifies it on demand. The birthday is never revealed | [`lib/idproof.ts`](lib/idproof.ts), [`lib/idattest.ts`](lib/idattest.ts), [`lib/identity.ts`](lib/identity.ts), [`scripts/id-attest.ts`](scripts/id-attest.ts) |
+| Concordium ID (zero-knowledge proof) | The badge owner proves that a real, accountable person stands behind it, with a VerifiablePresentationV1 (one Concordium ID statement on the account credential, `dob` range) bound to the badge (nonce, ResourceID, owner's credential, fresh block). Herald verifies it on chain and re-verifies it on demand. Nothing personal is revealed | [`lib/idproof.ts`](lib/idproof.ts), [`lib/idattest.ts`](lib/idattest.ts), [`lib/identity.ts`](lib/identity.ts), [`scripts/id-attest.ts`](scripts/id-attest.ts) |
 | CIS-8 External Key Registry `<12801,0>` | Door step 6, Linked key: an agent that also runs as an Ethereum key links it with CIS-8 (EIP-191 signature checked on chain); Herald checks the registration is active and belongs to the badge's owner or agentWallet | [`lib/linkedkey.ts`](lib/linkedkey.ts), [`scripts/cis8-link.ts`](scripts/cis8-link.ts), [`scripts/set-external-reference.ts`](scripts/set-external-reference.ts) |
 | x402 `exact` with sponsored transactions | Own in-process facilitator with a sponsor account, 402 in CCD, payer binding hooks, settle and finality | [`lib/x402.ts`](lib/x402.ts), [`lib/door.ts`](lib/door.ts) |
 | Registry transactions | `{receive_name, parameter_hex}` → contract update → sign → submit → finalize | [`lib/signing.ts`](lib/signing.ts), [`scripts/`](scripts) |
@@ -253,7 +253,7 @@ That's the kind of log the EU AI Act's record-keeping duties point at: who was l
 - Testnet only. The mainnet profile is written in `lib/network.ts` behind a flag that stays off; the plan is in [`docs/GO-LIVE.md`](docs/GO-LIVE.md).
 - Prices are in CCD. The EURR door only quotes until Concordium issues Herald testnet EURR.
 - Revocation takes up to 60 seconds to reach the door (badge check cache).
-- Done: [herald-door](https://www.npmjs.com/package/herald-door) 0.1.1 on npm, the MCP door, and the "owner is 18+" zero-knowledge proof.
+- Done: [herald-door](https://www.npmjs.com/package/herald-door) 0.1.1 on npm, the MCP door, and the zero-knowledge proof that a real, accountable person stands behind each badge.
 - Next: a first outside publisher in log-only mode, a recorded Concordium Browser Wallet proof, a testnet stablecoin, then mainnet.
 
 ## Licence

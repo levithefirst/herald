@@ -114,7 +114,7 @@ export default async function Home() {
                 Stop guessing which AI crawlers to block. Let the accountable ones pay you per page, and leave everyone else on your free tier.
               </p>
               <p className="mt-8 max-w-2xl text-lg leading-relaxed text-text-2">
-                I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real, accountable person stands behind it, before it could pay to get in? On Concordium every account comes from an identity an Identity Provider checked, and the owner can prove they&apos;re over 18 without showing their birthday. Herald asks for that proof, then makes the agent pay from its own wallet. You learn that someone is accountable. You never learn who.
+                I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real, accountable person stands behind it, before it could pay to get in? On Concordium every account comes from an identity an Identity Provider checked, and the owner can prove that in zero knowledge, without showing anything personal. Herald asks for that proof, then makes the agent pay from its own wallet. You learn that someone is accountable. You never learn who.
               </p>
             </div>
           </div>
@@ -201,7 +201,7 @@ export default async function Home() {
             ))}
           </ul>
           <p className="mt-10 max-w-2xl text-lg leading-relaxed text-text-2">
-            The owner proves one thing with Concordium ID: that they&apos;re over 18. The proof is zero-knowledge, so Herald never sees the birthday. That&apos;s it.
+            The owner proves one thing: that a real, accountable person stands behind the agent. It&apos;s a zero-knowledge Concordium ID proof, so Herald never sees anything personal. That&apos;s it.
           </p>
         </section>
 

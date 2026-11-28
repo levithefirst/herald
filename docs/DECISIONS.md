@@ -371,3 +371,11 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     2, `exact` scheme; the paid retry carries `PAYMENT-SIGNATURE`), with links to the x402 docs' HTTP 402 page and the
     exact scheme (both checked live on 28 Nov 2026; the GitHub spec file couldn't be reached from the build box, so
     the docs site is the link).
+76. **Identity copy: "a real, accountable person stands behind this agent".** The copy used to lead with an age
+    ("proved 18+", "over 18"). What matters to a site owner is accountability, so every sentence a person reads now
+    says a real, accountable person stands behind the agent, and names the proof once, briefly, as a zero-knowledge
+    Concordium ID proof that shows nothing personal. That covers the pages, the step 7 detail, the API's `meaning`
+    and `whoStandsBehind`, `/prove`, the articles, the README and the public docs (Encode copy, submission, demo
+    script, register guide, go-live). The cryptographic statement is unchanged (a `dob` range on the account
+    credential, still in the evidence and the technical tables), and a test fails if "18+", "over 18", "eighteen"
+    or "adult" comes back into public copy.

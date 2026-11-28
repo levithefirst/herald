@@ -338,7 +338,7 @@ async function main() {
     p.on("pageerror", (e) => consoleErrors.push(e.message));
     await p.goto(BASE + "/prove/" + BADGE, { waitUntil: "networkidle" });
     await p.getByRole("heading", { name: "Prove it" }).waitFor({ timeout: 5000 });
-    assert((await p.content()).includes("birthday is not shown"), "explanation missing");
+    assert((await p.content()).includes("nothing personal is shown"), "explanation missing");
     const clicked = Date.now();
     await p.getByRole("button", { name: /Prove with Concordium Browser Wallet/ }).click();
     // r3(9): the click path with no extension answers within 2 s, with no console errors.

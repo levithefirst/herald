@@ -5,10 +5,10 @@ Herald admits an agent when five things are true on Concordium testnet:
 1. It is registered in the CIS-8004 Agent Registry `<12802,0>` and its status is Active.
 2. The Agent Card at its `agent_uri` hashes (SHA-256 of the raw bytes) to the `metadata_hash` pinned on chain.
 3. The card carries a Verified by Concordium badge in `capabilities.extensions[]`.
-4. Its owner has proved with Concordium ID that they're over 18 (see [Prove a person stands behind it](#prove)).
+4. Its owner has proved with Concordium ID that a real, accountable person stands behind it (see [Prove a person stands behind it](#prove)).
 5. It pays from its `agentWallet` (or, if none is set, from the owner account).
 
-The owner account is a normal Concordium account, so an Identity Provider already checked the person behind it. Herald asks for one zero-knowledge statement on top: over 18, nothing else.
+The owner account is a normal Concordium account, so an Identity Provider already checked the person behind it. Herald asks for one zero-knowledge statement on top, so a real, accountable person stands behind the badge, and learns nothing else.
 
 ## The short version (any stack)
 
@@ -90,9 +90,9 @@ curl $BASE/api/check/<badge>                              # Herald's free check,
 
 <h2 id="prove">Prove a person stands behind it</h2>
 
-Door step 7 passes only when the badge's owner has proved with Concordium ID that they're over 18. The proof is zero-knowledge: Herald learns the statement, never the birthday.
+Door step 7 passes only when the badge's owner has proved with Concordium ID that a real, accountable person stands behind it. The proof is zero-knowledge: Herald learns that the statement holds, nothing personal.
 
-1. `POST /api/id/challenge {"badge": "<badge>"}` returns a single-use nonce (10 minutes) and the request: statement `dob` in range up to today minus 18 years, `ConnectionID` = `herald`, `ResourceID` = `badge:<badge>`, requested `BlockHash`.
+1. `POST /api/id/challenge {"badge": "<badge>"}` returns a single-use nonce (10 minutes) and the request: statement: a `dob` range on the account credential (the one Concordium ID statement Herald asks for), `ConnectionID` = `herald`, `ResourceID` = `badge:<badge>`, requested `BlockHash`.
 2. Build a `VerifiablePresentationV1` account proof from the owner account's credential with that context and a recent finalized block hash. A Concordium wallet that supports Verify and Access can do this; so can `pnpm id:attest` with the identity seed.
 3. `POST /api/id/attest {"badge", "presentation"}`. Herald checks the proof's credential belongs to the badge's owner account, the badge, the nonce and the block, then verifies it on chain. The attestation lasts 30 days.
 4. `GET /api/id/attestation/<badge>` shows the stored proof and re-verifies it against the chain right now.

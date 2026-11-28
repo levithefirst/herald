@@ -11,7 +11,7 @@ import { AgentPanel } from "./AgentPanel";
 type Visitor = "stranger" | "revoked" | "borrowed" | "badged";
 
 const VISITORS: { id: Visitor; name: string; blurb: string }[] = [
-  { id: "badged", name: "Badged crawler", blurb: "Registered, proved 18+, the only one that pays" },
+  { id: "badged", name: "Badged crawler", blurb: "Registered, a real person behind it, the only one that pays" },
   { id: "revoked", name: "Revoked crawler", blurb: "Its owner pulled the badge" },
   { id: "borrowed", name: "Borrowed badge", blurb: "Someone else's badge, its own wallet. Never pays." },
   { id: "stranger", name: "Anonymous scraper", blurb: "No badge at all" },
@@ -256,7 +256,7 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
               <p>Fee paid by you: {replay ? "0 CCD (sponsored)" : (done?.body.receipt?.feePaidByYou ?? "0 CCD")}</p>
               {done?.body.receipt?.paid ? <p>{done.body.receipt.paid}</p> : null}
               {passNote ? <p className="text-ok">{passNote}</p> : null}
-              <p>Who stands behind this agent: a person who proved they&apos;re over 18 with Concordium ID{idp ? ` (Identity Provider: ${idp})` : ""}. Herald never learns who.</p>
+              <p>Who stands behind this agent: a real, accountable person, proved with Concordium ID{idp ? ` (Identity Provider: ${idp})` : ""}. Herald never learns who.</p>
               {done?.body.data?.fact ? <p>What it got: {done.body.data.fact}</p> : null}
             </div>
           ) : null}

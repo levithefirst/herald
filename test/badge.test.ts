@@ -108,7 +108,7 @@ describe("runFreeChecks: a good badge", () => {
     expect(seen).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(v.idpName).toBe("Concordium testnet IP");
     const person = v.checks.find((c) => c.id === "person")!;
-    expect(person.detail).toContain("proved 18+ with Concordium ID");
+    expect(person.detail).toContain("A real, accountable person stands behind this agent: its owner proved it once with Concordium ID");
     expect(person.evidence).toMatchObject({ proof: "dob<=20081126", reverified: true, attestation: `/api/id/attestation/${VALID}` });
     expect(v.expectedPayer).toBe("45GYzCjNUQurQEN8TRmWDjdYhfKJgrusZ6jUGs373NamwjmRh6");
     expect(v.expectedPayerSource).toBe("agentWallet");

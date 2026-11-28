@@ -41,7 +41,7 @@ async function handleGET(req: Request, ctx: { params: Promise<{ badge: string }>
     {
       badge: a.badge,
       statement: a.statement,
-      meaning: "The account that owns this badge proved with Concordium ID that its holder is over 18. The birthday was not revealed.",
+      meaning: "A real, accountable person stands behind this badge: its owner proved it with a zero-knowledge Concordium ID check. Nothing personal was revealed.",
       verifiedAt: a.verifiedAt,
       expiresAt: a.expiresAt,
       blockHash: a.blockHash,

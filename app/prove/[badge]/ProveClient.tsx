@@ -47,7 +47,7 @@ export function ProveClient({ badge }: { badge: string }) {
       const c = await fetch("/api/id/challenge", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ badge }) });
       const cj = await readJson(c);
       if (!c.ok) throw new Error(cj.message ?? "Herald couldn't issue a challenge.");
-      setSt({ s: "busy", line: "Approve the proof in your wallet. It shows only that you're over 18." });
+      setSt({ s: "busy", line: "Approve the proof in your wallet. It reveals nothing personal." });
       let vp;
       try {
         vp = await wallet.requestVerifiablePresentation(cj.wallet.challenge, cj.wallet.statements);

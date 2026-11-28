@@ -360,7 +360,7 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
       status: unverified ? "skip" : "pass",
       detail: unverified
         ? "Proof on file, but I couldn't re-check it against the chain right now. The paid door stays shut until I can."
-        : `Owner proved 18+ with Concordium ID (zero-knowledge, birthday not shown). Proved once with Concordium ID, valid 30 days, re-checked against the chain on every paid visit.${idr.idpName ? ` Identity Provider: ${idr.idpName}.` : ""}`,
+        : `A real, accountable person stands behind this agent: its owner proved it once with Concordium ID (zero-knowledge, nothing personal shown), valid 30 days, re-checked against the chain on every paid visit.${idr.idpName ? ` Identity Provider: ${idr.idpName}.` : ""}`,
       evidence: {
         proof: idr.proof.statement,
         verifiedAt: idr.proof.verifiedAt,

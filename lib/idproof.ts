@@ -50,7 +50,7 @@ export function buildRequest(badge: string, nonceHex: string, now: Date) {
     requested: ["BlockHash"] as const,
     statement: ageStatement(now),
     expiresAt: new Date(now.getTime() + NONCE_TTL_MS).toISOString(),
-    say: "Prove the account that owns this badge is over 18. Nothing else is revealed.",
+    say: "Prove that a real, accountable person stands behind this badge. Nothing personal is revealed.",
   };
 }
 
@@ -106,7 +106,7 @@ export type BindingFailure = "no_account_credential" | "wrong_statement" | "wron
 
 export const BINDING_MESSAGES: Record<BindingFailure, string> = {
   no_account_credential: "The proof must come from one account credential.",
-  wrong_statement: "The proof doesn't show the owner is over 18.",
+  wrong_statement: "The proof isn't the Concordium ID statement Herald asks for, so it doesn't show a real person stands behind the badge.",
   wrong_resource: "The proof was made for a different badge.",
   wrong_connection: "The proof was made for a different service.",
   unknown_nonce: "Herald didn't issue this challenge.",
