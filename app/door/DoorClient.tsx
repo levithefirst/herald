@@ -1,5 +1,6 @@
 "use client";
 
+import { RevokedBanner } from "@/components/RevokedBanner";
 import { passBoughtIn, replayKind } from "@/lib/reasons";
 import { RunLabel } from "@/components/RunLabel";
 import { useEffect, useRef, useState } from "react";
@@ -249,6 +250,7 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
             )
           )}
           {reasons?.length ? <p className="mt-2 text-base">{reasons.join(" ")}</p> : null}
+          <RevokedBanner checks={shownChecks} reasons={reasons} />
           {verdict === "admitted" ? (
             <div className="mt-2 space-y-1 text-sm text-text-2">
               <p>Fee paid by you: {replay ? "0 CCD (sponsored)" : (done?.body.receipt?.feePaidByYou ?? "0 CCD")}</p>

@@ -3,7 +3,7 @@
  * Every step writes one Check with pass | fail | skip, a short human label and raw evidence.
  */
 import { CIS8_EXAMPLE_BADGE } from "./examples";
-import { NONCE_OVERLAP, PAYMENT_INVALID, SETTLE_FAILED } from "./reasons";
+import { NONCE_OVERLAP, PAYMENT_INVALID, REVOKED_REASON, SETTLE_FAILED } from "./reasons";
 import { explorerTx } from "./explorer";
 import { createHash } from "node:crypto";
 import { tokenAddressFromBase58 } from "@concordium/web-sdk";
@@ -30,7 +30,7 @@ export const REASONS = {
   notABadge: "That isn't a valid badge.",
   untrusted: "Badge is from a registry I don't trust.",
   noAgent: "No agent with this badge.",
-  revoked: "This agent was revoked by its owner.",
+  revoked: REVOKED_REASON,
   cardChanged: "The agent's card was changed after it was registered.",
   badgeBroken: "The agent's card doesn't carry a valid Concordium badge.",
   noPerson: "Nobody has proved a real person stands behind this badge yet.",

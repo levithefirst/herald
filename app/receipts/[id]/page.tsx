@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RevokedBanner } from "@/components/RevokedBanner";
 import { ExplorerLink } from "@/components/Explorer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,6 +30,7 @@ export default async function ReceiptDetail({ params }: { params: Promise<{ id: 
           {r.at.replace("T", " ").slice(0, 19)} UTC · {r.badge ?? "no badge"} {r.badge ? <ExplorerLink value={r.badge} /> : null} · {r.resource} · {r.source}
         </p>
         <p className="mt-3">{displayReasons(r).join(" ") || "All checks passed."}</p>
+        <RevokedBanner checks={r.checks} reasons={r.reasons} />
         {r.explorerUrl ? (
           <p className="mt-2 text-sm">
             <a href={r.explorerUrl} target="_blank" rel="noreferrer">

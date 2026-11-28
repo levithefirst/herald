@@ -1,5 +1,6 @@
 "use client";
 
+import { RevokedBanner } from "./RevokedBanner";
 import { BadgeLine } from "./BadgeLine";
 import { useState } from "react";
 import type { Check } from "@/lib/badge";
@@ -85,6 +86,7 @@ export function BadgeChecker({ example }: { example?: string }) {
             </p>
             {result.reasons.length ? <p className="mt-1 text-sm">{result.reasons.join(" ")}</p> : null}
             <BadgeLine checks={result.checks} badge={checked} />
+            <RevokedBanner checks={result.checks} reasons={result.reasons} />
             <div className="mt-4">
               <CheckList checks={result.checks} steps={ALL_STEPS.slice(0, FREE_STEPS)} compact />
             </div>

@@ -190,6 +190,18 @@ async function main() {
     await p.getByText(/Also runs as 0x4510/i).first().waitFor({ timeout: 20000 });
     await p.close();
   });
+  await check("a revoked badge gets the red BADGE REVOKED banner on / and /door", async () => {
+    const p = await phone.newPage();
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    await p.locator("#badge").fill("JyP9YUPTJVoMTEFUo5pVZ");
+    await p.getByRole("button", { name: "Check a badge" }).click();
+    await p.getByTestId("revoked-banner").first().waitFor({ timeout: 20000 });
+    await p.goto(BASE + "/door", { waitUntil: "networkidle" });
+    await p.locator("#byo").fill("JyP9YUPTJVoMTEFUo5pVZ");
+    await p.getByRole("button", { name: "Knock with it" }).click();
+    await p.locator("section[aria-labelledby=byo-h]").getByTestId("revoked-banner").waitFor({ timeout: 20000 });
+    await p.close();
+  });
   await check("B-6: empty badge submit says 'Paste a badge first'", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/", { waitUntil: "networkidle" });

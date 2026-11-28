@@ -1,5 +1,6 @@
 "use client";
 
+import { RevokedBanner } from "@/components/RevokedBanner";
 import { ExplorerLink } from "@/components/Explorer";
 import { BadgeLine } from "@/components/BadgeLine";
 import { CIS8_EXAMPLE_BADGE, CIS8_EXAMPLE_LABEL } from "@/lib/examples";
@@ -129,6 +130,7 @@ export function ByoBadge({ defaultBadge = CIS8_EXAMPLE_BADGE }: { defaultBadge?:
           )}
           {res.reasons.length ? <p className="mt-2">{res.reasons.join(" ")}</p> : null}
           <BadgeLine checks={res.checks} badge={badgeChecked} />
+          <RevokedBanner checks={res.checks} reasons={res.reasons} />
           <div className="mt-3">
             <CheckList checks={res.checks} steps={ALL_STEPS.slice(0, FREE_STEPS + 1)} compact />
           </div>

@@ -361,3 +361,8 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     live (checked 28 Nov 2026), its Linked-key step reads "Also runs as 0x4510…03fB on Ethereum (CIS-8,
     signature-checked on chain)", and the panel shows the real 402 it would get, so a judge sees a passing badge
     with zero input. Pasting another badge replaces it.
+74. **A revoked badge gets a red banner.** Whenever a checked badge comes back revoked (step 3 fails with the
+    registry's `Revoked` status), the result shows a red "BADGE REVOKED" banner (`role="alert"`, BRAND.md's seal red
+    so it reads red on both themes) saying Herald refuses it before any payment, with the token id and the revoke tx
+    on CCDExplorer when the registry gives it. It appears on `/`'s badge check, `/door`'s bring-your-own-badge and
+    visitor result (live and replay), the front-page replay and a receipt's detail page.

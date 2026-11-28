@@ -1,6 +1,8 @@
 /**
  * Client-safe refusal wording shared by the door (lib/badge.ts REASONS) and the pages that show receipts.
  */
+/** The door's refusal for a revoked badge (lib/badge.ts REASONS.revoked). */
+export const REVOKED_REASON = "This agent was revoked by its owner.";
 export const PAYMENT_INVALID = "The payment didn't check out.";
 export const SETTLE_FAILED = "The payment couldn't be settled on chain.";
 export const NONCE_OVERLAP = "Two runs from the same wallet overlapped; this payment was not sent.";

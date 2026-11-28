@@ -1,5 +1,6 @@
 "use client";
 
+import { RevokedBanner } from "./RevokedBanner";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { Check } from "@/lib/badge";
@@ -108,6 +109,7 @@ export function FrontDoor({ initial }: { initial?: { last?: Record<string, Row |
               {{ admitted: "ADMITTED", refused: "REFUSED", free: "FREE TIER", throttled: "FREE TIER USED" }[replayKind(row)]}
             </p>
             {row.reasons.length ? <p className="mt-1">{displayReasons(row).join(" ")}</p> : null}
+            <RevokedBanner checks={row.checks} reasons={row.reasons} />
             {passBoughtIn(row) ? (
               <p className="mt-1 text-sm" data-testid="pass-bought">
                 Pass bought in tx{" "}
