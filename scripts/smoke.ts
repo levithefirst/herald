@@ -202,6 +202,10 @@ async function main() {
     await p.locator("section[aria-labelledby=byo-h]").getByTestId("revoked-banner").waitFor({ timeout: 20000 });
     await p.close();
   });
+  await check("/: the how-it-works ledger has the x402 spec callout with its link", async () => {
+    const html = await (await fetch(BASE + "/")).text();
+    assert(html.includes('data-testid="x402-callout"') && html.includes("https://docs.x402.org/core-concepts/http-402"), "no x402 spec callout");
+  });
   await check("B-6: empty badge submit says 'Paste a badge first'", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/", { waitUntil: "networkidle" });

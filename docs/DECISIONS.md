@@ -366,3 +366,8 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     so it reads red on both themes) saying Herald refuses it before any payment, with the token id and the revoke tx
     on CCDExplorer when the registry gives it. It appears on `/`'s badge check, `/door`'s bring-your-own-badge and
     visitor result (live and replay), the front-page replay and a receipt's detail page.
+75. **The how-it-works diagram names x402 and links it.** The Pay row of `/`'s "Badge. Pay. Enter." ledger and the
+    README's door diagram now have a short callout: the 402 is plain x402 (HTTP 402 with `PAYMENT-REQUIRED`, version
+    2, `exact` scheme; the paid retry carries `PAYMENT-SIGNATURE`), with links to the x402 docs' HTTP 402 page and the
+    exact scheme (both checked live on 28 Nov 2026; the GitHub spec file couldn't be reached from the build box, so
+    the docs site is the link).

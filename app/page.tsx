@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { BadgeChecker } from "@/components/BadgeChecker";
 import { FrontDoor } from "@/components/FrontDoor";
 import { Curl402 } from "@/components/Curl402";
+import { X402_EXACT_URL, X402_SPEC_URL } from "@/lib/examples";
 import { frontDoorData } from "@/lib/firstpaint";
 
 export const dynamic = "force-dynamic";
@@ -143,6 +144,22 @@ export default async function Home() {
                 <div>
                   <p className="max-w-2xl text-lg leading-relaxed text-text-2">{s.body}</p>
                   <p className="mt-4 font-mono text-xs tracking-[0.1em] text-text uppercase">{s.piece}</p>
+                  {s.title === "Pay" ? (
+                    <aside className="mt-5 max-w-2xl border-l-2 border-seal bg-surface-2 px-4 py-3" data-testid="x402-callout">
+                      <p className="font-mono text-xs tracking-[0.12em] text-seal uppercase">The x402 spec</p>
+                      <p className="mt-1 text-sm text-text-2">
+                        The 402 is plain x402: an HTTP <code className="font-mono">402 Payment Required</code> with a <code className="font-mono">PAYMENT-REQUIRED</code> header (scheme <code className="font-mono">exact</code>, version 2), and the paid retry carries a <code className="font-mono">PAYMENT-SIGNATURE</code>. Read the{" "}
+                        <a href={X402_SPEC_URL} target="_blank" rel="noreferrer">
+                          x402 spec: HTTP 402
+                        </a>{" "}
+                        and the{" "}
+                        <a href={X402_EXACT_URL} target="_blank" rel="noreferrer">
+                          exact scheme
+                        </a>
+                        .
+                      </p>
+                    </aside>
+                  ) : null}
                 </div>
               </li>
             ))}

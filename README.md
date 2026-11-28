@@ -79,6 +79,8 @@ Herald door (Next.js route handler, Node runtime)
 Receipts (Neon Postgres, one table, no personal data)
 ```
 
+> **x402 spec.** Step 8 is plain [x402](https://docs.x402.org/core-concepts/http-402): an HTTP `402 Payment Required` with a `PAYMENT-REQUIRED` header (version 2, [`exact` scheme](https://docs.x402.org/schemes/exact)), and the paid retry carries a `PAYMENT-SIGNATURE`. Herald adds the badge checks before it and the payer binding after it; the payment itself is standard.
+
 Every step is written to the verdict with `pass`, `fail` or `skip`, a short label and the raw evidence (hashes, status, tx hash). Every refusal is a `403` that costs the visitor nothing.
 
 ### Why the payer binding matters
