@@ -79,3 +79,37 @@ export function explorerBadge(badge: string): string | null {
 /** Concordium account addresses: 50 base58 characters starting with 2 to 4. */
 export const ACCOUNT_RE = /^[2-4][1-9A-HJ-NP-Za-km-z]{49}$/;
 export const TX_RE = /^[0-9a-f]{64}$/;
+
+const MAINNET_EXPLORER = "https://ccdexplorer.io/mainnet";
+/** Contracts Herald names that live on mainnet (the registries read in r2f(5)); everything else is testnet. */
+const MAINNET_CONTRACTS = new Set(["10081", "10082"]);
+
+/**
+ * The CCDExplorer link for anything that looks like a chain value: a 64-hex tx hash, a 50-character account, a
+ * contract written <index,subindex>, or a badge (CIS-2 token address). Null for anything else.
+ */
+export function explorerFor(value: string): { url: string; kind: "tx" | "account" | "contract" | "badge" } | null {
+  const v = value.trim();
+  if (TX_RE.test(v)) return { url: explorerTx(v).ccdexplorer, kind: "tx" };
+  if (ACCOUNT_RE.test(v)) return { url: explorerAccount(v).ccdexplorer, kind: "account" };
+  const c = v.match(/^<(\d+),\s*(\d+)>$/);
+  if (c) return { url: MAINNET_CONTRACTS.has(c[1]!) ? `${MAINNET_EXPLORER}/instance/${c[1]}/${c[2]}` : explorerInstance(c[1]!, c[2]!), kind: "contract" };
+  if (/^(ccd:[0-9a-f]{32}\/cis-2:)?[1-9A-HJ-NP-Za-km-z]{12,40}$/.test(v)) {
+    const b = explorerBadge(v);
+    if (b) return { url: b, kind: "badge" };
+  }
+  return null;
+}
+
+function escapeHtml(s: string) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/** For pages rendered from our own Markdown: adds an explorer link after every <code> that holds a chain value. */
+export function linkifyChainValues(html: string): string {
+  return html.replace(/<code>([^<]{8,140})<\/code>/g, (m, inner: string) => {
+    const text = inner.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+    const x = explorerFor(text);
+    return x ? `${m} <a class="xlink" href="${escapeHtml(x.url)}" target="_blank" rel="noreferrer" title="View on CCDExplorer">CCDExplorer ↗</a>` : m;
+  });
+}

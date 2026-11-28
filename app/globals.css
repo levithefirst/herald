@@ -293,3 +293,7 @@ a {
   .tick i { animation: none !important; background: #1c7a42; border-color: #1c7a42; }
   .wax { animation: none !important; opacity: 1; transform: rotate(-8deg); }
 }
+
+/* "CCDExplorer ↗" next to a tx hash, account, contract or badge. */
+.xlink { font-family: var(--font-sans, inherit); font-size: 0.75rem; white-space: nowrap; color: var(--seal); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; }
+.xlink:hover { color: var(--seal-hover); }

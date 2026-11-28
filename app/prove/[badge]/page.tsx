@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ExplorerLink } from "@/components/Explorer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ProveClient } from "./ProveClient";
@@ -18,7 +19,9 @@ export default async function Prove({ params }: { params: Promise<{ badge: strin
           You prove, with your Concordium ID, that the account owning this badge belongs to someone over 18. Your birthday is not shown to Herald or anyone else.
         </p>
         <p className="mt-1 text-text-2">The proof is good for 30 days, and Herald re-checks it against the chain on every paid visit.</p>
-        <p className="mt-4 break-all font-mono text-sm">Badge: {b}</p>
+        <p className="mt-4 break-all font-mono text-sm">
+          Badge: {b} <ExplorerLink value={b} />
+        </p>
         <ProveClient badge={b} />
       </main>
       <SiteFooter />

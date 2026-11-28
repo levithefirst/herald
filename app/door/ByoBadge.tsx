@@ -1,5 +1,7 @@
 "use client";
 
+import { ExplorerLink } from "@/components/Explorer";
+import { BadgeLine } from "@/components/BadgeLine";
 import { CIS8_EXAMPLE_BADGE, CIS8_EXAMPLE_LABEL } from "@/lib/examples";
 import { useState } from "react";
 import type { Check } from "@/lib/badge";
@@ -22,6 +24,7 @@ export function ByoBadge() {
   const [badge, setBadge] = useState("");
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Byo | null>(null);
+  const [badgeChecked, setBadgeChecked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function go(e: React.FormEvent) {
@@ -41,7 +44,10 @@ export function ByoBadge() {
       const r = await fetch(`/api/byo?badge=${encodeURIComponent(b)}`);
       const j = await r.json();
       if (!r.ok && r.status !== 403 && !("verdict" in j)) setError(j.message ?? `HTTP ${r.status}`);
-      else setRes(j as Byo);
+      else {
+        setRes(j as Byo);
+        setBadgeChecked(b);
+      }
     } catch {
       setError("Couldn't reach Herald. Try again.");
     } finally {
@@ -93,9 +99,13 @@ export function ByoBadge() {
               <p className="mt-1 text-sm">{res.passTerms}</p>
               <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-xs text-text-2">
                 <dt>payTo</dt>
-                <dd className="break-all">{res.quote.payTo}</dd>
+                <dd className="break-all">
+                  {res.quote.payTo} <ExplorerLink value={res.quote.payTo} />
+                </dd>
                 <dt>feePayer</dt>
-                <dd className="break-all">{res.quote.feePayer ?? "?"} (Herald&apos;s sponsor: you pay no fee)</dd>
+                <dd className="break-all">
+                  {res.quote.feePayer ?? "?"} <ExplorerLink value={res.quote.feePayer} /> (Herald&apos;s sponsor: you pay no fee)
+                </dd>
                 <dt>expires</dt>
                 <dd>{res.quote.expiresInSeconds} s after signing</dd>
               </dl>
@@ -106,6 +116,7 @@ export function ByoBadge() {
             <p className={`font-serif text-2xl font-semibold ${res.verdict === "admitted" ? "text-ok" : "text-no"}`}>{res.verdict === "admitted" ? "ADMITTED" : "REFUSED"}</p>
           )}
           {res.reasons.length ? <p className="mt-2">{res.reasons.join(" ")}</p> : null}
+          <BadgeLine checks={res.checks} badge={badgeChecked} />
           <div className="mt-3">
             <CheckList checks={res.checks} steps={ALL_STEPS.slice(0, FREE_STEPS + 1)} compact />
           </div>

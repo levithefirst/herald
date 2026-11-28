@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { linkifyChainValues } from "@/lib/explorer";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { marked } from "marked";
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Register your agent", description: "
 export default function Agents() {
   // Our own repo file, rendered at build time. Not user input.
   const md = readFileSync(path.join(process.cwd(), "docs", "REGISTER.md"), "utf8");
-  const html = marked.parse(md, { async: false });
+  const html = linkifyChainValues(marked.parse(md, { async: false }));
   return (
     <>
       <SiteHeader />

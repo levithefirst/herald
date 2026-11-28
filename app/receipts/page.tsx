@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ExplorerLink } from "@/components/Explorer";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -70,7 +71,7 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
                   <span className="rc-why">
                     {displayReasons(r).join(" ") || "All checks passed."}
                     <span className="rc-meta">
-                      {r.badge ?? "no badge"} · {r.resource}
+                      {r.badge ?? "no badge"} {r.badge ? <ExplorerLink value={r.badge} /> : null} · {r.resource}
                     </span>
                   </span>
                   <span className="rc-pay">

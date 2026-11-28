@@ -232,6 +232,18 @@ async function main() {
     }
     await p.close();
   });
+  await check("explorer links: the footer badge, a badge check result and /agents link to CCDExplorer testnet", async () => {
+    const p = await phone.newPage();
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    await p.getByRole("button", { name: "See a badge with a linked Ethereum key (CIS-8)" }).click();
+    await p.getByTestId("badge-line").first().waitFor({ timeout: 20000 });
+    const hrefs = await p.$$eval('[data-testid="badge-line"] a', (as) => as.map((a) => (a as HTMLAnchorElement).href));
+    assert(hrefs.some((h) => h.startsWith("https://ccdexplorer.io/testnet/token/12802/0/")), `no badge link: ${hrefs.join(" ")}`);
+    assert(hrefs.some((h) => h === "https://ccdexplorer.io/testnet/instance/12802/0"), "no registry link");
+    await p.goto(BASE + "/agents", { waitUntil: "networkidle" });
+    assert((await p.content()).includes("ccdexplorer.io/testnet/instance/12802/0"), "/agents has no registry link");
+    await p.close();
+  });
   await check("B-4: /door says only the badged crawler pays", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/door", { waitUntil: "networkidle" });

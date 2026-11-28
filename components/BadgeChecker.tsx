@@ -1,5 +1,6 @@
 "use client";
 
+import { BadgeLine } from "./BadgeLine";
 import { useState } from "react";
 import type { Check } from "@/lib/badge";
 import { ALL_STEPS, CheckList } from "./CheckList";
@@ -12,6 +13,7 @@ export function BadgeChecker({ example }: { example?: string }) {
   const [badge, setBadge] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const [checked, setChecked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function check(e: React.FormEvent) {
@@ -32,7 +34,10 @@ export function BadgeChecker({ example }: { example?: string }) {
       const res = await fetch(`/api/check?badge=${encodeURIComponent(b)}`);
       const j = await res.json();
       if (res.status === 400) setError(j.message ?? "That isn't a valid badge.");
-      else setResult(j as Result);
+      else {
+        setResult(j as Result);
+        setChecked(b);
+      }
     } catch {
       setError("Couldn't reach Herald. Try again.");
     } finally {
@@ -79,6 +84,7 @@ export function BadgeChecker({ example }: { example?: string }) {
               {result.verdict === "pass" ? "Would be let in to pay" : result.verdict === "warn" ? "Not confirmed right now" : "REFUSED"}
             </p>
             {result.reasons.length ? <p className="mt-1 text-sm">{result.reasons.join(" ")}</p> : null}
+            <BadgeLine checks={result.checks} badge={checked} />
             <div className="mt-4">
               <CheckList checks={result.checks} steps={ALL_STEPS.slice(0, FREE_STEPS)} compact />
             </div>

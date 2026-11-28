@@ -1,4 +1,5 @@
 import type { Check } from "@/lib/badge";
+import { ExplorerLink } from "./Explorer";
 import { STEP_LABELS, STEP_ORDER } from "@/lib/steps";
 
 export const ALL_STEPS: { step: number; label: string }[] = STEP_ORDER.map((id, i) => ({ step: i + 1, label: STEP_LABELS[id] }));
@@ -69,7 +70,9 @@ export function CheckList({ checks, steps = ALL_STEPS, running = false, compact 
                             {LINK_TEXT[k] ?? k}
                           </a>
                         ) : (
-                          short(v)
+                          <>
+                            {short(v)} <ExplorerLink value={typeof v === "string" ? v : null} />
+                          </>
                         )}
                       </dd>
                     </div>

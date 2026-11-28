@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ExplorerLink } from "@/components/Explorer";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -25,7 +26,7 @@ export default async function ReceiptDetail({ params }: { params: Promise<{ id: 
         </p>
         <h1 className="mt-2 font-serif text-3xl font-semibold">{r.verdict === "admitted" ? "Admitted" : "Refused"}</h1>
         <p className="mt-1 font-mono text-xs text-text-2">
-          {r.at.replace("T", " ").slice(0, 19)} UTC · {r.badge ?? "no badge"} · {r.resource} · {r.source}
+          {r.at.replace("T", " ").slice(0, 19)} UTC · {r.badge ?? "no badge"} {r.badge ? <ExplorerLink value={r.badge} /> : null} · {r.resource} · {r.source}
         </p>
         <p className="mt-3">{displayReasons(r).join(" ") || "All checks passed."}</p>
         {r.explorerUrl ? (

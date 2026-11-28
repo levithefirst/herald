@@ -3,6 +3,8 @@
  * Only used on trusted, build-time text from the repo; it never renders HTML from the input.
  */
 import type { ReactNode } from "react";
+import { explorerFor } from "@/lib/explorer";
+import { ExplorerLink } from "./Explorer";
 
 function inline(text: string, key = 0, linkBase: string | null = null): ReactNode[] {
   const out: ReactNode[] = [];
@@ -14,7 +16,11 @@ function inline(text: string, key = 0, linkBase: string | null = null): ReactNod
     if (m.index > last) out.push(text.slice(last, m.index));
     const t = m[0];
     const k = `${key}-${i++}`;
-    if (t.startsWith("`")) out.push(<code key={k} className="rounded bg-surface-2 px-1 font-mono text-[0.9em]">{t.slice(1, -1)}</code>);
+    if (t.startsWith("`")) {
+      out.push(<code key={k} className="rounded bg-surface-2 px-1 font-mono text-[0.9em]">{t.slice(1, -1)}</code>);
+      // A tx hash, account, contract or badge in code gets its explorer link.
+      if (explorerFor(t.slice(1, -1))) out.push(" ", <ExplorerLink key={`${k}x`} value={t.slice(1, -1)} />);
+    }
     else if (t.startsWith("**")) out.push(<strong key={k}>{inline(t.slice(2, -2), i, linkBase)}</strong>);
     else {
       const [, label, href] = t.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/)!;

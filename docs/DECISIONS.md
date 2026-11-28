@@ -343,3 +343,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     each with its result, its time and explorer links. `fresh` skips the stored pass so the test always shows a
     real transfer; the pass it buys is still stored for the ordinary Badged tile. The wallet lock and the per-IP
     demo caps still apply.
+71. **Every chain value on the site links to CCDExplorer testnet.** `explorerFor()` recognises a 64-hex tx hash, a
+    50-character account, a contract written `<index,subindex>` and a badge (CIS-2 token address, decoded
+    client-side with a small base58check + LEB128 reader that a test checks against the SDK), and returns the
+    verified CCDExplorer URL (`/testnet/transaction/…`, `/account/…`, `/instance/i/s`, `/token/i/s/<tokenId>`; the
+    two mainnet registries go to `/mainnet/instance/…`). A "CCDExplorer ↗" link now sits next to these values in
+    check evidence, badge-check results (badge and registry), the bring-your-own-badge quote (payTo, fee sponsor),
+    receipts (list and detail), the footer badge, `/prove`, `/agents` and `/go-live`.

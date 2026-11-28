@@ -1,3 +1,5 @@
+import { ExplorerLink } from "./Explorer";
+
 export function SiteFooter() {
   const badge = process.env.HERALD_BADGE;
   const repo = process.env.NEXT_PUBLIC_REPO_URL;
@@ -26,7 +28,7 @@ export function SiteFooter() {
               <p>
                 <span className="eyebrow">Herald&apos;s own badge</span>
                 <br />
-                <code className="font-mono text-text break-all">{badge}</code>
+                <code className="font-mono text-text break-all">{badge}</code> <ExplorerLink value={badge} />
                 <br />
                 <a href={`/api/check/${badge}`}>Verified by Concordium</a>
               </p>
