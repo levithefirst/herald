@@ -43,11 +43,22 @@ export function ProveClient({ badge }: { badge: string }) {
       return;
     }
     try {
+      // Connect first: the wallet only answers proof requests from a site the user has connected.
+      setSt({ s: "busy", line: "Approve the connection in your wallet…" });
+      const w = wallet as unknown as { connect?: () => Promise<unknown>; requestAccounts?: () => Promise<unknown> };
+      if (typeof w.connect === "function") await w.connect();
+      else if (typeof w.requestAccounts === "function") await w.requestAccounts();
+    } catch (e) {
+      // Locked, or the connection was declined: its own plain message.
+      setSt({ s: "error", message: walletErrorMessage(e) });
+      return;
+    }
+    try {
       setSt({ s: "busy", line: "Getting a one-time challenge from Herald…" });
       const c = await fetch("/api/id/challenge", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ badge }) });
       const cj = await readJson(c);
       if (!c.ok) throw new Error(cj.message ?? "Herald couldn't issue a challenge.");
-      setSt({ s: "busy", line: "Approve the proof in your wallet. It reveals nothing personal." });
+      setSt({ s: "busy", line: "Approve the proof in your wallet. It shows only that a real, accountable person stands behind this badge." });
       let vp;
       try {
         vp = await wallet.requestVerifiablePresentation(cj.wallet.challenge, cj.wallet.statements);
