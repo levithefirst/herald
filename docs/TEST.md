@@ -384,3 +384,15 @@ How each acceptance check is run, and its latest result. Newest milestone at the
 | `/receipts` (25 rows), two loads | before r3(10): 110,434 bytes; after the first r3(10) deploy: 68,659 bytes (1.13 s, 0.19 s); after the short row classes: 55,046 bytes, 1.93 s then 0.90 s |
 | Free tier on `/api/crawl/fast-lane` | every answer `x-herald-counter: neon`; remaining 2, 1, 0, 2, 1, 0 then a 429, which is two keys each counted in Neon: this sandbox's egress alternates between two IPs |
 | Raw HTML | `/door` has no "No model is configured" (Gemini is set); `/` has no "No run on the current door yet" |
+
+## Judge fixes, 28 Nov 2026 (live on useherald.vercel.app)
+
+| Check | Result |
+|---|---|
+| "Run live test" on `/door` (the same `POST /api/demo/run {"visitor":"badged","fresh":true}` the button sends) | 8.4 s end to end: badge checks 1 to 7 pass, 402 for 7 CCD to `4dGmvZdx…` with fee payer `3Psi9vUQ…`, signed sponsored transfer finalized in [f37c09e9…](https://ccdexplorer.io/testnet/transaction/f37c09e971e9d252cbdb78e8d5dbe380d8cf33de71c3fa0f52d00b5f96b3d7f9) ("Paid 7 CCD · fee Herald sponsored 5.08 CCD"), then 200 with the article and a pass |
+| Explorer links | URL patterns checked live: `/testnet/transaction/…`, `/account/…`, `/instance/12802/0`, `/token/12802/0/<tokenId>` (200), a bad path 404; badge decoding matches the SDK for five badges |
+| curl snippet | the live door answers `HTTP/2 402` with a `payment-required` header that decodes to x402 v2, `exact`, 7000000 CCD, payTo and feePayer (captured and in the live smoke) |
+| CIS-8 default | `JyP9Yc3ppgHrG6uzTNRAd` passes all seven free steps live; Linked key: "Also runs as 0x4510…03fB on Ethereum"; BYO shows its 402 |
+| Revoked banner | `JyP9YUPTJVoMTEFUo5pVZ` on `/` and `/door` shows "BADGE REVOKED" with revoke tx `05f40c7a…` (smoke, live registry) |
+| x402 callout | links `docs.x402.org/core-concepts/http-402` and `/schemes/exact` (both 200) |
+| Identity copy | `test/identity-copy.test.ts`: no age wording left in public copy |
