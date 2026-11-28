@@ -175,12 +175,14 @@ async function main() {
     await p.getByText(/REPLAY/).first().waitFor({ timeout: 15000 });
     await p.close();
   });
-  await check("front page: the Anonymous scraper tile shows the badge-less counter, not 'No run yet'", async () => {
+  await check("front page: the Anonymous scraper tile shows its last real run or the badge-less counter, not 'No run yet'", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/", { waitUntil: "networkidle" });
     await p.getByRole("tab", { name: "Anonymous scraper" }).click();
-    const t = await p.getByTestId("badgeless-count").textContent({ timeout: 5000 });
-    assert(/^Turned away to the free tier \d+ times?/.test(t ?? ""), `tile says: ${t}`);
+    // Since r3(5) a demo stranger run writes its replay row (FREE TIER); before any run the tile shows the counter.
+    const panel = p.getByRole("tabpanel");
+    await panel.getByText(/FREE TIER|Turned away to the free tier \d+ times?/).first().waitFor({ timeout: 5000 });
+    assert(!((await panel.textContent()) ?? "").includes("No run on the current door yet"), "tile says no run");
     await p.close();
   });
   await check("/ : the CIS-8 example button checks a badge with a linked Ethereum key", async () => {

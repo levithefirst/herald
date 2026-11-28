@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExplorerLink } from "@/components/Explorer";
+import { explorerBadge } from "@/lib/explorer";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -13,6 +13,18 @@ const PAGE = 25;
 
 function Verdict({ r }: { r: Receipt }) {
   return <span className={`font-serif font-semibold ${r.verdict === "admitted" ? "text-ok" : "text-no"}`}>{r.verdict.toUpperCase()}</span>;
+}
+
+/** In the list the badge itself links to CCDExplorer (each row is sent twice, so it stays short). */
+function BadgeHref({ badge }: { badge: string }) {
+  const url = explorerBadge(badge);
+  return url ? (
+    <a href={url} className="xlink">
+      {badge} ↗
+    </a>
+  ) : (
+    <>{badge}</>
+  );
 }
 
 function Payment({ r }: { r: Receipt }) {
@@ -64,18 +76,20 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
             <ol className="rc-list">
               {rows.map((r) => (
                 <li key={r.id} className="rc-row">
-                  <span className="rc-at">{r.at.replace("T", " ").slice(0, 19)}</span>
+                  <Link href={`/receipts/${r.id}`} className="rc-at" title="Receipt details">
+                    {r.at.replace("T", " ").slice(0, 19)}
+                  </Link>
                   <span className="rc-v">
                     <Verdict r={r} />
                   </span>
                   <span className="rc-why">
                     {displayReasons(r).join(" ") || "All checks passed."}
                     <span className="rc-meta">
-                      {r.badge ?? "no badge"} {r.badge ? <ExplorerLink value={r.badge} /> : null} · {r.resource}
+                      {r.badge ? <BadgeHref badge={r.badge} /> : "no badge"} · {r.resource}
                     </span>
                   </span>
                   <span className="rc-pay">
-                    <Payment r={r} /> · <Link href={`/receipts/${r.id}`}>Details</Link>
+                    <Payment r={r} />
                   </span>
                 </li>
               ))}
