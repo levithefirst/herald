@@ -3,7 +3,7 @@
 import { ExplorerLink } from "@/components/Explorer";
 import { BadgeLine } from "@/components/BadgeLine";
 import { CIS8_EXAMPLE_BADGE, CIS8_EXAMPLE_LABEL } from "@/lib/examples";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Check } from "@/lib/badge";
 import { CheckList } from "@/components/CheckList";
 import { FREE_STEPS } from "@/lib/steps";
@@ -20,12 +20,19 @@ type Byo = {
 };
 
 /** Paste any badge: steps 1 to 7 live, then the real 402 for it. Never signs anything. */
-export function ByoBadge() {
-  const [badge, setBadge] = useState("");
+export function ByoBadge({ defaultBadge = CIS8_EXAMPLE_BADGE }: { defaultBadge?: string } = {}) {
+  // Preselected and checked on load: agent-llm's badge, which passes and has an Ethereum key linked with CIS-8,
+  // so a judge sees a passing badge, a real 402 and the Linked-key step with zero input.
+  const [badge, setBadge] = useState(defaultBadge);
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<Byo | null>(null);
   const [badgeChecked, setBadgeChecked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (defaultBadge) void check(defaultBadge);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function go(e: React.FormEvent) {
     e.preventDefault();
@@ -61,6 +68,11 @@ export function ByoBadge() {
         Bring your own badge
       </h2>
       <p className="mt-1 text-sm text-text-2">Paste any testnet agent badge. Herald runs steps 1 to {FREE_STEPS} live and shows you the real 402 your agent would get. It never signs anything for you.</p>
+      {badge === CIS8_EXAMPLE_BADGE ? (
+        <p className="mt-1 text-sm" data-testid="byo-default">
+          Preselected: the AI agent&apos;s badge, which passes and is linked to an Ethereum key with CIS-8. Paste your own to replace it.
+        </p>
+      ) : null}
       <form onSubmit={go} className="mt-3 flex flex-col gap-2 sm:flex-row">
         <label htmlFor="byo" className="sr-only">
           Your badge

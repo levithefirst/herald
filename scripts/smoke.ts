@@ -197,6 +197,15 @@ async function main() {
     await p.getByText("Paste a badge first.").first().waitFor({ timeout: 5000 });
     await p.close();
   });
+  await check("/door with zero input: the CIS-8 linked badge is preselected and checked" + (LIVE ? ", passes, and gets the real 402" : ""), async () => {
+    const p = await phone.newPage();
+    await p.goto(BASE + "/door", { waitUntil: "networkidle" });
+    const byo = p.locator("section[aria-labelledby=byo-h]");
+    assert((await p.locator("#byo").inputValue()) === "JyP9Yc3ppgHrG6uzTNRAd", "CIS-8 badge isn't preselected");
+    await byo.getByText(/Also runs as 0x4510/i).first().waitFor({ timeout: 30000 });
+    if (LIVE) await byo.getByText(/402: pay/).first().waitFor({ timeout: 30000 });
+    await p.close();
+  });
   await check("BYO badge on /door shows the real 402 or a clear refusal", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/door", { waitUntil: "networkidle" });

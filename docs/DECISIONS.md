@@ -356,3 +356,8 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     second one-liner that base64-decodes the `PAYMENT-REQUIRED` header into the x402 terms (exact scheme, 7 CCD,
     payTo, fee sponsor). The live smoke runs the same request and checks the 402 and its terms. The two code samples
     on `/` now use useherald.vercel.app instead of a placeholder host.
+73. **/door opens on a passing, CIS-8 linked badge.** The bring-your-own-badge panel now sits under the live test,
+    with the AI agent's badge `JyP9Yc3ppgHrG6uzTNRAd` preselected and checked on load. It passes all seven free steps
+    live (checked 28 Nov 2026), its Linked-key step reads "Also runs as 0x4510…03fB on Ethereum (CIS-8,
+    signature-checked on chain)", and the panel shows the real 402 it would get, so a judge sees a passing badge
+    with zero input. Pasting another badge replaces it.

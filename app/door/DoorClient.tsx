@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import type { Check } from "@/lib/badge";
 import { CheckList } from "@/components/CheckList";
 import { AgentPanel } from "./AgentPanel";
-import { ByoBadge } from "./ByoBadge";
 
 type Visitor = "stranger" | "revoked" | "borrowed" | "badged";
 
@@ -304,7 +303,7 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
         </div>
       </section>
       <AgentPanel ready={!!(status?.agent ?? initialAgent)?.ready} liveModel={!!(status?.agent ?? initialAgent)?.liveModel} replay={replay} passLive={!!status?.passes?.llm} price={status?.price} />
-      <ByoBadge />
+
       {status && !status.receiptsPersisted ? <p className="mt-3 text-xs text-warn">Receipts are kept in memory on this deployment: not persisted.</p> : null}
     </div>
   );
