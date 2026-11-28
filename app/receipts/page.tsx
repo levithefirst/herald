@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 const PAGE = 25;
 
 function Verdict({ r }: { r: Receipt }) {
-  return <span className={`font-serif font-semibold ${r.verdict === "admitted" ? "text-ok" : "text-no"}`}>{r.verdict.toUpperCase()}</span>;
+  return <b className={r.verdict === "admitted" ? "rc-y" : "rc-n"}>{r.verdict.toUpperCase()}</b>;
 }
 
 /** In the list the badge itself links to CCDExplorer (each row is sent twice, so it stays short). */
@@ -30,14 +30,14 @@ function BadgeHref({ badge }: { badge: string }) {
 function Payment({ r }: { r: Receipt }) {
   if (r.txHash && r.explorerUrl)
     return (
-      <a href={r.explorerUrl} target="_blank" rel="noreferrer" className="font-mono text-xs">
-        {r.txHash.slice(0, 10)}…
+      <a href={r.explorerUrl} className="rc-tx">
+        {r.txHash.slice(0, 10)}… ↗
       </a>
     );
   if (r.explorerUrl)
     return (
-      <a href={r.explorerUrl} target="_blank" rel="noreferrer" className="text-xs">
-        pass (bought here)
+      <a href={r.explorerUrl} className="text-xs">
+        pass (bought here) ↗
       </a>
     );
   return <span className="text-text-2">none</span>;
@@ -76,12 +76,10 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
             <ol className="rc-list">
               {rows.map((r) => (
                 <li key={r.id} className="rc-row">
-                  <Link href={`/receipts/${r.id}`} className="rc-at" title="Receipt details">
+                  <Link href={`/receipts/${r.id}`} className="rc-at" title="Details">
                     {r.at.replace("T", " ").slice(0, 19)}
                   </Link>
-                  <span className="rc-v">
-                    <Verdict r={r} />
-                  </span>
+                  <Verdict r={r} />
                   <span className="rc-why">
                     {displayReasons(r).join(" ") || "All checks passed."}
                     <span className="rc-meta">

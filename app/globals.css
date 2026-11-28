@@ -199,7 +199,10 @@ a {
 .rc-list { @apply mt-6 flex flex-col gap-3 md:gap-0 md:rounded-lg md:border md:border-divider md:bg-surface; }
 .rc-row { @apply rounded-lg border border-divider bg-surface p-3 md:grid md:grid-cols-[10rem_6rem_1fr_9rem] md:gap-3 md:rounded-none md:border-0 md:border-b md:last:border-0; }
 .rc-at { @apply font-mono text-xs text-text-2; }
-.rc-v { @apply ml-2 md:ml-0; }
+.rc-y, .rc-n { @apply ml-2 font-serif font-semibold md:ml-0; }
+.rc-y { @apply text-ok; }
+.rc-n { @apply text-no; }
+.rc-tx { @apply font-mono text-xs; }
 .rc-why { @apply mt-1 block text-sm md:mt-0; }
 .rc-meta { @apply mt-0.5 block font-mono text-xs break-all text-text-2; }
 .rc-pay { @apply mt-1 block text-xs md:mt-0; }
