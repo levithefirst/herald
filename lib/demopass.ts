@@ -48,3 +48,8 @@ export function demoPassKeeper(key = "badged", now: () => number = Date.now): Pa
 export function resetMemoryDemoPass() {
   mem = null;
 }
+
+/** The live test's keeper: never offers the stored pass (so the run always pays), but still stores the new one. */
+export function freshKeeper(k: PassKeeper): PassKeeper {
+  return { ...k, get: async () => null };
+}

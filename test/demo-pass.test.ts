@@ -9,7 +9,7 @@ import { clearBadgeCache } from "@/lib/badge";
 import { NETWORK, withBindingHooks } from "@/lib/x402";
 import { MemoryPassStore } from "@/lib/pass";
 import { visit, type Transport, type VisitorSetup } from "@/lib/visitor";
-import { demoPassKeeper, resetMemoryDemoPass } from "@/lib/demopass";
+import { demoPassKeeper, freshKeeper, resetMemoryDemoPass } from "@/lib/demopass";
 import { fakeDeps, VALID } from "./helpers";
 
 const WALLET = "45GYzCjNUQurQEN8TRmWDjdYhfKJgrusZ6jUGs373NamwjmRh6";
@@ -107,5 +107,28 @@ describe("demo badged visitor reuses its pass across runs (r2f(3))", () => {
     expect(await k.get()).toBe("hp1.x.y");
     t += 16 * 60_000;
     expect(await k.get()).toBeNull();
+  });
+});
+
+describe("the one-click live test always pays (fresh)", () => {
+  it("a fresh run skips the stored pass: 402, signed transfer, settle, access, every time; the next ordinary run reuses its pass", async () => {
+    const d = door();
+    await visit("badged", d.transport, setup());
+    const events: string[] = [];
+    const fresh = await visit("badged", d.transport, { ...setup(), passKeeper: freshKeeper(demoPassKeeper("badged-test")) }, (e) => void events.push(e.type));
+    expect(fresh).toMatchObject({ paid: true });
+    expect(fresh.final.status).toBe(200);
+    expect(events).toEqual(expect.arrayContaining(["payment_required", "paying"]));
+    expect(d.settles()).toBe(2);
+    const ordinary = await visit("badged", d.transport, setup());
+    expect(ordinary).toMatchObject({ paid: false, passReused: true });
+    expect(d.settles()).toBe(2);
+  });
+
+  it("the 402 event names the payee and the fee sponsor", async () => {
+    const d = door();
+    const evs: { type: string; payTo?: string; feePayer?: string | null }[] = [];
+    await visit("badged", d.transport, setup(), (e) => void evs.push(e as never));
+    expect(evs.find((e) => e.type === "payment_required")).toMatchObject({ payTo: PAYTO, feePayer: SPONSOR });
   });
 });

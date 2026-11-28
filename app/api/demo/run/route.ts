@@ -6,7 +6,7 @@ import { checkLimit, ipKey } from "@/lib/ratelimit";
 import { config } from "@/lib/config";
 import { withJsonErrors } from "@/lib/jsonerrors";
 import { acquireWalletLock, BUSY_MESSAGE } from "@/lib/walletlock";
-import { demoPassKeeper } from "@/lib/demopass";
+import { demoPassKeeper, freshKeeper } from "@/lib/demopass";
 import { record } from "@/lib/receipts";
 import { strangerReplayReceipt } from "@/lib/demostranger";
 
@@ -15,7 +15,9 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 90;
 
 const DEMO_SLUG = "payer-binding";
-const Body = z.object({ visitor: z.enum(VISITORS) });
+// fresh: the one-click live test on /door. It skips the stored pass so the run always shows the 402, the signed
+// sponsored transfer and the access grant (the new pass is still stored for the next ordinary run).
+const Body = z.object({ visitor: z.enum(VISITORS), fresh: z.boolean().optional() });
 
 /**
  * Server-side demo runner. Streams each check as it actually resolves (server-sent events).
@@ -30,7 +32,9 @@ async function handlePOST(req: Request) {
   if (!limit.ok) return Response.json({ error: limit.reason }, { status: 429, headers: { "retry-after": String(limit.retryAfter) } });
 
   // Visitors that sign a payment take their wallet's lock, so two overlapping runs never share a nonce.
-  const setup = { ...visitorSetupFromEnv(), passKeeper: visitor === "badged" ? demoPassKeeper() : undefined };
+  const keeper = visitor === "badged" ? demoPassKeeper() : undefined;
+  const fresh = parsed.data.fresh === true && visitor === "badged";
+  const setup = { ...visitorSetupFromEnv(), passKeeper: keeper && fresh ? freshKeeper(keeper) : keeper };
   const payer = visitor === "badged" ? setup.wallets.badged : visitor === "borrowed" ? setup.wallets.stranger : undefined;
   const release = payer ? await acquireWalletLock(payer.address.address, { signal: req.signal }) : async () => {};
   if (!release) return Response.json({ error: "wallet_busy", message: BUSY_MESSAGE }, { status: 409, headers: { "cache-control": "no-store" } });

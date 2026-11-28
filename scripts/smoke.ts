@@ -218,6 +218,20 @@ async function main() {
     assert(/tx [0-9a-f]{64}/.test(html) || html.includes("Pass bought in tx"), "Badged replay shows no payment hash");
     await p.close();
   });
+  await check("/door: the one-click live test is there, says what it pays, and answers when pressed", async () => {
+    const p = await phone.newPage();
+    await p.goto(BASE + "/door", { waitUntil: "networkidle" });
+    const box = p.getByTestId("live-test");
+    await box.getByRole("button", { name: "Run live test" }).waitFor({ timeout: 5000 });
+    assert((await box.textContent())?.includes("pays 7 testnet CCD"), "doesn't say what it pays");
+    if (!LIVE) {
+      // No wallets locally: the run must fail plainly, not hang.
+      await box.getByRole("button", { name: "Run live test" }).click();
+      await p.waitForFunction(() => !document.querySelector('[data-testid="live-test"] button')?.hasAttribute("disabled"), null, { timeout: 15000 });
+      assert((await box.locator('[data-status="fail"]').count()) > 0 || (await box.textContent())?.includes("set up"), "no plain failure without wallets");
+    }
+    await p.close();
+  });
   await check("B-4: /door says only the badged crawler pays", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/door", { waitUntil: "networkidle" });

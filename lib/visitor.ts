@@ -30,7 +30,7 @@ export interface VisitorSetup {
   sign?: (pr: PaymentRequired, payer: LoadedWallet, s: VisitorSetup) => Promise<string>;
 }
 
-export type VisitEvent = { type: "knock"; withPayment: boolean; withPass?: boolean; savedPass?: boolean } | { type: "payment_required"; amount: string; asset: string } | { type: "paying"; from: "own wallet" | "someone else's wallet" };
+export type VisitEvent = { type: "knock"; withPayment: boolean; withPass?: boolean; savedPass?: boolean } | { type: "payment_required"; amount: string; asset: string; payTo?: string; feePayer?: string | null } | { type: "paying"; from: "own wallet" | "someone else's wallet" };
 
 export interface VisitResult {
   visitor: VisitorKind;
@@ -119,7 +119,7 @@ export async function visit(kind: VisitorKind, transport: Transport, s: VisitorS
   const raw = first.headers["payment-required"] ?? first.headers["PAYMENT-REQUIRED"];
   const pr: PaymentRequired = raw ? decodePaymentRequiredHeader(raw) : (first.body.x402 as PaymentRequired);
   const req = pr.accepts[0]!;
-  await onEvent?.({ type: "payment_required", amount: req.amount, asset: req.asset });
+  await onEvent?.({ type: "payment_required", amount: req.amount, asset: req.asset, payTo: req.payTo, feePayer: (req.extra?.feePayer as string | undefined) ?? null });
   await onEvent?.({ type: "paying", from: kind === "borrowed" ? "someone else's wallet" : "own wallet" });
   const sig = await (s.sign ?? signPayment)(pr, p.payer, s);
   await onEvent?.({ type: "knock", withPayment: true });

@@ -336,3 +336,10 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     fallback to memory logs a line, is counted, and shows on `/api/health` (`checks.counters`); and the Dispatch's
     answers carry `X-Herald-Counter: neon | memory`, so a live check can tell a shared count from a leaking one.
     The published 0.1.0 package still keys on `x-forwarded-for`; the fix ships with the next approved version.
+70. **A one-click live test on /door.** Judges wanted the paid path in one press. "Run live test" sends
+    `/api/demo/run {visitor: "badged", fresh: true}`: the Badged crawler's pre-funded testnet wallet knocks, Herald
+    runs the free badge checks, answers 402 (the event now names the payee and the fee sponsor), the wallet signs a
+    sponsored 7 CCD transfer, Herald settles it and grants access. The panel shows the four steps as they stream,
+    each with its result, its time and explorer links. `fresh` skips the stored pass so the test always shows a
+    real transfer; the pass it buys is still stored for the ordinary Badged tile. The wallet lock and the per-IP
+    demo caps still apply.
