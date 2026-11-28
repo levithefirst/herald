@@ -3,13 +3,14 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BadgeChecker } from "@/components/BadgeChecker";
 import { FrontDoor } from "@/components/FrontDoor";
+import { Curl402 } from "@/components/Curl402";
 import { frontDoorData } from "@/lib/firstpaint";
 
 export const dynamic = "force-dynamic";
 
 const CHECK_SNIPPET = `// Put Herald in front of any API: one free call per request.
 const badge = req.headers["x-agent-badge"];
-const r = await fetch(\`https://herald.example/api/check/\${badge}\`);
+const r = await fetch(\`https://useherald.vercel.app/api/check/\${badge}\`);
 const verdict = await r.json();
 
 if (verdict.verdict !== "pass") {
@@ -25,7 +26,7 @@ import { ExactConcordiumScheme } from "@x402/concordium/exact/client";
 const pay = wrapFetchWithPayment(fetch, new x402Client()
   .register("ccd:4221332d34e1694168c2a0c0b3fd0f27", new ExactConcordiumScheme(wallet)));
 
-const res = await pay("https://herald.example/api/door/headline",
+const res = await pay("https://useherald.vercel.app/api/door/headline",
   { headers: { "X-Agent-Badge": myBadge } });   // 403, or 402 → pay → 200`;
 
 const STEPS = [
@@ -199,7 +200,13 @@ export default async function Home() {
                 Set up your door <span className="arrow" aria-hidden="true">→</span>
               </Link>
             </div>
-            <p className="mt-4 max-w-2xl text-lg text-text-2">Two ways in. A free check you call from any stack, or the full door with payment.</p>
+            <div className="mt-8">
+              <h3 className="font-serif text-2xl font-semibold">See the 402 yourself</h3>
+              <div className="mt-3">
+                <Curl402 />
+              </div>
+            </div>
+            <p className="mt-10 max-w-2xl text-lg text-text-2">Two ways in. A free check you call from any stack, or the full door with payment.</p>
             <div className="mt-10 grid gap-4 lg:grid-cols-2">
               {[
                 ["The free check", CHECK_SNIPPET],

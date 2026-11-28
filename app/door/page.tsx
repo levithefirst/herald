@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { DoorClient } from "./DoorClient";
 import { LiveTest } from "./LiveTest";
+import { Curl402 } from "@/components/Curl402";
 import { agentStatus } from "@/lib/firstpaint";
 
 // The agent's ready / live-model state depends on this deployment's env, so the HTML is rendered per request.
@@ -23,6 +24,14 @@ export default function Door() {
           It&apos;s a fast lane, not a wall: agents without a badge still get the free tier, badged agents pay to skip it.
         </p>
         <LiveTest />
+        <section aria-labelledby="curl-h" className="mt-8">
+          <h2 id="curl-h" className="font-serif text-2xl font-semibold">
+            Or from a terminal
+          </h2>
+          <div className="mt-3">
+            <Curl402 />
+          </div>
+        </section>
         <DoorClient initialAgent={agentStatus()} />
       </main>
     </div>

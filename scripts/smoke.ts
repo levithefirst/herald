@@ -244,6 +244,19 @@ async function main() {
     assert((await p.content()).includes("ccdexplorer.io/testnet/instance/12802/0"), "/agents has no registry link");
     await p.close();
   });
+  await check("curl snippet: on / and /door, and the command it shows really gets a 402 with x402 terms", async () => {
+    for (const path of ["/", "/door"]) {
+      const html = await (await fetch(BASE + path)).text();
+      assert(html.includes("https://useherald.vercel.app/api/crawl/payer-binding") && html.includes("X-Agent-Badge: JyP9YVUwEXJHHMVD1FZNJ"), `${path} has no curl snippet`);
+    }
+    if (LIVE) {
+      const r = await fetch(`${BASE}/api/crawl/payer-binding`, { headers: { "x-agent-badge": "JyP9YVUwEXJHHMVD1FZNJ" } });
+      const pr = r.headers.get("payment-required");
+      assert(r.status === 402 && !!pr, `live door answered ${r.status}`);
+      const terms = JSON.parse(Buffer.from(pr!, "base64").toString("utf8")) as { accepts: { amount: string; asset: string; scheme: string }[] };
+      assert(terms.accepts[0]?.scheme === "exact" && terms.accepts[0]?.asset === "CCD", "402 terms aren't x402 exact CCD");
+    }
+  });
   await check("B-4: /door says only the badged crawler pays", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/door", { waitUntil: "networkidle" });

@@ -12,7 +12,39 @@ Built on Concordium testnet for the [Concordium Trusted Agents Hackathon](https:
 
 1. **The video** (under 3 minutes): <!-- VIDEO_URL -->_coming soon_<!-- /VIDEO_URL -->.
 2. **The front door:** [useherald.vercel.app](https://useherald.vercel.app/) opens on the live door, with the last real run of each visitor replaying and a live counter.
-3. **Run it yourself:** [useherald.vercel.app/door](https://useherald.vercel.app/door). Press the buttons; no wallet needed. Only the Badged crawler pays.
+3. **Run it yourself:** [useherald.vercel.app/door](https://useherald.vercel.app/door). Press **Run live test** for the whole paid path in one click (badge check, 402, a signed sponsored 7 CCD transfer, access), or the visitor buttons; no wallet needed. Only the Badged crawler pays.
+4. **From a terminal:** knock on the live door with a badge and no payment, and get the raw x402 `402`:
+
+```sh
+curl -si -H "X-Agent-Badge: JyP9YVUwEXJHHMVD1FZNJ" \
+  https://useherald.vercel.app/api/crawl/payer-binding
+```
+
+```text
+HTTP/2 402
+content-type: application/json
+x-herald-lane: payment_required
+payment-required: eyJ4NDAyVmVyc2lvbiI6MiwicmVzb3VyY2UiOnsidXJsIjoiaHR0cHM6Ly91c2VoZXJhbGQudmVy…
+
+{"verdict":"payment_required","checks":[ …steps 1 to 7, all pass… ], "x402":{ … }}
+```
+
+Decode the `PAYMENT-REQUIRED` header to see the terms (captured 28 Nov 2026):
+
+```sh
+curl -s -o /dev/null -D - -H "X-Agent-Badge: JyP9YVUwEXJHHMVD1FZNJ" \
+  https://useherald.vercel.app/api/crawl/payer-binding \
+  | grep -i '^payment-required' | cut -d' ' -f2 | tr -d '\r' | base64 -d
+```
+
+```json
+{"x402Version":2,"resource":{"url":"https://useherald.vercel.app/api/crawl/payer-binding"},
+ "accepts":[{"scheme":"exact","network":"ccd:4221332d34e1694168c2a0c0b3fd0f27","amount":"7000000","asset":"CCD",
+   "payTo":"4dGmvZdx8Wyhj9VZ1h7err1ddyDsDoPUPKzbHdFKAdtK17sgy6","maxTimeoutSeconds":300,
+   "extra":{"feePayer":"3Psi9vUQEJPes397w7Hr5ap7Tzy4VoyvXpNPRphQRVXUcUdN5X"}}]}
+```
+
+7 CCD to the publisher's account, the fee paid by Herald's sponsor. Nothing is signed or paid by that request.
 
 <p align="center"><img src="docs/assets/door.gif" alt="The Herald door on a phone" width="320"></p>
 

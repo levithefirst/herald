@@ -350,3 +350,9 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     two mainnet registries go to `/mainnet/instance/…`). A "CCDExplorer ↗" link now sits next to these values in
     check evidence, badge-check results (badge and registry), the bring-your-own-badge quote (payTo, fee sponsor),
     receipts (list and detail), the footer badge, `/prove`, `/agents` and `/go-live`.
+72. **A curl that shows the raw 402.** `/`, `/door` and the README now carry a copy-paste curl that knocks on the
+    live door at useherald.vercel.app with the Badged crawler's badge and no payment, the response it gets (captured
+    28 Nov 2026, headers trimmed: `HTTP/2 402`, `payment-required`, the body's `verdict`, `checks`, `x402`), and a
+    second one-liner that base64-decodes the `PAYMENT-REQUIRED` header into the x402 terms (exact scheme, 7 CCD,
+    payTo, fee sponsor). The live smoke runs the same request and checks the 402 and its terms. The two code samples
+    on `/` now use useherald.vercel.app instead of a placeholder host.
