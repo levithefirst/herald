@@ -90,7 +90,7 @@ export default async function Home() {
         <section className="wrap grid gap-8 pt-10 pb-16 lg:grid-cols-12 lg:gap-12 lg:pt-20 lg:pb-28">
           <div className="lg:col-span-5 lg:pt-6">
             <p className="t-label text-text-muted">Testnet. Concordium.</p>
-            <h1 className="t-display mt-5">Charge AI agents that play by the rules. Keep the door open for the rest.</h1>
+            <h1 className="t-display mt-5 lg:text-[4.25rem]">Charge AI agents that play fair. Stay open to the rest.</h1>
             <p className="t-body mt-6 hidden text-text-muted lg:block">
               Herald checks that a real person stands behind each AI agent that knocks, then lets it pay. You never learn who that person is. Testnet only for now.
             </p>
@@ -205,12 +205,12 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 6. Check it yourself. */}
+        {/* 6. Check it on the chain. */}
         <section className="section" aria-labelledby="proof-h">
           <div className="wrap">
-            <p className="t-label text-text-muted">For judges</p>
+            <p className="t-label text-text-muted">Don&apos;t take our word</p>
             <h2 id="proof-h" className="t-h2 mt-4">
-              Check it yourself.
+              Check it on the chain.
             </h2>
             <ul className="mt-10 border-t border-text">
               {proofs.map((x) => (
@@ -309,16 +309,16 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 10. Why I built it. */}
+        {/* 10. What you get. */}
         <section className="section" aria-labelledby="why-h">
           <div className="wrap grid gap-8 lg:grid-cols-12">
             <p id="why-h" className="t-label text-text-muted lg:col-span-3">
-              Why I built it
+              What you get
             </p>
             <div className="lg:col-span-9">
-              <p className="t-h3 max-w-[40ch]">Stop guessing which AI crawlers to block. Let the accountable ones pay you per page, and leave everyone else on your free tier.</p>
+              <p className="t-h3 max-w-[40ch]">Every agent that pays you has a real person behind it.</p>
               <p className="t-body mt-6 text-text-muted">
-                I built Herald for Concordium. Every account there comes from an identity an Identity Provider checked, and the owner can prove that in zero knowledge. Herald asks for that proof, then makes the agent pay from its own wallet. You learn that someone is accountable. You never learn who.
+                Agents pay from their own wallets. Agents with no badge still get the free tier.
               </p>
             </div>
           </div>
