@@ -2,8 +2,11 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
-const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600"], variable: "--font-source-serif", display: "swap" });
-const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-sans", display: "optional" });
+// Preloaded: the serif display weight (500, the headline) and Plex Sans 400. The verdict's serif 600 and Plex Mono
+// load with swap, no preload. Self-hosted by next/font, Latin only.
+const serifDisplay = Source_Serif_4({ subsets: ["latin"], weight: ["500"], variable: "--font-source-serif-500", display: "swap", preload: true });
+const serif = Source_Serif_4({ subsets: ["latin"], weight: ["600"], variable: "--font-source-serif", display: "swap", preload: false });
+const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400"], variable: "--font-plex-sans", display: "swap", preload: true });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400"], variable: "--font-plex-mono", display: "swap", preload: false });
 
 const PITCH =
@@ -43,7 +46,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${serifDisplay.variable} ${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body className="antialiased">
         <a href="#main" className="skip-link">
           Skip to content

@@ -7,15 +7,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Check } from "@/lib/badge";
 import { CheckList } from "@/components/CheckList";
 import { AgentPanel } from "./AgentPanel";
+import { VerdictStage } from "@/components/VerdictStage";
+import { linesFromChecks } from "@/lib/verdictlines";
+import { STAGE_VISITORS } from "@/lib/visitorsui";
 
 type Visitor = "stranger" | "revoked" | "borrowed" | "badged";
 
-const VISITORS: { id: Visitor; name: string; blurb: string }[] = [
-  { id: "badged", name: "Badged crawler", blurb: "Registered, a real person behind it, the only one that pays" },
-  { id: "revoked", name: "Revoked crawler", blurb: "Its owner pulled the badge" },
-  { id: "borrowed", name: "Borrowed badge", blurb: "Someone else's badge, its own wallet. Never pays." },
-  { id: "stranger", name: "Anonymous scraper", blurb: "No badge at all" },
-];
+// Same names and blurbs as the landing page's stage.
+const VISITORS = STAGE_VISITORS as { id: Visitor; name: string; blurb: string }[];
 
 type Done = {
   status: number;
@@ -169,99 +168,52 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
   const liveBought = (done?.body.receipt as { boughtIn?: string; explorer?: { ccdexplorer?: string } } | undefined)?.boughtIn;
   const bought = replay ? (replayRow ? passBoughtIn(replayRow) : null) : liveBought ? { tx: liveBought, url: done?.body.receipt?.explorer?.ccdexplorer ?? null } : null;
 
+  const who = visitor ? VISITORS.find((v) => v.id === visitor)! : null;
+  const stageVerdict = verdict === "admitted" || verdict === "refused" || verdict === "free" || verdict === "throttled" ? verdict : replay && visitor === "stranger" && !replayRow ? "free" : null;
+  const lines = linesFromChecks(shownChecks, { txHash: txHash ?? null, explorerUrl: ccdexplorer ?? null });
+  const waiting = running ? "Checking…" : verdict === "unavailable" ? "Door closed" : replay && visitor && !replayRow && visitor !== "stranger" ? "No real run yet" : !visitor ? "Waiting for a knock" : null;
+
   return (
-    <div className="mt-6">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-text-2">
-          {status?.balances.badgedCcd != null ? <>Badged crawler: {status.balances.badgedCcd.toFixed(2)} testnet CCD · </> : null}
-          {status?.balances.sponsorCcd != null ? <>Fee sponsor: {status.balances.sponsorCcd.toFixed(2)} testnet CCD</> : null}
-        </p>
-        <label className="flex shrink-0 items-center gap-2 text-sm">
-          <input type="checkbox" checked={replay} onChange={(e) => setReplay(e.target.checked)} className="h-4 w-4 accent-[var(--seal)]" />
-          Replay last run
-        </label>
-      </div>
-
-      <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Choose a visitor">
-        {VISITORS.map((v) => {
-          const missing = status?.missing?.[v.id] ?? [];
-          const selected = visitor === v.id;
-          return (
-            <button
-              key={v.id}
-              onClick={() => run(v.id)}
-              disabled={running}
-              aria-pressed={selected}
-              className={`min-h-[76px] rounded-lg border p-3 text-left transition-colors disabled:opacity-60 ${selected ? "border-seal bg-surface-2" : "border-border bg-surface hover:bg-surface-2"}`}
-            >
-              <span className="block font-medium">{v.name}</span>
-              <span className="mt-0.5 block text-sm text-text-2">{v.blurb}</span>
-              {!replay && missing.length ? (
-                <span className="mt-1 block text-xs text-warn">Not set up yet</span>
-              ) : (
-                <RunLabel replay={replay} kind={v.id === "badged" ? "pays" : v.id === "borrowed" ? "refused_payment" : "free"} passLive={v.id === "badged" && !!status?.passes?.badged} price={status?.price} />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {status && !replay && Object.values(status.missing ?? {}).some((m) => m.length) ? (
-        <p className="mt-4 rounded-md border border-divider px-3 py-2 text-sm text-text-2">
-          This deployment isn&apos;t connected to all the demo agents&apos; testnet accounts yet. The Anonymous scraper works now; the others light up once their accounts are in.
-        </p>
-      ) : null}
-
-      {replay ? (
-        <p className="mt-4 rounded-md border border-warn px-3 py-2 text-sm text-warn">
-          <strong>REPLAY.</strong> You&apos;re looking at the last real run{replayRow ? ` from ${new Date(replayRow.at).toLocaleString()}` : ""}, not a live one.
-        </p>
-      ) : null}
-
-      <section aria-labelledby="verdict-h" className="mt-6 rounded-xl border border-divider bg-surface p-4 sm:p-6">
-        <div ref={verdictRef} tabIndex={-1} className="min-h-[124px] outline-none" aria-live="polite">
-          <h2 id="verdict-h" className="sr-only">
-            Verdict
-          </h2>
-          {verdict === "admitted" ? (
-            <p className="font-serif text-5xl font-semibold tracking-wide text-ok sm:text-6xl">ADMITTED</p>
-          ) : verdict === "refused" ? (
-            <p className="font-serif text-5xl font-semibold tracking-wide text-no sm:text-6xl">REFUSED</p>
-          ) : verdict === "free" ? (
+    <div>
+      <div ref={verdictRef} tabIndex={-1} className="outline-none">
+        <VerdictStage
+          size="door"
+          label={replay ? "REPLAY" : visitor ? "LIVE" : null}
+          running={running}
+          who={who ? `${who.name}. ${who.blurb}.`.replace(/\.\./g, ".") : "Nobody yet. Pick a visitor below."}
+          lines={lines}
+          verdict={stageVerdict}
+          animate={!replay}
+          runKey={`${visitor}-${replay}-${done ? 1 : 0}`}
+          note={
             <>
-              <p className="font-serif text-4xl font-semibold tracking-wide text-warn sm:text-5xl">FREE TIER</p>
-              <p className="mt-2 text-base">No badge, so it gets the teaser: the title and the first paragraph. The full article is for the fast lane.</p>
+              {waiting ? <p className="text-base text-text-muted">{waiting}</p> : null}
+              {verdict === "free" || (replay && visitor === "stranger" && !replayRow) ? (
+                <p className="text-base">
+                  {replay && !replayRow
+                    ? badgeless
+                      ? `Turned away to the free tier ${badgeless.n} ${badgeless.n === 1 ? "time" : "times"}${badgeless.at ? `; last at ${new Date(badgeless.at).toUTCString().slice(5, 22)} UTC` : ""}.`
+                      : "Loading the live counter…"
+                    : "No badge, so it gets the teaser: the title and the first paragraph. The full article is for the fast lane."}
+                </p>
+              ) : null}
+              {verdict === "throttled" ? <p className="text-base">429. The free tier for this hour is used up. The answer explains how to take the fast lane.</p> : null}
+              {reasons?.length ? <p className="text-base text-text">{reasons.join(" ")}</p> : null}
             </>
-          ) : verdict === "throttled" ? (
-            <>
-              <p className="font-serif text-4xl font-semibold tracking-wide text-no sm:text-5xl">FREE TIER USED</p>
-              <p className="mt-2 text-base">429. The free tier for this hour is used up. The answer explains how to take the fast lane.</p>
-            </>
-          ) : verdict === "unavailable" ? (
-            <p className="font-serif text-3xl font-semibold text-warn">Door closed</p>
-          ) : (
-            replay && visitor === "stranger" && !replayRow ? (
-              <>
-                <p className="font-serif text-4xl font-semibold tracking-wide text-warn sm:text-5xl">FREE TIER</p>
-                <p className="mt-2 text-base">{badgeless ? `Turned away to the free tier ${badgeless.n} ${badgeless.n === 1 ? "time" : "times"}${badgeless.at ? `; last at ${new Date(badgeless.at).toUTCString().slice(5, 22)} UTC` : ""}.` : "Loading the live counter…"}</p>
-              </>
-            ) : (
-              <p className="font-serif text-3xl font-semibold text-text-2">{running ? "Checking…" : replay && visitor && !replayRow ? "No real run yet" : "Waiting for a knock"}</p>
-            )
-          )}
-          {reasons?.length ? <p className="mt-2 text-base">{reasons.join(" ")}</p> : null}
+          }
+        >
           <RevokedBanner checks={shownChecks} reasons={reasons} />
           {verdict === "admitted" ? (
-            <div className="mt-2 space-y-1 text-sm text-text-2">
+            <div className="mt-3 space-y-1 text-base text-text-muted">
               <p>Fee paid by you: {replay ? "0 CCD (sponsored)" : (done?.body.receipt?.feePaidByYou ?? "0 CCD")}</p>
               {done?.body.receipt?.paid ? <p>{done.body.receipt.paid}</p> : null}
-              {passNote ? <p className="text-ok">{passNote}</p> : null}
+              {passNote ? <p className="text-text">{passNote}</p> : null}
               <p>Who stands behind this agent: a real, accountable person, proved with Concordium ID{idp ? ` (Identity Provider: ${idp})` : ""}. Herald never learns who.</p>
               {done?.body.data?.fact ? <p>What it got: {done.body.data.fact}</p> : null}
             </div>
           ) : null}
           {!txHash && bought ? (
-            <p className="mt-3 text-sm text-text-2" data-testid="pass-bought">
+            <p className="mt-3 text-base text-text-muted" data-testid="pass-bought">
               Pass bought in tx{" "}
               {bought.url ? (
                 <a href={bought.url} target="_blank" rel="noreferrer" className="font-mono">
@@ -273,40 +225,82 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
             </p>
           ) : null}
           {txHash ? (
-            <p className="mt-3 font-mono text-xs break-all text-text-2">
+            <p className="mt-3 font-mono text-sm break-all text-text-muted">
               tx {txHash}
               <br />
               {ccdexplorer ? (
-                <a href={ccdexplorer} target="_blank" rel="noreferrer">
+                <a href={ccdexplorer} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center">
                   CCDExplorer
                 </a>
               ) : null}
               {" · "}
               {ccdscan ? (
-                <a href={ccdscan} target="_blank" rel="noreferrer">
+                <a href={ccdscan} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center">
                   CCDScan
                 </a>
               ) : null}
             </p>
           ) : null}
-          {error ? <p className="mt-2 text-sm text-no">{error}</p> : null}
-        </div>
+          {error ? <p className="mt-2 text-base text-seal">{error}</p> : null}
+          {log.length && !replay ? (
+            <ol className="mt-4 border-t border-rule pt-3 text-base text-text-muted">
+              {log.map((l, i) => (
+                <li key={i}>{l}</li>
+              ))}
+            </ol>
+          ) : null}
+          <details className="mt-4 border-t border-rule" open={running || undefined}>
+            <summary className="t-label flex min-h-12 cursor-pointer items-center">All ten checks</summary>
+            <div className="pb-2">
+              <CheckList checks={shownChecks} running={running} />
+            </div>
+          </details>
+        </VerdictStage>
+      </div>
 
-        {log.length && !replay ? (
-          <ol className="mt-4 border-t border-divider pt-3 text-sm text-text-2">
-            {log.map((l, i) => (
-              <li key={i}>{l}</li>
-            ))}
-          </ol>
-        ) : null}
+      <div className="mt-6 flex min-h-12 flex-wrap items-center justify-between gap-3">
+        <p className="t-label text-text-muted tnum">
+          {status?.balances.badgedCcd != null ? <>Badged: {status.balances.badgedCcd.toFixed(2)} testnet CCD · </> : null}
+          {status?.balances.sponsorCcd != null ? <>Fee sponsor: {status.balances.sponsorCcd.toFixed(2)} testnet CCD</> : null}
+        </p>
+        <label className="flex min-h-12 shrink-0 cursor-pointer items-center gap-3 text-base">
+          <input type="checkbox" checked={replay} onChange={(e) => setReplay(e.target.checked)} className="h-5 w-5 accent-[var(--text)]" />
+          Replay last run
+        </label>
+      </div>
 
-        <div className="mt-4 border-t border-divider pt-4">
-          <CheckList checks={shownChecks} running={running} />
-        </div>
-      </section>
+      <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Choose a visitor">
+        {VISITORS.map((v) => {
+          const missing = status?.missing?.[v.id] ?? [];
+          return (
+            <button key={v.id} onClick={() => run(v.id)} disabled={running} aria-pressed={visitor === v.id} className="vbtn flex flex-col items-start gap-1 p-3 text-left disabled:opacity-60">
+              <span className="block text-base font-medium">{v.name}</span>
+              <span className="block text-base leading-snug text-text-muted">{v.blurb}</span>
+              {!replay && missing.length ? (
+                <span className="t-label mt-1 block">Not set up yet</span>
+              ) : (
+                <RunLabel replay={replay} kind={v.id === "badged" ? "pays" : v.id === "borrowed" ? "refused_payment" : "free"} passLive={v.id === "badged" && !!status?.passes?.badged} price={status?.price} />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {status && !replay && Object.values(status.missing ?? {}).some((m) => m.length) ? (
+        <p className="mt-4 border border-rule px-3 py-2 text-base text-text-muted">
+          This deployment isn&apos;t connected to all the demo agents&apos; testnet accounts yet. The Stranger works now; the others light up once their accounts are in.
+        </p>
+      ) : null}
+
+      {replay ? (
+        <p className="mt-4 border border-text px-3 py-2 text-base">
+          <strong className="font-mono tracking-[0.06em]">REPLAY.</strong> You&apos;re looking at the last real run{replayRow ? ` from ${new Date(replayRow.at).toLocaleString()}` : ""}, not a live one.
+        </p>
+      ) : null}
+
       <AgentPanel ready={!!(status?.agent ?? initialAgent)?.ready} liveModel={!!(status?.agent ?? initialAgent)?.liveModel} replay={replay} passLive={!!status?.passes?.llm} price={status?.price} />
 
-      {status && !status.receiptsPersisted ? <p className="mt-3 text-xs text-warn">Receipts are kept in memory on this deployment: not persisted.</p> : null}
+      {status && !status.receiptsPersisted ? <p className="mt-3 t-label text-text-muted">Receipts are kept in memory on this deployment: not persisted.</p> : null}
     </div>
   );
 }

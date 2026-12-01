@@ -379,3 +379,13 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     script, register guide, go-live). The cryptographic statement is unchanged (a `dob` range on the account
     credential, still in the evidence and the technical tables), and a test fails if "18+", "over 18", "eighteen"
     or "adult" comes back into public copy.
+77. **Redesign 3: the door and the verdict.** The site is rebuilt around one component, the verdict stage
+    (`components/VerdictStage.tsx`): a door frame, three to five mono check lines that end in yes or no, then
+    ADMITTED or REFUSED in serif. The landing page opens on the last real badged run, labelled REPLAY, and the
+    stage's lines, verdicts and notes are computed on the server (`lib/stageitems.ts`), so the browser only switches
+    between them; that, plus a CSS-only language toggle on the code panel, keeps the landing page's first-load JS
+    below what it was. Lines come only from real check rows (`lib/verdictlines.ts`, tested); nothing is filled in.
+    `/door` keeps every state it had (live and replay runs, free tier, throttled, pass reuse, the revoked banner, the
+    real agent, bring your own badge) and puts the live test on a 56px button docked under the thumb on phones.
+    Seal red is now kept for REFUSED, the mark, the one primary button and focus rings; the old status greens and
+    ambers map to ink. Rules, type scale and motion are in `docs/BRAND.md`, the copy edits in `docs/REDESIGN.md`.

@@ -175,14 +175,16 @@ async function main() {
     await p.getByText(/REPLAY/).first().waitFor({ timeout: 15000 });
     await p.close();
   });
-  await check("front page: the Anonymous scraper tile shows its last real run or the badge-less counter, not 'No run yet'", async () => {
+  await check("front page: the Stranger shows its last real run or the badge-less counter, not 'No real run'", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/", { waitUntil: "networkidle" });
-    await p.getByRole("tab", { name: "Anonymous scraper" }).click();
-    // Since r3(5) a demo stranger run writes its replay row (FREE TIER); before any run the tile shows the counter.
-    const panel = p.getByRole("tabpanel");
-    await panel.getByText(/FREE TIER|Turned away to the free tier \d+ times?/).first().waitFor({ timeout: 5000 });
-    assert(!((await panel.textContent()) ?? "").includes("No run on the current door yet"), "tile says no run");
+    await p.getByRole("button", { name: "Stranger", exact: true }).click();
+    // Since r3(5) a demo stranger run writes its replay row (free tier); before any run the stage shows the counter.
+    // All verdict words sit in the DOM (they swap by opacity), so read only the one that is on.
+    const stage = p.getByTestId("verdict-stage").first();
+    const on = ((await stage.locator('.verdict-word[data-on="true"]').textContent()) ?? "").trim();
+    assert(/free tier/i.test(on), `stranger verdict is "${on}"`);
+    assert(!((await stage.textContent()) ?? "").includes("No real run of this visitor"), "stage says no run");
     await p.close();
   });
   await check("/ : the CIS-8 example button checks a badge with a linked Ethereum key", async () => {
@@ -232,14 +234,14 @@ async function main() {
     await p.locator("section[aria-labelledby=byo-h]").getByText(/402: pay|REFUSED|ADMITTED/).first().waitFor({ timeout: 30000 });
     await p.close();
   });
-  await check("/door replay: Anonymous shows a run or the counter, Badged shows a tx or the pass-buying tx", async () => {
+  await check("/door replay: Stranger shows a run or the counter, Badged shows a tx or the pass-buying tx", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/door", { waitUntil: "networkidle" });
     await p.getByLabel("Replay last run").check();
-    await p.getByRole("button", { name: /Anonymous scraper/ }).click();
+    await p.getByRole("button", { name: /^Stranger/ }).click();
     await p.waitForTimeout(800);
-    assert(!(await p.content()).includes("No real run yet"), "Anonymous replay says 'No real run yet'");
-    await p.getByRole("button", { name: /Badged crawler/ }).click();
+    assert(!(await p.content()).includes("No real run yet"), "Stranger replay says 'No real run yet'");
+    await p.getByRole("button", { name: /^Badged/ }).click();
     await p.waitForTimeout(800);
     const html = await p.content();
     assert(/tx [0-9a-f]{64}/.test(html) || html.includes("Pass bought in tx"), "Badged replay shows no payment hash");

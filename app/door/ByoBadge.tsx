@@ -64,17 +64,17 @@ export function ByoBadge({ defaultBadge = CIS8_EXAMPLE_BADGE }: { defaultBadge?:
   }
 
   return (
-    <section aria-labelledby="byo-h" className="mt-6 rounded-xl border border-divider bg-surface p-4 sm:p-6">
-      <h2 id="byo-h" className="font-serif text-xl font-semibold">
+    <section aria-labelledby="byo-h" className="border-t border-rule pt-10">
+      <h2 id="byo-h" className="t-h2">
         Bring your own badge
       </h2>
-      <p className="mt-1 text-sm text-text-2">Paste any testnet agent badge. Herald runs steps 1 to {FREE_STEPS} live and shows you the real 402 your agent would get. It never signs anything for you.</p>
+      <p className="mt-3 text-base leading-7 text-text-muted">Paste any testnet agent badge. Herald runs steps 1 to {FREE_STEPS} live and shows you the real 402 your agent would get. It never signs anything for you.</p>
       {badge === CIS8_EXAMPLE_BADGE ? (
-        <p className="mt-1 text-sm" data-testid="byo-default">
+        <p className="mt-2 text-base" data-testid="byo-default">
           Preselected: the AI agent&apos;s badge, which passes and is linked to an Ethereum key with CIS-8. Paste your own to replace it.
         </p>
       ) : null}
-      <form onSubmit={go} className="mt-3 flex flex-col gap-2 sm:flex-row">
+      <form onSubmit={go} className="mt-5 flex flex-col gap-2 sm:flex-row">
         <label htmlFor="byo" className="sr-only">
           Your badge
         </label>
@@ -85,32 +85,32 @@ export function ByoBadge({ defaultBadge = CIS8_EXAMPLE_BADGE }: { defaultBadge?:
           placeholder="JyP9… or ccd:4221…/cis-2:JyP9…"
           autoComplete="off"
           spellCheck={false}
-          className="min-w-0 flex-1 rounded-md border border-border bg-bg px-3 py-2.5 font-mono text-sm text-text placeholder:text-text-2"
+          className="min-h-12 min-w-0 flex-1 border border-border bg-surface px-3 font-mono text-base text-text placeholder:text-text-muted"
         />
-        <button type="submit" disabled={busy} className="btn-press rounded-sm border border-border px-5 py-2.5 text-sm font-medium hover:bg-surface-2 disabled:opacity-60">
+        <button type="submit" disabled={busy} className="btn btn-ghost btn-press disabled:opacity-60">
           {busy ? "Knocking…" : "Knock with it"}
         </button>
       </form>
-      <p className="mt-2 text-sm">
+      <p className="mt-2 text-base">
         <button
           type="button"
           onClick={() => {
             setBadge(CIS8_EXAMPLE_BADGE);
             void check(CIS8_EXAMPLE_BADGE);
           }}
-          className="text-left underline decoration-dotted underline-offset-2 hover:text-seal"
+          className="min-h-12 text-left underline decoration-dotted underline-offset-4"
         >
           {CIS8_EXAMPLE_LABEL}
         </button>
       </p>
-      {error ? <p className="mt-3 text-sm text-no">{error}</p> : null}
+      {error ? <p className="mt-3 text-base text-seal">{error}</p> : null}
       {res ? (
         <div className="mt-4" aria-live="polite">
           {res.quote ? (
-            <div className="rounded-md border border-ok p-3">
-              <p className="font-serif text-2xl font-semibold text-ok">402: pay {res.quote.price.display}</p>
-              <p className="mt-1 text-sm">{res.passTerms}</p>
-              <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-xs text-text-2">
+            <div className="border border-text p-4">
+              <p className="font-serif text-3xl font-semibold uppercase">402: pay {res.quote.price.display}</p>
+              <p className="mt-1 text-base">{res.passTerms}</p>
+              <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 font-mono text-sm text-text-muted">
                 <dt>payTo</dt>
                 <dd className="break-all">
                   {res.quote.payTo} <ExplorerLink value={res.quote.payTo} />
@@ -122,8 +122,8 @@ export function ByoBadge({ defaultBadge = CIS8_EXAMPLE_BADGE }: { defaultBadge?:
                 <dt>expires</dt>
                 <dd>{res.quote.expiresInSeconds} s after signing</dd>
               </dl>
-              <p className="mt-3 text-sm">Pay it with your own wallet:</p>
-              <pre className="mt-1 overflow-x-auto rounded bg-bg p-2 font-mono text-xs">{`${res.howToPay.curl}\n\n${res.howToPay.cli}\n\n${res.howToPay.mcp}`}</pre>
+              <p className="mt-3 text-base">Pay it with your own wallet:</p>
+              <pre className="code mt-2">{`${res.howToPay.curl}\n\n${res.howToPay.cli}\n\n${res.howToPay.mcp}`}</pre>
             </div>
           ) : (
             <p className={`font-serif text-2xl font-semibold ${res.verdict === "admitted" ? "text-ok" : "text-no"}`}>{res.verdict === "admitted" ? "ADMITTED" : "REFUSED"}</p>

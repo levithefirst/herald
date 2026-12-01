@@ -15,7 +15,7 @@ export function CopyButton({ text }: { text: string }) {
           () => undefined,
         );
       }}
-      className="rounded-sm border border-divider px-2 py-0.5 normal-case tracking-normal text-text hover:bg-surface-2"
+      className="t-label min-h-10 border border-current/30 px-3 text-current hover:border-current"
     >
       {done ? "Copied" : "Copy"}
     </button>

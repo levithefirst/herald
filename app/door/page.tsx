@@ -11,30 +11,33 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "The door", description: "Watch four AI agents knock on Herald's door on Concordium testnet." };
 
+/** Always the hall (dark). Built for one hand at 412px: the stage up top, visitors under the thumb, the live test docked at the bottom. */
 export default function Door() {
   return (
     <div className="dark min-h-dvh bg-bg text-text">
-      <SiteHeader dark />
-      <main id="main" className="mx-auto max-w-3xl px-4 pt-12 pb-16 sm:px-6">
-        <p className="eyebrow mb-4"><b>●</b> Live on testnet</p>
-        <h1 className="font-serif text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.02em]">The door</h1>
-        <p className="mt-2 text-text-2">
-          Four crawlers knock on a real article at The Herald Dispatch (my own dev log, run as a publisher so you can try the door; it&apos;s not a customer). Only the Badged crawler pays. The others show where Herald stops them. Every run is live on Concordium testnet.
+      <SiteHeader current="door" />
+      <main id="main" className="wrap max-w-[880px]! pt-8 pb-36 lg:pt-16 lg:pb-24">
+        <p className="t-label text-text-muted">Live on testnet</p>
+        <h1 className="t-h2 mt-3">The door</h1>
+        <p className="mt-3 max-w-[60ch] text-base leading-7 text-text-muted">
+          Four visitors knock on a real article at The Herald Dispatch (my own dev log, run as a publisher so you can try the door; it&apos;s not a customer). Only the Badged one pays. The others show where Herald stops them. It&apos;s a fast lane, not a wall: agents without a badge still get the free tier.
         </p>
-        <p className="mt-2 text-sm text-text-2">
-          It&apos;s a fast lane, not a wall: agents without a badge still get the free tier, badged agents pay to skip it.
-        </p>
-        <LiveTest />
-        <ByoBadge />
-        <section aria-labelledby="curl-h" className="mt-8">
-          <h2 id="curl-h" className="font-serif text-2xl font-semibold">
-            Or from a terminal
-          </h2>
-          <div className="mt-3">
-            <Curl402 />
-          </div>
-        </section>
-        <DoorClient initialAgent={agentStatus()} />
+        <div className="mt-8">
+          <DoorClient initialAgent={agentStatus()} />
+        </div>
+        <div className="mt-16 flex flex-col gap-16">
+          <LiveTest />
+          <ByoBadge />
+          <section aria-labelledby="curl-h" className="border-t border-rule pt-10">
+            <p className="t-label text-text-muted">From a terminal</p>
+            <h2 id="curl-h" className="t-h2 mt-3">
+              Or knock with curl
+            </h2>
+            <div className="mt-5">
+              <Curl402 />
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   );

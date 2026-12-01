@@ -13,5 +13,5 @@ export function runLabel(o: { replay: boolean; kind: RunKind; passLive: boolean;
 }
 
 export function RunLabel(props: Parameters<typeof runLabel>[0]) {
-  return <span className="mt-1 block text-xs font-medium text-seal">{runLabel(props)}</span>;
+  return <span className="t-label mt-1 block text-text-muted">{runLabel(props)}</span>;
 }

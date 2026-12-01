@@ -2,7 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { passBoughtIn, replayKind } from "@/lib/reasons";
-import { FrontDoor } from "@/components/FrontDoor";
+import { LandingStage } from "@/components/LandingStage";
+import { stageItems } from "@/lib/stageitems";
 import type { Check } from "@/lib/badge";
 
 beforeAll(() => {
@@ -42,10 +43,10 @@ describe("/door replays (r3(5))", () => {
     expect(passBoughtIn({ checks: [] })).toBeNull();
   });
 
-  it("the front page's pass-reuse replay renders 'Pass bought in tx 8f1df1a6…' with its link", () => {
-    const html = renderToStaticMarkup(createElement(FrontDoor, { initial: { last: { badged: passRow }, stats: { admitted: 1, refused: 0, lastKnockAt: null } } } as Parameters<typeof FrontDoor>[0] as never));
-    expect(html).toContain("Pass bought in tx");
+  it("the front page's pass-reuse replay links the tx that bought the pass", () => {
+    const html = renderToStaticMarkup(createElement(LandingStage, { items: stageItems({ badged: passRow }), badgeless: "" }));
+    expect(html).toContain("x402 pass reused, no new payment");
     expect(html).toContain('href="https://ccdexplorer.io/testnet/transaction/8f1df1a6aa"');
-    expect(html).toContain("8f1df1a6…");
+    expect(html).toContain("REPLAY");
   });
 });

@@ -4,31 +4,15 @@ import { STEP_LABELS, STEP_ORDER } from "@/lib/steps";
 
 export const ALL_STEPS: { step: number; label: string }[] = STEP_ORDER.map((id, i) => ({ step: i + 1, label: STEP_LABELS[id] }));
 
+/** Each step ends in a plain mono word: no tick or cross icons. Fail is the only one in seal red. */
 function Mark({ status }: { status: Check["status"] | "pending" | "unreached" }) {
-  const common = "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full";
-  if (status === "pass")
-    return (
-      <span className={`${common} bg-ok`} role="img" aria-label="passed">
-        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">
-          <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="var(--bg)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </span>
-    );
-  if (status === "fail")
-    return (
-      <span className={`${common} bg-no`} role="img" aria-label="failed">
-        <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
-          <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="var(--bg)" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
-      </span>
-    );
-  if (status === "skip")
-    return (
-      <span className={`${common} border-2 border-warn`} role="img" aria-label="skipped">
-        <span className="h-0.5 w-2 bg-warn" />
-      </span>
-    );
-  return <span role="img" className={`${common} border-2 ${status === "pending" ? "border-border" : "border-divider"}`} aria-label={status === "pending" ? "waiting" : "not reached"} />;
+  const word = { pass: "yes", fail: "no", skip: "skip", pending: "…", unreached: "·" }[status];
+  const label = { pass: "passed", fail: "failed", skip: "skipped", pending: "waiting", unreached: "not reached" }[status];
+  return (
+    <span role="img" aria-label={label} className={`inline-block w-9 shrink-0 font-mono text-[0.8125rem] leading-5 uppercase tracking-[0.06em] ${status === "fail" ? "text-seal" : status === "pass" ? "text-text" : "text-text-muted"}`}>
+      {word}
+    </span>
+  );
 }
 
 function short(v: unknown): string {

@@ -15,7 +15,7 @@ export default function Agents() {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="mx-auto max-w-3xl px-4 pt-10">
+      <main id="main" className="wrap max-w-[920px]! pt-12 pb-24 lg:pt-20">
         <article className="prose-herald" dangerouslySetInnerHTML={{ __html: html }} />
       </main>
       <SiteFooter />

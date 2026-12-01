@@ -1,28 +1,62 @@
 import Link from "next/link";
+import { Mark } from "./Mark";
 
-const NAV = [
-  { href: "/door", label: "Door" },
-  { href: "/crawl", label: "Dispatch" },
+const MAIN = [
+  { href: "/#check", label: "Check a badge" },
   { href: "/receipts", label: "Receipts" },
-  { href: "/agents", label: "Register" },
+  { href: "/agents", label: "Agents" },
+];
+const QUIET = [
+  { href: "/crawl", label: "Dispatch" },
   { href: "/publish", label: "Publish" },
 ];
 
-export function SiteHeader({ dark = false }: { dark?: boolean }) {
+/** Wordmark left; on wide screens the main links, two quieter ones and the one primary button. On phones: wordmark, button, menu. */
+export function SiteHeader({ current }: { dark?: boolean; current?: "door" | "home" | "receipts" | "agents" } = {}) {
+  // /door has its own primary button (Run live test), so there the header's button steps down to ghost.
+  const ctaClass = current === "door" ? "btn btn-ghost" : "btn btn-primary";
+  const cta = current === "door" ? { href: "/#check", label: "Check a badge" } : { href: "/door", label: "Watch the door" };
   return (
-    <header className="border-b border-divider">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <Link href="/" className="flex items-center" aria-label="Herald home">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={dark ? "/brand/herald-lockup-dark.svg" : "/brand/herald-lockup.svg"} alt="Herald" width={128} height={30} className="h-7 w-auto" />
+    <header className="border-b border-rule">
+      <div className="wrap flex h-16 items-center justify-between gap-4">
+        <Link href="/" className="flex min-h-12 items-center gap-2.5 text-text no-underline" aria-label="Herald, home">
+          <Mark size={26} id="hdr" />
+          <span className="font-serif text-[1.375rem] leading-none font-semibold tracking-[0.01em]">Herald</span>
         </Link>
-        <nav aria-label="Main" className="flex flex-wrap justify-end gap-x-4 gap-y-1 font-mono text-[11px] tracking-[0.2em] uppercase sm:gap-x-6">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="py-1 text-text-2 no-underline decoration-seal underline-offset-[6px] hover:text-text hover:underline">
+        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+          {MAIN.map((n) => (
+            <Link key={n.href} href={n.href} className="text-[0.9375rem] text-text no-underline hover:underline hover:decoration-seal hover:underline-offset-[6px]">
               {n.label}
             </Link>
           ))}
+          {QUIET.map((n) => (
+            <Link key={n.href} href={n.href} className="t-label text-text-muted no-underline hover:text-text">
+              {n.label}
+            </Link>
+          ))}
+          <Link href={cta.href} className={ctaClass}>
+            {cta.label}
+          </Link>
         </nav>
+        <div className="flex items-center gap-2 lg:hidden">
+          <Link href={cta.href} className={`${ctaClass} px-4`}>
+            {cta.label}
+          </Link>
+          <details className="sheet">
+            <summary className="btn btn-ghost px-4" aria-label="Menu">
+              Menu
+            </summary>
+            <div className="sheet-panel">
+              <nav aria-label="Menu" className="flex flex-col">
+                {[...MAIN, { href: "/door", label: "The door" }, ...QUIET, { href: "/go-live", label: "Going live" }].map((n) => (
+                  <Link key={n.href} href={n.href} className="flex min-h-12 items-center border-b border-rule text-lg text-text no-underline">
+                    {n.label}
+                  </Link>
+                ))}
+              </nav>
+            </div>
+          </details>
+        </div>
       </div>
     </header>
   );

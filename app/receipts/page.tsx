@@ -36,11 +36,11 @@ function Payment({ r }: { r: Receipt }) {
     );
   if (r.explorerUrl)
     return (
-      <a href={r.explorerUrl} className="text-xs">
+      <a href={r.explorerUrl}>
         pass (bought here) ↗
       </a>
     );
-  return <span className="text-text-2">none</span>;
+  return <span className="text-text-muted">none</span>;
 }
 
 export default async function Receipts({ searchParams }: { searchParams: Promise<{ cursor?: string; newer?: string }> }) {
@@ -58,17 +58,17 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
   return (
     <>
       <SiteHeader />
-      <main id="main" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
-        <p className="eyebrow mb-4"><b>●</b> The ledger</p>
-        <h1 className="font-serif text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.02em]">Receipts</h1>
-        <p className="mt-2 max-w-2xl text-text-2">
+      <main id="main" className="wrap pt-12 pb-24 lg:pt-20">
+        <p className="t-label text-text-muted">The ledger</p>
+        <h1 className="t-display mt-4">Receipts</h1>
+        <p className="t-body mt-6 text-text-muted">
           Every time Herald lets an agent in or turns a badged one away, it writes a receipt. Requests with no badge at all are counted, not logged one by one. No IP addresses, no owner accounts, nothing about the person. Newest first, {PAGE} to a page.
         </p>
         {!store.persisted ? (
-          <p className="mt-4 rounded-md border border-warn px-3 py-2 text-sm text-warn">Not persisted: this deployment keeps receipts in memory, so they reset when the server restarts.</p>
+          <p className="mt-6 border border-text px-3 py-2 text-base">Not persisted: this deployment keeps receipts in memory, so they reset when the server restarts.</p>
         ) : null}
-        {failed ? <p className="mt-4 text-no">The receipts store is unreachable right now.</p> : null}
-        {rows.length === 0 && !failed ? <p className="mt-8 text-text-2">No receipts {cursor || newerCursor ? "on this page" : "yet. Knock on the door first"}.</p> : null}
+        {failed ? <p className="mt-6 text-seal">The receipts store is unreachable right now.</p> : null}
+        {rows.length === 0 && !failed ? <p className="mt-10 text-text-muted">No receipts {cursor || newerCursor ? "on this page" : "yet. Knock on the door first"}.</p> : null}
 
         {rows.length ? (
           <>
@@ -92,7 +92,7 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
                 </li>
               ))}
             </ol>
-            <nav aria-label="Receipts pages" className="mt-4 flex gap-4 text-sm">
+            <nav aria-label="Receipts pages" className="t-label mt-6 flex gap-6 [&_a]:inline-flex [&_a]:min-h-12 [&_a]:items-center">
               {cursor || newerCursor ? <Link href="/receipts">Newest</Link> : null}
               {newer ? <Link href={`/receipts?newer=${encodeURIComponent(newer)}`}>Newer</Link> : null}
               {older ? <Link href={`/receipts?cursor=${encodeURIComponent(older)}`}>Older</Link> : null}

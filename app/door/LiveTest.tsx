@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { explorerAccount, explorerTx } from "@/lib/explorer";
 
 type StepId = "badge" | "quote" | "transfer" | "access";
@@ -29,6 +29,7 @@ export function LiveTest() {
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [total, setTotal] = useState<number | null>(null);
+  const boxRef = useRef<HTMLElement>(null);
 
   async function start() {
     const t0 = performance.now();
@@ -38,6 +39,8 @@ export function LiveTest() {
     setError(null);
     setTotal(null);
     setRunning(true);
+    // The button is docked at the bottom on phones: bring the steps into view as the run starts.
+    boxRef.current?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     const passed = new Set<string>();
     let paidTx: string | null = null;
     try {
@@ -117,7 +120,7 @@ export function LiveTest() {
                 ),
               });
             } else if (e.type === "paying") {
-              set("transfer", { status: "running", result: "Signing from the Badged crawler's own pre-funded testnet wallet…" });
+              set("transfer", { status: "running", result: "Signing from the Badged visitor's own pre-funded testnet wallet…" });
             }
           } else if (msg.type === "done") {
             const title = (msg.body?.data as { title?: string } | undefined)?.title;
@@ -144,39 +147,40 @@ export function LiveTest() {
   }
 
   return (
-    <section aria-labelledby="live-test-h" className="mt-8 rounded-xl border border-seal bg-surface p-4 sm:p-6" data-testid="live-test">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id="live-test-h" className="font-serif text-2xl font-semibold">
-            Run the live test
-          </h2>
-          <p className="mt-1 text-sm text-text-2">One click, the whole paid path on Concordium testnet, from a pre-funded demo wallet. It pays 7 testnet CCD; Herald pays the fee.</p>
-        </div>
-        <button onClick={start} disabled={running} className="shrink-0 rounded-md bg-seal px-4 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover disabled:opacity-60">
+    <section ref={boxRef} aria-labelledby="live-test-h" className="scroll-mt-4 border-t border-rule pt-10" data-testid="live-test">
+      <p className="t-label text-text-muted">Live test</p>
+      <h2 id="live-test-h" className="t-h2 mt-3">
+        Run the live test
+      </h2>
+      <p className="mt-3 text-base leading-7 text-text-muted">One click, the whole paid path on Concordium testnet, from a pre-funded demo wallet. It pays 7 testnet CCD; Herald pays the fee.</p>
+      {/* On phones this is the thumb-zone button: fixed 16px above the bottom safe area. From lg it sits inline. */}
+      <div className="dock-fixed lg:mt-6">
+        <button onClick={start} disabled={running} className="btn btn-primary btn-dock btn-press lg:w-auto lg:min-h-12">
           {running ? "Running…" : "Run live test"}
         </button>
       </div>
-      <ol className="mt-4 flex flex-col gap-3" aria-live="polite">
+      <ol className="mt-6 border-t border-text" aria-live="polite">
         {STEPS.map((s, n) => {
           const st = steps[s.id];
-          const mark = st.status === "ok" ? "✓" : st.status === "fail" ? "✕" : st.status === "running" ? "…" : String(n + 1);
-          const tone = st.status === "ok" ? "text-ok" : st.status === "fail" ? "text-no" : "text-text-2";
+          const word = st.status === "ok" ? "yes" : st.status === "fail" ? "no" : st.status === "running" ? "…" : String(n + 1).padStart(2, "0");
           return (
-            <li key={s.id} className="flex gap-3" data-step={s.id} data-status={st.status}>
-              <span className={`mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-divider font-mono text-xs ${tone}`}>{mark}</span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium">
+            <li key={s.id} className="grid grid-cols-[3rem_1fr] gap-3 border-b border-rule py-4" data-step={s.id} data-status={st.status}>
+              <span className={`font-mono text-sm uppercase tracking-[0.06em] tnum ${st.status === "fail" ? "text-seal" : st.status === "ok" ? "text-text" : "text-text-muted"}`}>{word}</span>
+              <div className="min-w-0">
+                <p className="text-base leading-6">
                   {s.label}
-                  {st.ms !== undefined ? <span className="ml-2 font-mono text-xs text-text-2">{(st.ms / 1000).toFixed(1)} s</span> : null}
+                  {st.ms !== undefined ? <span className="ml-2 font-mono text-sm text-text-muted tnum">{(st.ms / 1000).toFixed(1)} s</span> : null}
                 </p>
-                {st.result ? <p className={`mt-0.5 text-sm break-words ${st.status === "fail" ? "text-no" : "text-text-2"}`}>{st.result}</p> : null}
+                {st.result ? <p className={`mt-1 text-base leading-6 break-words ${st.status === "fail" ? "text-seal" : "text-text-muted"}`}>{st.result}</p> : null}
               </div>
             </li>
           );
         })}
       </ol>
-      {total !== null && !error ? <p className="mt-3 text-xs text-text-2">Done in {(total / 1000).toFixed(1)} s.</p> : null}
-      {error ? <p className="mt-3 text-sm text-no">{error}</p> : null}
+      <div className="min-h-8 pt-3 text-base">
+        {total !== null && !error ? <p className="text-text-muted tnum">Done in {(total / 1000).toFixed(1)} s.</p> : null}
+        {error ? <p className="text-seal">{error}</p> : null}
+      </div>
     </section>
   );
 }

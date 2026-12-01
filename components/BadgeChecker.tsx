@@ -59,9 +59,9 @@ export function BadgeChecker({ example }: { example?: string }) {
           placeholder={example ? `e.g. ${example}` : "Paste a badge, e.g. JyP9…"}
           autoComplete="off"
           spellCheck={false}
-          className="min-w-0 flex-1 rounded-md border border-border bg-surface px-3 py-2.5 font-mono text-sm text-text placeholder:text-text-2"
+          className="min-h-12 min-w-0 flex-1 border border-border bg-surface px-3 font-mono text-base text-text placeholder:text-text-muted"
         />
-        <button type="submit" disabled={busy} className="btn-press rounded-sm bg-seal px-5 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover disabled:opacity-60">
+        <button type="submit" disabled={busy} className="btn btn-primary btn-press disabled:opacity-60">
           {busy ? "Checking…" : "Check a badge"}
         </button>
       </form>
@@ -72,7 +72,7 @@ export function BadgeChecker({ example }: { example?: string }) {
             setBadge(CIS8_EXAMPLE_BADGE);
             void checkBadge(CIS8_EXAMPLE_BADGE);
           }}
-          className="text-left underline decoration-dotted underline-offset-2 hover:text-seal"
+          className="min-h-11 text-left underline decoration-dotted underline-offset-4"
         >
           {CIS8_EXAMPLE_LABEL}
         </button>
@@ -80,8 +80,8 @@ export function BadgeChecker({ example }: { example?: string }) {
       <div className="mt-4 min-h-6">
         {error ? <p className="text-sm text-no">{error}</p> : null}
         {result ? (
-          <div className="rounded-lg border border-divider bg-surface p-4">
-            <p className="font-serif text-2xl font-semibold" style={{ color: result.verdict === "pass" ? "var(--ok)" : result.verdict === "warn" ? "var(--warn)" : "var(--no)" }}>
+          <div className="border border-text bg-surface p-4 sm:p-5">
+            <p className="font-serif text-3xl font-semibold" style={{ color: result.verdict === "pass" ? "var(--ok)" : result.verdict === "warn" ? "var(--warn)" : "var(--no)" }}>
               {result.verdict === "pass" ? "Would be let in to pay" : result.verdict === "warn" ? "Not confirmed right now" : "REFUSED"}
             </p>
             {result.reasons.length ? <p className="mt-1 text-sm">{result.reasons.join(" ")}</p> : null}

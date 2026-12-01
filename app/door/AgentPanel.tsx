@@ -100,23 +100,23 @@ export function AgentPanel({ ready, liveModel, replay, passLive = false, price }
   const secs = (part: string) => timing.filter((t) => t.part === part).reduce((a, t) => a + t.ms, 0) / 1000;
 
   return (
-    <section aria-labelledby="agent-h" className="mt-6 rounded-xl border border-divider bg-surface p-4 sm:p-6">
-      <div className="flex items-start justify-between gap-3">
+    <section aria-labelledby="agent-h" className="mt-16 border-t border-rule pt-10">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 id="agent-h" className="font-serif text-xl font-semibold">
+          <h2 id="agent-h" className="t-h2">
             Real AI agent
           </h2>
-          <p className="mt-1 text-sm text-text-2">
+          <p className="mt-1 text-base text-text-2">
             A model with a wallet and a budget researches the payer binding, decides whether the price fits, pays through the MCP door and summarizes. {liveModel ? "It tries the configured model first; if that call fails before anything is paid, it runs the labelled scripted version." : "No model is configured on this deployment, so it runs the labelled scripted version."}
           </p>
         </div>
-        <button onClick={start} disabled={running} className="shrink-0 btn-press rounded-sm bg-seal px-5 py-2.5 text-sm font-medium text-on-seal hover:bg-seal-hover disabled:opacity-60">
+        <button onClick={start} disabled={running} className="btn btn-ghost btn-press shrink-0 disabled:opacity-60">
           {running ? "Running…" : runLabel({ replay: !!replay, kind: "pays", passLive, price })}
         </button>
       </div>
 
       {replay ? (
-        <div className="mt-4 rounded-md border border-warn px-3 py-2 text-sm">
+        <div className="mt-4 border border-text px-3 py-2 text-base">
           <p className="text-warn">
             <strong>REPLAY</strong>
             {last ? ` · ${last.source === "demo:llm-scripted" ? "SCRIPTED" : "LIVE"} · last real run, ${new Date(last.at).toUTCString().slice(5, 22)} UTC` : ""}
@@ -135,24 +135,24 @@ export function AgentPanel({ ready, liveModel, replay, passLive = false, price }
           ) : null}
         </div>
       ) : mode?.mode === "scripted" ? (
-        <p className="mt-4 rounded-md border border-warn px-3 py-2 text-sm text-warn">
+        <p className="mt-4 border border-text px-3 py-2 text-base text-warn">
           <strong>SCRIPTED:</strong> {mode.reason}. Same tools, fixed reasoning, real testnet knock and payment.
         </p>
       ) : mode?.mode === "live" ? (
-        <p className="mt-4 text-sm text-ok">
+        <p className="mt-4 text-base text-ok">
           <strong>LIVE:</strong> {mode.provider} is choosing the tools.
         </p>
       ) : started || running ? (
-        <p className="mt-4 text-sm text-text-2">Starting the agent…</p>
+        <p className="mt-4 text-base text-text-2">Starting the agent…</p>
       ) : null}
       {errors.map((e, i) => (
-        <p key={i} className="mt-2 text-sm text-no">
+        <p key={i} className="mt-2 text-base text-no">
           {e.message}
         </p>
       ))}
 
       {events.length ? (
-        <ol className="mt-4 flex flex-col gap-2 text-sm" aria-live="polite">
+        <ol className="mt-4 flex flex-col gap-2 text-base" aria-live="polite">
           {events
             .filter((e) => e.type === "thought" || e.type === "tool_call" || e.type === "tool_result")
             .map((e, i) => (
@@ -160,11 +160,11 @@ export function AgentPanel({ ready, liveModel, replay, passLive = false, price }
                 {e.type === "thought" ? (
                   <p className="text-text-2">{e.text}</p>
                 ) : e.type === "tool_call" ? (
-                  <p className="font-mono text-xs">
+                  <p className="font-mono text-sm">
                     → {e.tool}({JSON.stringify(e.input)})
                   </p>
                 ) : e.type === "tool_result" ? (
-                  <p className="font-mono text-xs break-all text-text-2">
+                  <p className="font-mono text-sm break-all text-text-2">
                     ← {e.tool}: {JSON.stringify(e.output).slice(0, 240)}
                   </p>
                 ) : null}
@@ -174,15 +174,15 @@ export function AgentPanel({ ready, liveModel, replay, passLive = false, price }
       ) : null}
 
       {run ? (
-        <div className="mt-4 border-t border-divider pt-4">
+        <div className="mt-4 border-t border-rule pt-4">
           <p className="text-base">{run.summary}</p>
           {timing.length ? (
-            <p className="mt-1 text-xs text-text-2" data-testid="agent-timing">
+            <p className="mt-1 text-sm text-text-2" data-testid="agent-timing">
               Time: model {secs("model").toFixed(1)} s · tools {secs("tool").toFixed(1)} s · summary {secs("summary").toFixed(1)} s
             </p>
           ) : null}
           {run.payment?.priceMicroCcd ? (
-            <p className="mt-2 text-sm text-text-2">
+            <p className="mt-2 text-base text-text-2">
               Paid {Number(run.payment.priceMicroCcd) / 1e6} testnet CCD, zero fees.{" "}
               {run.payment.explorer ? (
                 <a href={run.payment.explorer} target="_blank" rel="noreferrer">
@@ -193,9 +193,9 @@ export function AgentPanel({ ready, liveModel, replay, passLive = false, price }
           ) : null}
         </div>
       ) : null}
-      {error ? <p className="mt-3 text-sm text-no">{error}</p> : null}
+      {error ? <p className="mt-3 text-base text-no">{error}</p> : null}
       {checks.length ? (
-        <div className="mt-4 border-t border-divider pt-4">
+        <div className="mt-4 border-t border-rule pt-4">
           <CheckList checks={checks} compact />
         </div>
       ) : null}
