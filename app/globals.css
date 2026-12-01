@@ -354,6 +354,16 @@ a {
 /* /door thumb zone: the dock sits 16px above the bottom safe area. */
 .dock { position: sticky; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--rule); padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); }
 .btn-dock { width: 100%; min-height: 56px; font-size: 1.0625rem; }
+/* Header and footer links: short class names, because /receipts sends every byte twice (HTML and RSC payload). */
+.hl { font-size: 0.9375rem; color: var(--text); text-decoration: none; }
+.hl:hover { text-decoration: underline; text-decoration-color: var(--seal); text-underline-offset: 6px; }
+.hq { color: var(--text-muted); text-decoration: none; }
+.hq:hover { color: var(--text); }
+.hs, .fl { display: flex; align-items: center; min-height: 48px; color: var(--text); text-decoration: none; }
+.hs { border-bottom: 1px solid var(--rule); font-size: 1.125rem; }
+.fl:hover { text-decoration: underline; }
+.fls { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+.fls > li { border-bottom: 1px solid var(--rule); }
 /* CodeTabs: CSS-only language toggle. The checked tab is dark; only its panel shows. */
 .ctab { color: var(--text-muted); }
 .ctab:hover { color: var(--text); }

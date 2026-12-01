@@ -25,12 +25,12 @@ export function SiteHeader({ current }: { dark?: boolean; current?: "door" | "ho
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
           {MAIN.map((n) => (
-            <Link key={n.href} href={n.href} className="text-[0.9375rem] text-text no-underline hover:underline hover:decoration-seal hover:underline-offset-[6px]">
+            <Link key={n.href} href={n.href} className="hl">
               {n.label}
             </Link>
           ))}
           {QUIET.map((n) => (
-            <Link key={n.href} href={n.href} className="t-label text-text-muted no-underline hover:text-text">
+            <Link key={n.href} href={n.href} className="t-label hq">
               {n.label}
             </Link>
           ))}
@@ -49,7 +49,7 @@ export function SiteHeader({ current }: { dark?: boolean; current?: "door" | "ho
             <div className="sheet-panel">
               <nav aria-label="Menu" className="flex flex-col">
                 {[...MAIN, { href: "/door", label: "The door" }, ...QUIET, { href: "/go-live", label: "Going live" }].map((n) => (
-                  <Link key={n.href} href={n.href} className="flex min-h-12 items-center border-b border-rule text-lg text-text no-underline">
+                  <Link key={n.href} href={n.href} className="hs">
                     {n.label}
                   </Link>
                 ))}

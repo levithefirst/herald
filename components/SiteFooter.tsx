@@ -27,17 +27,17 @@ export function SiteFooter() {
             <p className="t-h3 mt-8 max-w-[28ch]">Herald checks the person behind the agent, never who they are.</p>
           </div>
           <nav aria-label="Footer" className="lg:col-span-5">
-            <ul className="grid grid-cols-2 border-t border-rule">
+            <ul className="fls">
               {LINKS.map(([href, label]) => (
-                <li key={href} className="border-b border-rule">
-                  <Link href={href} className="flex min-h-12 items-center text-text no-underline hover:underline">
+                <li key={href}>
+                  <Link href={href} className="fl">
                     {label}
                   </Link>
                 </li>
               ))}
               {repo ? (
-                <li className="border-b border-rule">
-                  <a href={repo} className="flex min-h-12 items-center text-text no-underline hover:underline">
+                <li>
+                  <a href={repo} className="fl">
                     Source (MIT)
                   </a>
                 </li>
