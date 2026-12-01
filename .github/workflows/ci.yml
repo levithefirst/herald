@@ -1,0 +1,67 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CONCORDIUM_NETWORK: testnet
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - name: README middleware snippet compiles
+        run: pnpm typecheck:door
+      - name: herald-door packs, installs from the tarball and compiles the examples against it (no publish)
+        run: pnpm check:door-tarball
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm check:secrets
+      - run: pnpm check:secrets --history
+      - run: pnpm brand:check
+      - run: pnpm lint:copy
+      - name: CI-only sample card (proves verbatim serving)
+        run: pnpm tsx scripts/ci-sample-card.ts
+      # CI holds no secrets. These dummy values exist only to prove none of them reach the client bundle.
+      - name: Build with dummy secrets
+        run: pnpm build
+        env:
+          HERALD_ADMIN_TOKEN: dummy-admin-token-ci-7f3a
+          DATABASE_URL: postgres://ci:dummy-db-password-ci-9b1c@localhost/ci # check-secrets:allow (dummy)
+          FACILITATOR_SPONSOR_WALLET_EXPORT_B64: ZHVtbXktc3BvbnNvci1leHBvcnQtY2k=
+          VISITOR_BADGED_WALLET_EXPORT_B64: ZHVtbXktYmFkZ2VkLWV4cG9ydC1jaQ==
+      - name: No secret values in the client bundle
+        run: |
+          for v in dummy-admin-token-ci-7f3a dummy-db-password-ci-9b1c ZHVtbXktc3BvbnNvci1leHBvcnQtY2k ZHVtbXktYmFkZ2VkLWV4cG9ydC1jaQ; do
+            if grep -rq "$v" .next/static; then echo "secret value leaked into .next/static: $v"; exit 1; fi
+          done
+          echo "client bundle clean"
+      - name: Start the production server
+        run: |
+          pnpm start -p 3100 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3100/api/health/live >/dev/null && break; sleep 1; done
+      - name: Served card bytes equal the file bytes
+        run: pnpm tsx scripts/verify-served-cards.ts http://localhost:3100
+      - name: Screenshots at 412x915 and 1440x900 (fails on horizontal scroll)
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          SCREENSHOT_BASE=http://localhost:3100 pnpm tsx scripts/screenshots.ts
+      - name: Smoke test (front door, BYO badge, receipts at 390 px, JSON 404s, Tester bugs)
+        run: SMOKE_BASE=http://localhost:3100 pnpm test:smoke
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/

@@ -1,0 +1,15 @@
+{
+  "_recorded": "2026-11-26 from the hosted Agent Registry MCP (testnet, public data). Herald's Badged visitor, no external reference.",
+  "response": {
+    "network": "testnet",
+    "token_address": "JyP9YVUwEXJHHMVD1FZNJ",
+    "token_id": "1524",
+    "token_id_u64": 1524,
+    "owner_account": "4o35tLLKAKios7Cvxh5NDw9QDq8Qi6YVNHsxLsnqwLBCBy2iNn",
+    "agent_uri": "https://herald-git-ccr-fa6a4ebd-3qac2c-levithefirst-1227s-projects.vercel.app/cards/visitor-badged-v2.json",
+    "metadata_hash_hex": "f3393a4a228aee8e731d0fbf84de22060601d6f42a538ccf8e9fb0cf1b87a03c",
+    "agent_wallet": "4o35tLLKAKios7Cvxh5NDw9QDq8Qi6YVNHsxLsnqwLBCBy2iNn",
+    "status": "Active",
+    "registered_at": "2026-11-26T15:00:38.495+00:00"
+  }
+}

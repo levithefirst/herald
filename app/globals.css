@@ -1,0 +1,386 @@
+@import "tailwindcss";
+
+/* Tokens from docs/BRAND.md. Light "vellum" on :root, dark "hall" on .dark. */
+:root {
+  --bg: #f7f3ed;
+  --surface: #ffffff;
+  --surface-2: #f1ebe3;
+  --border: #857c7a;
+  --divider: #e6dfd8;
+  --text: #1a1416;
+  --text-2: #5c5355;
+  --seal: #9e1c2b;
+  --seal-hover: #b32838;
+  --on-seal: #f7f3ed;
+  --link: #1a1416;
+  --ok: #1a1416;
+  --warn: #1a1416;
+  --no: #9e1c2b;
+  /* Derived (redesign 3): muted text >= 4.5:1 on bg, 1px rules at ~12% ink, seal at 10%. */
+  --text-muted: #5c5355;
+  --rule: rgba(26, 20, 22, 0.12);
+  --seal-soft: rgba(158, 28, 43, 0.1);
+  --code-bg: #120e10;
+  --code-text: #f6f1ec;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #120e10;
+  --surface: #1c1618;
+  --surface-2: #261e21;
+  --border: #6f6766;
+  --divider: #322a2c;
+  --text: #f6f1ec;
+  --text-2: #b3aaa8;
+  --seal: #e1535a;
+  --seal-hover: #e8666c;
+  --on-seal: #16080a;
+  --link: #f6f1ec;
+  --ok: #f6f1ec;
+  --warn: #f6f1ec;
+  --no: #e1535a;
+  --text-muted: #b3aaa8;
+  --rule: rgba(246, 241, 236, 0.12);
+  --seal-soft: rgba(225, 83, 90, 0.1);
+  --code-bg: #0b0809;
+  --code-text: #f6f1ec;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-divider: var(--divider);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-seal: var(--seal);
+  --color-seal-hover: var(--seal-hover);
+  --color-on-seal: var(--on-seal);
+  --color-link: var(--link);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-no: var(--no);
+  --color-text-muted: var(--text-muted);
+  --color-rule: var(--rule);
+  --color-seal-soft: var(--seal-soft);
+  --color-code-bg: var(--code-bg);
+  --color-code-text: var(--code-text);
+  /* Square corners everywhere (Polar 0px, Cognesense 2px): every rounded-* utility is 2px at most. */
+  /* Plex Sans ships in 400 only: "medium" stays 400 instead of a faux bold. */
+  --font-weight-medium: 400;
+  --radius-xs: 0px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
+  --font-serif: var(--font-source-serif), "Newsreader", Georgia, serif;
+  --font-serif-text: var(--font-source-serif-500), var(--font-source-serif), Georgia, serif;
+  --font-sans: var(--font-plex-sans), Inter, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+html {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 2px;
+  border-radius: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 50;
+  background: var(--surface);
+  padding: 0.5rem 0.75rem;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.check-in {
+  animation: check-in 220ms ease-out both;
+}
+
+/* Long-form docs rendered from markdown (/agents). */
+.prose-herald {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  counter-reset: guide;
+}
+.prose-herald > :not(pre, table) { max-width: 60ch; }
+.prose-herald h1 {
+  font-family: var(--font-serif-text);
+  font-weight: 500;
+  font-size: clamp(2.5rem, 5.5vw + 1rem, 6rem);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  max-width: 16ch;
+  text-wrap: balance;
+  margin-bottom: 2rem;
+}
+/* Each H2 is a numbered step of the guide: 01, 02, 03 in mono above a 1px rule. */
+.prose-herald h2 {
+  counter-increment: guide;
+  font-family: var(--font-serif-text);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 2.5vw + 1rem, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 4.5rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--text);
+}
+.prose-herald h2::before {
+  content: counter(guide, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.prose-herald h3 {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 1.25rem;
+  margin: 2.25rem 0 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.prose-herald p,
+.prose-herald ul,
+.prose-herald ol,
+.prose-herald table,
+.prose-herald pre {
+  margin: 0.75rem 0;
+}
+.prose-herald ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.prose-herald ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.prose-herald code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--surface-2);
+  padding: 0.1em 0.3em;
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+.prose-herald pre {
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 1rem 1.25rem;
+  border-radius: 0;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.prose-herald pre code {
+  font-size: 1em;
+  background: none;
+  padding: 0;
+  color: inherit;
+  overflow-wrap: normal;
+}
+.prose-herald table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+.prose-herald th,
+.prose-herald td {
+  border-bottom: 1px solid var(--divider);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+
+/* /receipts list rows: short class names, because every row is sent twice (HTML and the RSC payload). */
+.rc-list { @apply mt-10 flex flex-col border-t border-text font-mono text-sm; }
+.rc-row { @apply border-b border-rule py-4 md:grid md:grid-cols-[11rem_6.5rem_1fr_9rem] md:gap-4; }
+.rc-at { @apply text-text-muted tabular-nums no-underline hover:text-text hover:underline; }
+.rc-y, .rc-n { @apply ml-3 uppercase tracking-[0.06em] md:ml-0; }
+.rc-y { @apply text-text; }
+.rc-n { @apply text-seal; }
+.rc-tx { @apply tabular-nums; }
+.rc-why { @apply mt-2 block font-sans text-base leading-6 md:mt-0; }
+.rc-meta { @apply mt-1 block font-mono text-[0.8125rem] break-all text-text-muted; }
+.rc-pay { @apply mt-2 block md:mt-0 md:text-right; }
+
+/* "CCDExplorer ↗" next to a tx hash, account, contract or badge. */
+.xlink { font-family: var(--font-sans, inherit); font-size: 0.75rem; white-space: nowrap; color: var(--text-muted); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 2px; }
+.xlink:hover { color: var(--text); }
+
+/* ======================================================================
+   Redesign 3: the door and the verdict.
+   Flat surfaces, 1px rules, square corners, one seal-red button per screen.
+   Seal red only for REFUSED, the seal in the mark, the primary button and focus rings.
+   ====================================================================== */
+@layer components {
+
+/* Type scale */
+.t-display { font-family: var(--font-serif-text); font-weight: 500; font-size: clamp(2.5rem, 5.5vw + 1rem, 6rem); line-height: 1.04; letter-spacing: -0.015em; text-wrap: balance; }
+.t-h2 { font-family: var(--font-serif-text); font-weight: 500; font-size: clamp(1.9rem, 2.5vw + 1rem, 3rem); line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+.t-h3 { font-family: var(--font-serif-text); font-weight: 500; font-size: 1.5rem; line-height: 1.2; }
+.t-body { font-size: 1.125rem; line-height: 1.6; max-width: 60ch; }
+.t-mono { font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.6; }
+.t-label { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.4; }
+.tnum { font-variant-numeric: tabular-nums; }
+/* Kept for pages that still use the old name. */
+.eyebrow { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.eyebrow b { color: var(--seal); font-weight: 400; }
+
+/* Layout */
+.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 20px; }
+@media (min-width: 768px) { .wrap { padding-inline: 24px; } }
+.section { padding-block: 80px; border-top: 1px solid var(--rule); }
+@media (min-width: 1024px) { .section { padding-block: 128px; } }
+
+/* Buttons: square, flat, 48px+ targets. One primary per screen. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border-radius: 0; font-weight: 500; font-size: 1rem; text-decoration: none; border: 1px solid transparent; transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
+.btn-primary { background: var(--seal); color: var(--on-seal); }
+.btn-primary:hover { background: var(--seal-hover); color: var(--on-seal); }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--rule); }
+.btn-ghost:hover { border-color: var(--text); }
+.btn-link { color: var(--text); text-decoration: underline; text-decoration-color: var(--seal); text-decoration-thickness: 1px; text-underline-offset: 6px; min-height: 48px; display: inline-flex; align-items: center; }
+/* Old name, now square and still. */
+.btn-press { transition: background-color 160ms ease; }
+
+/* Visitor choice: 48px targets, 2 by 2 on phones. */
+.vbtn { min-height: 48px; padding: 10px 12px; border: 1px solid var(--rule); background: transparent; color: var(--text); text-align: left; font-size: 0.9375rem; line-height: 1.2; transition: border-color 160ms ease, background-color 160ms ease; }
+.vbtn:hover { border-color: var(--text); }
+.vbtn[aria-pressed="true"] { border-color: var(--text); background: var(--surface-2); }
+
+/* The verdict stage. The door frames it; the verdict lands in serif at display size. */
+.stage { container-type: inline-size; position: relative; border: 1px solid var(--rule); background: var(--surface); }
+.stage-label { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.stage-replay { color: var(--text); border: 1px solid var(--text); padding: 2px 8px; }
+
+/* Both verdict words share one grid cell, sized to the longer word: swapping them never moves anything. */
+.verdict { display: grid; }
+.verdict > * { grid-area: 1 / 1; }
+.verdict-word { font-family: var(--font-serif); font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1; font-size: clamp(3.5rem, 13cqw, 9rem); opacity: 0; transform: scale(0.98); transition: opacity 240ms cubic-bezier(0.2, 0, 0, 1), transform 240ms cubic-bezier(0.2, 0, 0, 1); white-space: nowrap; }
+.verdict-word[data-on="true"] { opacity: 1; transform: none; }
+/* Sized to the stage, so ADMITTED (the longer word) always fits its cell at every width. */
+@container (min-width: 560px) { .verdict-word { font-size: clamp(3.5rem, 11.5cqw, 9rem); } }
+.verdict-word.is-refused { color: var(--seal); }
+.verdict-word.is-long { font-size: clamp(2rem, 7.4cqw, 5rem); align-self: end; }
+@container (min-width: 560px) { .verdict-word.is-long { font-size: clamp(2rem, 6.6cqw, 5rem); } }
+.verdict-word.is-pending { color: var(--text-muted); }
+
+/* Check lines: fixed height for five lines, so a shorter run never pulls the page up. */
+.checks { min-height: calc(5 * 2.25rem); }
+.check-line { display: flex; align-items: baseline; gap: 10px; font-family: var(--font-mono); font-size: 0.875rem; line-height: 2.25rem; min-height: 2.25rem; border-bottom: 1px dashed var(--rule); }
+.check-line .what { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.check-line .ans { flex: none; text-transform: lowercase; }
+.check-line .ans.no { color: var(--seal); }
+.check-line.anim { animation: line-in 180ms cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes line-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* The door: frame, a leaf that opens on ADMITTED (8 to 28 degrees), and the seal in the gap. */
+.door { position: relative; width: 100%; aspect-ratio: 3 / 4.2; perspective: 800px; }
+.door-frame { position: absolute; inset: 0; border: 1.5px solid var(--text); }
+.door-gap { position: absolute; top: 6%; bottom: 0; right: 14%; width: 22%; background: var(--seal-soft); }
+.door-leaf { position: absolute; top: 6%; bottom: 0; left: 8%; right: 36%; border: 1.5px solid var(--text); background: var(--surface); transform-origin: left center; transform: rotateY(-8deg); transition: transform 420ms cubic-bezier(0.2, 0, 0, 1); }
+.door-leaf::after { content: ""; position: absolute; right: 12%; top: 52%; width: 7%; aspect-ratio: 1; border-radius: 50%; background: var(--text); }
+.door[data-open="true"] .door-leaf { transform: rotateY(-28deg); }
+.door-seal { position: absolute; right: 21%; top: 46%; width: 12%; aspect-ratio: 1; border-radius: 50%; background: var(--seal); }
+.door-seal.press { animation: seal-press 160ms cubic-bezier(0.2, 0, 0, 1); }
+@keyframes seal-press { from { transform: scale(1.06); } to { transform: none; } }
+
+/* Redaction: what Herald never sees. */
+.redact-bar { display: inline-block; height: 1.1em; width: 100%; max-width: 18ch; background: var(--text); vertical-align: middle; }
+
+/* Code panels: dark, square, scroll inside only. */
+.code { background: var(--code-bg); color: var(--code-text); font-family: var(--font-mono); font-size: 14px; line-height: 1.6; padding: 16px 20px; overflow-x: auto; white-space: pre; }
+
+/* Mobile bottom sheet for the nav (no JS: <details>). */
+.sheet > summary { list-style: none; cursor: pointer; }
+.sheet > summary::-webkit-details-marker { display: none; }
+.sheet[open] > .sheet-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--bg); border-top: 1px solid var(--text); padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); }
+
+/* /door thumb zone: the dock sits 16px above the bottom safe area. */
+.dock { position: sticky; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--rule); padding: 12px 0 calc(16px + env(safe-area-inset-bottom)); }
+.btn-dock { width: 100%; min-height: 56px; font-size: 1.0625rem; }
+/* Header and footer links: short class names, because /receipts sends every byte twice (HTML and RSC payload). */
+.hl { font-size: 0.9375rem; color: var(--text); text-decoration: none; }
+.hl:hover { text-decoration: underline; text-decoration-color: var(--seal); text-underline-offset: 6px; }
+.hq { color: var(--text-muted); text-decoration: none; }
+.hq:hover { color: var(--text); }
+.hs, .fl { display: flex; align-items: center; min-height: 48px; color: var(--text); text-decoration: none; }
+.hs { border-bottom: 1px solid var(--rule); font-size: 1.125rem; }
+.fl:hover { text-decoration: underline; }
+.fls { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+.fls > li { border-bottom: 1px solid var(--rule); }
+/* CodeTabs: CSS-only language toggle. The checked tab is dark; only its panel shows. */
+.ctab { color: var(--text-muted); }
+.ctab:hover { color: var(--text); }
+.ctab:has(input:checked) { background: var(--code-bg); color: var(--code-text); }
+.ctab:has(input:focus-visible) { outline: 2px solid var(--seal); outline-offset: 2px; }
+.ctabs .cpanel { display: none; }
+.ctabs:has(.ctab:nth-child(1) input:checked) .cpanel:nth-of-type(2),
+.ctabs:has(.ctab:nth-child(2) input:checked) .cpanel:nth-of-type(3),
+.ctabs:has(.ctab:nth-child(3) input:checked) .cpanel:nth-of-type(4),
+.ctabs:has(.ctab:nth-child(4) input:checked) .cpanel:nth-of-type(5) { display: block; }
+.dock-fixed { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--bg); border-top: 1px solid var(--rule); padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .dock-fixed { position: static; background: none; border: 0; padding: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .check-line.anim { animation: none; }
+  .verdict-word { transition: none; transform: none; }
+  .door-leaf { transition: none; }
+  .door-seal.press { animation: none; }
+}
+}

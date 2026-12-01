@@ -1,0 +1,17 @@
+{
+  "_recorded": "2026-11-26 from https://agent-registry-mcp.concordium.com (testnet, public data)",
+  "status": 200,
+  "response": {
+    "network": "testnet",
+    "token_id": "0",
+    "on_chain_uri": "https://tippingservice.co.uk/agents/quiet_ledger_63/.well-known/agent-card.json",
+    "on_chain_hash_hex": "e1299b4e1de23375342f4d2de6d19858d5d02217b4a87a526aa06deb539fc1fc",
+    "fetched": {
+      "http_status": 404,
+      "byte_length": 73,
+      "sha256_hex": "02e5e21b20fa7d11728ee897e357554d35c45a3decd25f1eeaad398273f5e5aa",
+      "body_preview": "{\"error\":\"no agent card for handle 'quiet_ledger_63' \u2014 not minted yet\"}"
+    },
+    "match": false
+  }
+}

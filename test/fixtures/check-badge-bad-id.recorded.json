@@ -1,0 +1,9 @@
+{
+  "_recorded": "2026-11-26 from https://agent-registry-mcp.concordium.com (testnet, public data)",
+  "badge": "AAAAAAAA",
+  "status": 400,
+  "response": {
+    "error": "bad_request",
+    "message": "config error: `AAAAAAAA` is neither a CIS-8004 badge token address nor a Concordium account address"
+  }
+}

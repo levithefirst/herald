@@ -1,0 +1,66 @@
+{
+ "_recorded": "2026-11-26. A real Concordium ID zero-knowledge presentation (VerifiablePresentationV1, dob range proof) generated in the Claude sandbox from a throwaway random seed with made-up attribute values. The credential is not on chain, so it parses but does not verify. Reveals nothing.",
+ "credId": "9944646e29db125c9cd7ba06e51467ba8ff6e2cea3a89d2dda7e1f96cbf3d6fc9dd38723ad87b32edf84cf91508f3481",
+ "nonceHex": "f2c063972b702c0ff0448d838827964fd1a846ec19237bca1d4acf173edfc9fb",
+ "blockHash": "9ca3e05a94a51cf0e3cfc6057e7484991fceb2bb83a3de422917b5f2a8332fc1",
+ "presentation": {
+  "type": [
+   "VerifiablePresentation",
+   "ConcordiumVerifiablePresentationV1"
+  ],
+  "presentationContext": {
+   "type": "ConcordiumContextInformationV1",
+   "given": [
+    {
+     "label": "Nonce",
+     "context": "f2c063972b702c0ff0448d838827964fd1a846ec19237bca1d4acf173edfc9fb"
+    },
+    {
+     "label": "ConnectionID",
+     "context": "herald"
+    },
+    {
+     "label": "ResourceID",
+     "context": "badge:JyP9YVUwEXJHHMVD1FZNJ"
+    }
+   ],
+   "requested": [
+    {
+     "label": "BlockHash",
+     "context": "9ca3e05a94a51cf0e3cfc6057e7484991fceb2bb83a3de422917b5f2a8332fc1"
+    }
+   ]
+  },
+  "verifiableCredential": [
+   {
+    "type": [
+     "VerifiableCredential",
+     "ConcordiumVerifiableCredentialV1",
+     "ConcordiumAccountBasedCredential"
+    ],
+    "credentialSubject": {
+     "id": "did:ccd:testnet:cred:9944646e29db125c9cd7ba06e51467ba8ff6e2cea3a89d2dda7e1f96cbf3d6fc9dd38723ad87b32edf84cf91508f3481",
+     "statement": [
+      {
+       "type": "AttributeInRange",
+       "attributeTag": "dob",
+       "lower": "18000101",
+       "upper": "20081126"
+      }
+     ]
+    },
+    "issuer": "did:ccd:testnet:idp:0",
+    "proof": {
+     "created": "2026-11-26T15:41:13.566Z",
+     "proofValue": "000000000000000102879b95911146293bdbfd99c5193277dac51ed180aa1fa79cc514516dd542164ed5f0e96e4b28c60517bb9c12399c4bd2a82f2f177f460ffe233f40875abe9851fc637b9b2ea6e70106226ca7679f1953c6d3d92e71ba3834d9c9dea73489063d9109801ad86cf674fc669e84a436f2745c8627952e20c9c0b704e7939051012a01e45103a185d87cdb40b77508d2f045882038d566fb8724a8ae764c66ec3078880b6c1e384555bf11bfcca8438128eb01c20bffaf190c72e2bfe7ddba998c611d66dcfa797722b29aa4563517b8518af976a4ad5e1ebd3d01f5f1c5cdae647e70b387d89989b6143e5fd6fe001cbbb1aee6b989b0dc4dc6cf1dec6e94d38bfe4b79157b54b9d5e084c18ee26b31514409e33eacbf00ba5d20cb7124a09191d70000000798d5f39c034ddce47398a385abfd06d7622977ae4bc0726d7cdcf3cfee3c003ae53a65c17565d53d81a4a1597124683498c1aa180720b9ecde36ddd41a55ea2a47cc104756a5adb97c94cee2835bf614a33dc17199a528ba8176571dbe410e05981570c49ba2bf8073322f76cd21ed71e704f279fa96be9c0b46e7c6f5fa5254843cfc6092c68d70edd03cb2e505b0b8a1f19f6f1080611736b54db7113de148d4ce4716a23e440534280701b3c6e82806014275ee89febd1e30995158d4132794c2f6363f4a8fc0201482f57330695959a43e4b3bdc007b0176220723df70229a4231f4643f6202363d557c90ea2ae3b0196ff614e2a8b5cba0ffeaeb52767b60ca860922e8e02fb26ca7e576ed5cd7600eefca14b57ef3d489fc7079a8fa38a79ff8f7ad8e36bf294b910223c51521c9e1e7da3061484550f50567716811785771127397f6854d447fdafe1455c02e852819f6d204baa99100d1bbfc6693e02866d96a6b93a2656b412d5b20fc9d0fc004f6620c4a41b1a15cf72b7eae0427b8515799ce63c5046673d7fa10e1e0b31440aa8ebcea65eed817bca9c90de4f5d7587674a146502eea7c95ac9de322d9ac0e321e16ce2bbe2b2afc8d3fd4fb06a30803db87d3891e19cc5546da2a61cf462c039789124ebdadf56642b880adeaa53f534107c05d15e9a4880864f401e8dea243120fea87fe7c6ac527059bd63630c927fdd63cea9fc6cc01535d94e28ea8b8adfbef684482f773067bb0285e7ad5232405ce19e92dfd44601249b5f180323994e3ab71b660b0d8f33a55cde531a0d66e22ab1660ff9480bd2e430d10c58ce3f2a1f6ea0ce518246568cfadfa9fefc27e95404acd4799b0dd6a1b68320eaa737ac2bf99b184a8b4e37ac135e384c8dcea98ed620d62b9f2ea744db40e7919e8be5af12b05b17c97eaf947ece39b6a5d94ce3f4a123595120e2e81ff1d0afee9aadd876cb7b7fa5d3470163b9b242e7fc86ca1aca735435d98dea7307f8280d4875ae105ca94b20acac94a7eb434",
+     "type": "ConcordiumZKProofV4"
+    }
+   }
+  ],
+  "proof": {
+   "created": "2026-11-26T15:41:13.566Z",
+   "proofValue": "",
+   "type": "ConcordiumWeakLinkingProofV1"
+  }
+ }
+}
