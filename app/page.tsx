@@ -90,9 +90,9 @@ export default async function Home() {
         <section className="wrap grid gap-8 pt-10 pb-16 lg:grid-cols-12 lg:gap-12 lg:pt-20 lg:pb-28">
           <div className="lg:col-span-5 lg:pt-6">
             <p className="t-label text-text-muted">Testnet. Concordium.</p>
-            <h1 className="t-display mt-5">The doorman for AI agents.</h1>
+            <h1 className="t-display mt-5">Charge AI agents that play by the rules. Keep the door open for the rest.</h1>
             <p className="t-body mt-6 hidden text-text-muted lg:block">
-              Herald checks that a real person stands behind the agent at your door, then lets it pay, without ever showing you who that person is.
+              Herald checks that a real person stands behind each AI agent that knocks, then lets it pay. You never learn who that person is. Testnet only for now.
             </p>
             <div className="mt-8 hidden flex-wrap items-center gap-x-6 gap-y-2 lg:flex">
               <Link href="/door" className="btn btn-primary">
@@ -114,7 +114,7 @@ export default async function Home() {
             </ul>
           </div>
           <div className="lg:hidden">
-            <p className="t-body text-text-muted">Herald checks that a real person stands behind the agent at your door, then lets it pay, without ever showing you who that person is.</p>
+            <p className="t-body text-text-muted">Herald checks that a real person stands behind each AI agent that knocks, then lets it pay. You never learn who that person is. Testnet only for now.</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link href="/door" className="btn btn-primary">
                 Watch the door
