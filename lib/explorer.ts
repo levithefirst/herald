@@ -9,6 +9,11 @@ export function explorerTx(hash: string) {
   };
 }
 
+/** A block (e.g. the block a Concordium ID proof was made at). Not a transaction: /transaction/<block hash> finds nothing. */
+export function explorerBlock(hash: string) {
+  return { ccdexplorer: `${CCDEXPLORER}/block/${hash}`, ccdscan: `${CCDSCAN}/?dcount=1&dentity=block&dhash=${hash}` };
+}
+
 export function explorerAccount(address: string) {
   return {
     ccdexplorer: `${CCDEXPLORER}/account/${address}`,
@@ -99,6 +104,27 @@ export function explorerFor(value: string): { url: string; kind: "tx" | "account
     if (b) return { url: b, kind: "badge" };
   }
   return null;
+}
+
+/** Evidence keys whose 64-hex value is a transaction, and those whose value is a block. */
+const TX_KEYS = new Set(["txHash", "boughtIn", "tx", "anchorTx"]);
+const BLOCK_KEYS = new Set(["blockHash", "block"]);
+
+/**
+ * The link for one value in a check's evidence. A 64-hex string alone doesn't say what it is: a card hash (SHA-256)
+ * and a block hash look just like a transaction hash, and /transaction/<either> finds nothing. So hex is linked only
+ * when its key says what it is (transaction or block); every other hash stays plain text. Accounts, contracts and
+ * badges are recognisable by shape and linked as before.
+ */
+export function explorerForEvidence(key: string, value: unknown): { url: string; kind: "tx" | "block" | "account" | "contract" | "badge" } | null {
+  if (typeof value !== "string") return null;
+  const v = value.trim();
+  if (TX_RE.test(v)) {
+    if (TX_KEYS.has(key)) return { url: explorerTx(v).ccdexplorer, kind: "tx" };
+    if (BLOCK_KEYS.has(key)) return { url: explorerBlock(v).ccdexplorer, kind: "block" };
+    return null;
+  }
+  return explorerFor(v);
 }
 
 function escapeHtml(s: string) {

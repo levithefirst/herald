@@ -55,7 +55,7 @@ export function CheckList({ checks, steps = ALL_STEPS, running = false, compact 
                           </a>
                         ) : (
                           <>
-                            {short(v)} <ExplorerLink value={typeof v === "string" ? v : null} />
+                            {short(v)} <ExplorerLink value={typeof v === "string" ? v : null} field={k} />
                           </>
                         )}
                       </dd>

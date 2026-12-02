@@ -1,8 +1,12 @@
-import { explorerFor } from "@/lib/explorer";
+import { explorerFor, explorerForEvidence } from "@/lib/explorer";
 
-/** A small "CCDExplorer ↗" link for a tx hash, account, contract or badge. Renders nothing for other values. */
-export function ExplorerLink({ value, className = "" }: { value: string | null | undefined; className?: string }) {
-  const x = value ? explorerFor(value) : null;
+/**
+ * A small "CCDExplorer ↗" link for a tx hash, account, contract or badge. Renders nothing for other values.
+ * Pass `field` (a check evidence key) when the value comes from a check's evidence: then a 64-hex value is linked only
+ * if the key says it is a transaction or a block, and a card hash gets no link.
+ */
+export function ExplorerLink({ value, field, className = "" }: { value: string | null | undefined; field?: string; className?: string }) {
+  const x = value ? (field ? explorerForEvidence(field, value) : explorerFor(value)) : null;
   if (!x) return null;
   return (
     <a href={x.url} target="_blank" rel="noreferrer" className={`xlink ${className}`} title={`View this ${x.kind} on CCDExplorer (testnet)`} data-explorer={x.kind}>
