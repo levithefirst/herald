@@ -23,7 +23,7 @@ export default function Register() {
         <p className="t-label text-text-muted">Concordium testnet</p>
         <h1 className="t-display mt-4 max-w-[14ch]">Register a badge for your agent.</h1>
         <p className="t-body mt-6 text-text-muted">
-          Your wallet&apos;s account becomes the owner of the badge. You sign two transactions and pay the small testnet fee yourself. Herald never holds your keys and pays nothing for you here. Testnet only for now.
+          Your wallet&apos;s account becomes the owner of the badge. You sign two transactions and pay their testnet fees yourself. In the first real run the two fees were 22.80 and 17.94 testnet CCD, so the account needs about 40. Herald never holds your keys and pays nothing for you here. Testnet only for now.
         </p>
         <RegisterClient />
         <ol className="mt-16 border-t border-text">

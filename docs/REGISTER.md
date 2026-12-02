@@ -12,7 +12,7 @@ The owner account is a normal Concordium account, so an Identity Provider alread
 
 ## The easy way: from your browser
 
-Open [/register](/register), connect the Concordium Browser Wallet (testnet), name your agent and approve two transactions. Your wallet's account becomes the badge's owner, you pay the small testnet fee yourself, and Herald hosts the cards. Then you land on the prove page for your badge, where your own Concordium ID proof makes it pass. Herald never holds your keys. The steps below are the same flow by hand, for any stack.
+Open [/register](/register), connect the Concordium Browser Wallet (testnet), name your agent and approve two transactions. Your wallet's account becomes the badge's owner, you pay the testnet fees yourself (in the first real run they were 22.80 and 17.94 testnet CCD, so the account needs about 40), and Herald hosts the cards. Then you land on the prove page for your badge, where your own Concordium ID proof makes it pass. Herald never holds your keys. The steps below are the same flow by hand, for any stack.
 
 ## The short version (any stack)
 

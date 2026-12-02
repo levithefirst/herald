@@ -324,6 +324,13 @@ async function main() {
     assert(!html.includes("x402 pass reused"), "the stage shows a pass reuse");
     assert(html.includes(`/transaction/${b.txHash}`), "the settlement transaction isn't linked");
   });
+  await check("/ : the hero shows a live count of paid admissions", async () => {
+    const html = (await (await fetch(BASE + "/")).text()).replace(/<!-- -->/g, "");
+    const m = html.match(/data-testid="paid-count"[^>]*>.*?<span[^>]*>([\d,]+)<\/span><span[^>]*>paid (admission|admissions) at the door so far, on testnet/);
+    assert(m, "the hero has no paid-admission count");
+    const n = Number(m[1]!.replace(/,/g, ""));
+    assert(Number.isInteger(n) && n >= 1, `the count is ${m[1]}`);
+  });
   await check("/go-live: no to-do lines, and mainnet links say mainnet", async () => {
     const html = await (await fetch(BASE + "/go-live")).text();
     assert(!/waiting on/i.test(html) && !/Before judging/i.test(html), "a to-do line is still on /go-live");
@@ -403,7 +410,7 @@ async function main() {
     const posts: string[] = [];
     p.on("request", (r) => r.method() === "POST" && posts.push(r.url()));
     await p.goto(BASE + "/publish", { waitUntil: "networkidle" });
-    await p.getByRole("heading", { name: "Put Herald in front of your site" }).waitFor({ timeout: 5000 });
+    await p.getByRole("heading", { name: /Get paid by the agents/ }).waitFor({ timeout: 5000 });
     assert((await p.content()).includes("npm i herald-door"), "npm install line missing");
     await p.getByLabel("Display name").fill("My Blog");
     await p.getByLabel(/Slug prefix/).fill("my-blog");

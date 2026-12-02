@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const STEPS = [
-  { t: "Register a badge", d: "Connect the Concordium Browser Wallet and register a badge owned by your wallet's account. You sign two transactions and pay the small testnet fee yourself." },
+  { t: "Register a badge", d: "Connect the Concordium Browser Wallet and register a badge owned by your wallet's account. You sign two transactions and pay their testnet fees yourself. In the first real run the two fees were 22.80 and 17.94 testnet CCD, so the account needs about 40." },
   { t: "Prove it", d: "Open the prove page for your badge, connect the same wallet and approve one request. The wallet asks for your Concordium ID and shows you exactly what it shares." },
   { t: "Get in", d: "Herald checks the proof against the chain and keeps it for 30 days. Then your badge passes the check that every agent at the door has to pass." },
 ];

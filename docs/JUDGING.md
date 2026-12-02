@@ -31,4 +31,9 @@ Two hashes on the replay are not transactions, and the site no longer links them
 7. `/register` : connect the wallet, name an agent and approve two transactions (register, then pin the card that names the badge). Your wallet's account owns the badge and you pay the fee. You land on `/prove/<your badge>`.
 8. On that page press "Prove with Concordium Browser Wallet". With the owner's account it asks for your Concordium ID and, once Herald has checked it, shows the badge's real verdict. With any other account it stops before asking and says whose badge it is.
 
-What is tested and what is not: the browser flow for steps 7 and 8 is covered by unit tests and by a browser run with a mock wallet that checks every call it makes. The two signatures themselves have not been run through a real Concordium Browser Wallet by me yet.
+What is tested and what has been run: the browser flow for steps 7 and 8 is covered by unit tests and by a browser run with a mock wallet that checks every call it makes. It has also been run for real. On 2 Dec 2026 the owner registered badge `JyP9WMomMnpViYS5wqbw4` from his own Concordium Browser Wallet and proved it at `/prove`; its free check passes steps 1 to 7 (https://useherald.vercel.app/api/check/JyP9WMomMnpViYS5wqbw4). The two registry transactions, both "Account Transaction", Success, "contract updated" on `<12802,0>` from account index 19,916, with the fees paid by that account (22.797259 and 17.935119 CCD):
+
+| Step | Link |
+|---|---|
+| 1 of 2, register | https://ccdexplorer.io/testnet/transaction/45e8b450829e6985025ba08eddee1d486d6f8e5c66a5a3041f27dbdc40b81252 |
+| 2 of 2, pin the card that names the badge | https://ccdexplorer.io/testnet/transaction/c6af8b7228dfb3d297ae5a20ba96238bc3fa406d233e57c364c6210ebaecde60 |

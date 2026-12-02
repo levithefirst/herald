@@ -2,6 +2,8 @@
 
 Herald runs on Concordium testnet today. This is what it takes to run it for real, and what I'd measure. No traction is claimed here because there isn't any yet. Rows marked Done have happened, with evidence; the rest is a plan.
 
+**Not audited.** No outside security review of the code, the sponsor wallet handling or the payment path has been done. What this page says about mainnet is a plan, and Herald is testnet only for now.
+
 ## 0. The plan, 27 November 2026 to 31 January 2027
 
 | By | Plan |
@@ -14,7 +16,7 @@ Herald runs on Concordium testnet today. This is what it takes to run it for rea
 | 27 Nov 2026 | Today: the door runs on Concordium testnet at useherald.vercel.app. No users, no partners. |
 | 31 Dec 2026 | Register a company, which the grants programme needs. Run the ops checklist below against testnet. |
 | 15 Jan 2027 | Fund a mainnet sponsor account for 5,000 sponsored admissions: about €65 at the euro-pegged fee (635 energy at 1/50,000 € each is about €0.013 an admission), in CCD at that day's rate. |
-| 31 Jan 2027 | One paid admission on mainnet at a tiny price, then a grant application with three milestones. First partner slot: open. |
+| 31 Jan 2027 | One paid admission on mainnet at a tiny price (not audited), then a grant application with three milestones. First partner slot: open. |
 
 ### What a first outside publisher gets
 
@@ -31,7 +33,7 @@ Their own payTo (payments go straight to their account), their own price, receip
 
 ## 1. The mainnet switch
 
-Mainnet is a config change plus a code change I deliberately haven't made. `lib/config.ts` refuses to boot unless `CONCORDIUM_NETWORK=testnet`, and every signing script refuses too. To go live:
+Mainnet is a config change plus a code change I deliberately haven't made. It is also not audited. `lib/config.ts` refuses to boot unless `CONCORDIUM_NETWORK=testnet`, and every signing script refuses too. To go live:
 
 | Setting | Testnet (today) | Mainnet |
 |---|---|---|
@@ -67,7 +69,7 @@ Measured on testnet: 635 energy per sponsored CCD transfer. Fees are pegged in e
 
 A pass works like a ticket: 15 minutes or 50 requests, from the badge's registered wallet, so the fee is paid once per pass, not once per request. The door refuses to run the paid path if its CCD price is below `HERALD_FEE_FLOOR_MICROCCD` (default 5.2 CCD) × 1.2, so a sale is never smaller than the fee Herald pays to take it. I'll publish the measured mainnet average from the first 100 admissions.
 
-**A planned mainnet fee (a plan, not revenue).** On mainnet, when Herald holds the door for other API owners, I plan to charge a small fee on each admission, first to cover the sponsored network fee and then the cost of running the door. I haven't set its size and nothing like it exists today. Herald has earned nothing so far.
+**A planned mainnet fee (a plan, not revenue).** On mainnet, when Herald holds the door for other API owners, I plan to charge a fee on each admission, first to cover the sponsored network fee and then the cost of running the door. I haven't set its size and nothing like it exists today. Herald has earned nothing so far.
 
 - Today I top the sponsor account up myself, with an alert below a threshold (the balance is already on `/api/health`). If the planned fee exists on mainnet, it would pay for this; until then it is my own cost.
 - Per-seller limits: when Herald holds the door for other API owners, each seller gets a daily sponsored-fee budget. Over budget, the door asks the agent to pay its own fee (plain x402 without sponsorship) instead of failing.

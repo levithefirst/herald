@@ -144,3 +144,57 @@ describe("no hackathon or judge talk on pages a visitor reads", () => {
     expect(hits).toEqual([]);
   });
 });
+
+describe("README top, and 'Not audited' beside the mainnet plan", () => {
+  const r = read("README.md");
+  const at = (t: string) => {
+    const i = r.indexOf(t);
+    expect(i, t).toBeGreaterThan(-1);
+    return i;
+  };
+  it("order: one-line description, the VIDEO_URL line, Run live test, then the no-wallet table, then the pitch", () => {
+    const desc = at("**Herald is the doorman for AI agents.");
+    const video = at("<!-- VIDEO_URL -->");
+    const run = at("Press **Run live test**");
+    const table = at("## Check it in 2 minutes");
+    const pitch = at("Stop guessing which AI crawlers to block");
+    const built = at("Built on Concordium testnet");
+    expect(desc).toBeLessThan(video);
+    expect(video).toBeLessThan(run);
+    expect(run).toBeLessThan(table);
+    expect(table).toBeLessThan(pitch);
+    expect(table).toBeLessThan(built);
+    // Nothing but those three lines sits between the title and the table.
+    const between = r.slice(r.indexOf("# Herald"), table).split("\n").filter((l) => l.trim() && !l.startsWith("# ")).length;
+    expect(between).toBe(3);
+  });
+  it("the first table needs no wallet; the wallet rows are in their own table after it", () => {
+    const tables = r.slice(at("## Check it in 2 minutes"), at("## See it"));
+    const [noWallet, withWallet] = tables.split("**With the Concordium Browser Wallet**");
+    expect(noWallet).toContain("| Claim | Link | Expected result |");
+    expect(noWallet).not.toContain("/register](");
+    expect(noWallet).toContain("/prove");
+    expect(withWallet).toContain("/register");
+    expect(withWallet).toContain("/prove/JyP9YVUwEXJHHMVD1FZNJ");
+  });
+  it("README and /go-live say 'Not audited' next to the mainnet plan", () => {
+    expect(r).toMatch(/Testnet only for now\. \*\*Not audited:\*\*/);
+    expect(r).toContain("then mainnet (a plan, not audited)");
+    const g = read("docs/GO-LIVE.md");
+    expect((g.match(/not audited/gi) ?? []).length).toBeGreaterThanOrEqual(3);
+    expect(g).toContain("**Not audited.**");
+    expect(g).toContain("One paid admission on mainnet at a tiny price (not audited)");
+    expect(read("lib/golive.generated.ts")).toContain("Not audited.");
+  });
+});
+
+describe("fees are stated as measured, not as 'small'", () => {
+  it("the register and prove pages give the first real run's fees", () => {
+    for (const f of ["app/register/page.tsx", "app/prove/page.tsx", "docs/REGISTER.md"]) {
+      const t = read(f);
+      expect(t, f).not.toMatch(/small testnet fee/i);
+      expect(t, f).toContain("22.80 and 17.94");
+    }
+    expect(read("docs/GO-LIVE.md")).not.toMatch(/small fee/i);
+  });
+});
