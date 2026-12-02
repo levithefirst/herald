@@ -32,7 +32,8 @@ A pass works like a ticket: 15 minutes or 50 requests, from the badge's register
 1. **The video** (under 3 minutes): <!-- VIDEO_URL -->_coming soon_<!-- /VIDEO_URL -->.
 2. **The front door:** [useherald.vercel.app](https://useherald.vercel.app/) opens on the live door, with the last real run of each visitor replaying and a live counter.
 3. **Run it yourself:** [useherald.vercel.app/door](https://useherald.vercel.app/door). Press **Run live test** for the whole paid path in one click (badge check, 402, a signed sponsored 7 CCD transfer, access), or the visitor buttons; no wallet needed. Only the Badged visitor pays.
-4. **From a terminal:** knock on the live door with a badge and no payment, and get the raw x402 `402`:
+4. **Proof on a real wallet:** on 2 Dec 2026 (9:34 PM WAT) the owner registered badge `JyP9WMomMnpViYS5wqbw4` from his own Concordium Browser Wallet at [/register](https://useherald.vercel.app/register), proved 18+ at [/prove](https://useherald.vercel.app/prove), and was ADMITTED live. Register: [45e8b450…](https://ccdexplorer.io/testnet/transaction/45e8b450829e6985025ba08eddee1d486d6f8e5c66a5a3041f27dbdc40b81252), card link: [c6af8b72…](https://ccdexplorer.io/testnet/transaction/c6af8b7228dfb3d297ae5a20ba96238bc3fa406d233e57c364c6210ebaecde60).
+5. **From a terminal:** knock on the live door with a badge and no payment, and get the raw x402 `402`:
 
 ```sh
 curl -si -H "X-Agent-Badge: JyP9YVUwEXJHHMVD1FZNJ" \
@@ -279,7 +280,7 @@ That's the kind of log the EU AI Act's record-keeping duties point at: who was l
 - Prices are in CCD. The EURR door only quotes until Concordium issues Herald testnet EURR.
 - Revocation takes up to 60 seconds to reach the door (badge check cache).
 - Done: [herald-door](https://www.npmjs.com/package/herald-door) 0.1.1 on npm, the MCP door, and the zero-knowledge proof that a real person, over 18, birthday never shown, stands behind each badge.
-- Next: a first outside publisher in log-only mode, a recorded Concordium Browser Wallet proof, a testnet stablecoin, then mainnet.
+- Next: a first outside publisher in log-only mode, a testnet stablecoin, then mainnet.
 
 ## Licence
 
