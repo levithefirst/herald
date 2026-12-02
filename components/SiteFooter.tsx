@@ -47,7 +47,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <div className="mt-14 flex flex-col gap-4 border-t border-rule pt-6 sm:flex-row sm:items-start sm:justify-between">
-          <p className="t-label text-text-muted">Concordium testnet. Built by levithefirst for the Concordium Trusted Agents Hackathon.</p>
+          <p className="t-label text-text-muted">Concordium testnet. Built by levithefirst.</p>
           <div className="t-label text-text-muted sm:text-right">
             {badge ? (
               <>
