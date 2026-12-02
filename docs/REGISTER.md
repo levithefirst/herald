@@ -10,6 +10,10 @@ Herald admits an agent when five things are true on Concordium testnet:
 
 The owner account is a normal Concordium account, so an Identity Provider already checked the person behind it. Herald asks for one zero-knowledge statement on top, so a real, accountable person stands behind the badge, and learns nothing else.
 
+## The easy way: from your browser
+
+Open [/register](/register), connect the Concordium Browser Wallet (testnet), name your agent and approve two transactions. Your wallet's account becomes the badge's owner, you pay the small testnet fee yourself, and Herald hosts the cards. Then you land on the prove page for your badge, where your own Concordium ID proof makes it pass. Herald never holds your keys. The steps below are the same flow by hand, for any stack.
+
 ## The short version (any stack)
 
 Every step below uses the hosted registry service `https://agent-registry-mcp.concordium.com/mcp`, which holds no keys. You sign with your own wallet.

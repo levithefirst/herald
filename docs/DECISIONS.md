@@ -389,3 +389,18 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     real agent, bring your own badge) and puts the live test on a 56px button docked under the thumb on phones.
     Seal red is now kept for REFUSED, the mark, the one primary button and focus rings; the old status greens and
     ambers map to ink. Rules, type scale and motion are in `docs/BRAND.md`, the copy edits in `docs/REDESIGN.md`.
+78. **/register, the owner check on /prove, and honest explorer links.** A visitor can now get a badge of their own
+    from the browser: `/register` connects the Concordium Browser Wallet (testnet only), and the wallet signs two
+    registry transactions from the visitor's own account, which pays the fee (register, then `setAgentURI` with the
+    card that names the badge). Herald signs nothing, holds no key and pays nothing here. The server only builds the
+    transactions with the registry's own builders, and refuses to hand one to the wallet unless it is a testnet call
+    to the registry, on the expected entrypoint, from the asking account, and unless the module schema reproduces the
+    builder's bytes exactly. Cards are stored as built (insert only, under a random id) and served byte for byte at
+    `/api/vcards/<owner>/<id>`, because the chain pins their SHA-256; a new version gets a new id, so a pinned card
+    can't be overwritten. Step 2 takes the owner from the registry, never from the browser. Nothing in the proof
+    check changed: `/api/id/attest` still requires the proof's credential to sit on the badge owner's account.
+    `/prove/<badge>` now compares the connected account with the owner before it asks the wallet for a proof, and if
+    they differ it says so and links to `/register` instead; that is a courtesy, the server check is the real one. A
+    bare `/prove` is a real page. In check evidence a 64-hex value is linked as a transaction only when its key says
+    it is one: the card hash is plain text and the proof's block links to `/block/` (CCDExplorer answers 200 for any
+    path, so I checked in a browser that `/transaction/<block hash>` says "Can't find the transaction").

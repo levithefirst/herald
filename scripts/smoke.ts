@@ -247,6 +247,71 @@ async function main() {
     assert(/tx [0-9a-f]{64}/.test(html) || html.includes("Pass bought in tx"), "Badged replay shows no payment hash");
     await p.close();
   });
+  await check("/door replay: only real transaction hashes link to /transaction/, a card hash never does, the proof block links to /block/", async () => {
+    const last = (await (await fetch(BASE + "/api/demo/last")).json()) as { last: { badged: { checks: { evidence?: Record<string, unknown> }[] } | null } };
+    const evidence = (last.last.badged?.checks ?? []).flatMap((c) => Object.entries(c.evidence ?? {}));
+    const hex = (v: unknown) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v);
+    const notTx = evidence.filter(([k, v]) => hex(v) && !["txHash", "boughtIn", "tx", "anchorTx"].includes(k) && k !== "blockHash").map(([, v]) => v as string);
+    const blocks = evidence.filter(([k, v]) => hex(v) && k === "blockHash").map(([, v]) => v as string);
+    const p = await phone.newPage();
+    await p.goto(BASE + "/door", { waitUntil: "networkidle" });
+    await p.getByLabel("Replay last run").check();
+    await p.getByRole("button", { name: /^Badged/ }).click();
+    await p.waitForTimeout(800);
+    const hrefs = await p.$$eval("a", (as) => as.map((a) => (a as HTMLAnchorElement).href));
+    for (const h of notTx) assert(!hrefs.some((x) => x.includes(`/transaction/${h}`)), `a card hash is linked as a transaction: ${h.slice(0, 10)}`);
+    for (const b of blocks) {
+      assert(!hrefs.some((x) => x.includes(`/transaction/${b}`)), "the proof block is linked as a transaction");
+      assert(hrefs.some((x) => x.includes(`/block/${b}`)), "the proof block has no /block/ link");
+    }
+    await p.close();
+  });
+  await check("/prove (no badge) is a real page that links to /register and the demo badge", async () => {
+    const r = await fetch(BASE + "/prove");
+    assert(r.status === 200, `/prove answered ${r.status}`);
+    const html = await r.text();
+    assert(html.includes('href="/register"'), "no link to /register");
+    assert(html.includes(`href="/prove/${BADGE}"`), "no link to the demo badge");
+  });
+  await check("/register renders its form, and the owner lookup names the demo badge's owner", async () => {
+    const p = await phone.newPage();
+    await p.goto(BASE + "/register", { waitUntil: "networkidle" });
+    await p.getByLabel("Name your agent").waitFor({ timeout: 5000 });
+    await p.getByRole("button", { name: /Connect wallet and register/ }).waitFor({ timeout: 5000 });
+    await p.close();
+    const o = await getJson(`/api/id/owner/${BADGE}`);
+    assert(o.status === 200 && typeof o.body.owner === "string" && /^[2-4][1-9A-HJ-NP-Za-km-z]{49}$/.test(o.body.owner), `owner lookup gave ${JSON.stringify(o.body).slice(0, 120)}`);
+  });
+  await check("/prove/<badge> with a different wallet account says so and never opens the proof request", async () => {
+    const p = await phone.newPage();
+    await p.addInitScript(`window.__calls = []; window.concordium = { connect: async () => (window.__calls.push("connect"), "3whdieGHx43KKRwQYbC5pAUdmWZ61B7yreNRU9i36MtdCvajR8"), getMostRecentlySelectedAccount: async () => "3whdieGHx43KKRwQYbC5pAUdmWZ61B7yreNRU9i36MtdCvajR8", requestVerifiablePresentation: async () => { window.__calls.push("popup"); throw new Error("User rejected"); } };`);
+    await p.goto(BASE + `/prove/${BADGE}`, { waitUntil: "networkidle" });
+    await p.getByRole("button", { name: /Prove with Concordium Browser Wallet/ }).click();
+    await p.getByTestId("owner-mismatch").waitFor({ timeout: 30000 });
+    assert((await p.getByTestId("owner-mismatch").getByRole("link").getAttribute("href")) === "/register", "mismatch message doesn't link to /register");
+    const calls = await p.evaluate(() => (window as unknown as { __calls: string[] }).__calls);
+    assert(!calls.includes("popup"), "the proof request was opened for the wrong account");
+    await p.close();
+  });
+  await check("agent cards of /register: unknown ids 404" + (LIVE ? "; a prepared card is served byte for byte and hashes to what the wallet would pin" : ""), async () => {
+    const miss = await fetch(`${BASE}/api/vcards/4o35tLLKAKios7Cvxh5NDw9QDq8Qi6YVNHsxLsnqwLBCBy2iNn/ffffffffffffffff`);
+    assert(miss.status === 404, `unknown card answered ${miss.status}`);
+    if (!LIVE) return;
+    // Live only: the real registry service and the real chain node are needed to prepare a registration. Nothing is signed or sent.
+    const owner = "4o35tLLKAKios7Cvxh5NDw9QDq8Qi6YVNHsxLsnqwLBCBy2iNn";
+    const r = await fetch(`${BASE}/api/register/prepare`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ owner, name: "Smoke test" }) });
+    const j = (await r.json()) as { step?: string; card?: { url: string; sha256: string }; tx?: { receiveName: string; contract: { index: number; subindex: number }; parameters: { agent_uri?: { Some?: string[] } }; schema: string }; message?: string };
+    assert(r.status === 200 && j.step === "register" && j.card && j.tx, `prepare answered ${r.status}: ${j.message ?? JSON.stringify(j).slice(0, 160)}`);
+    assert(j.tx.receiveName === "CIS-8004.register" && j.tx.contract.index === 12802 && j.tx.contract.subindex === 0, "not a register call to <12802,0>");
+    assert(j.tx.schema.length > 100, "no module schema for the wallet");
+    assert(j.tx.parameters.agent_uri?.Some?.[0] === j.card.url, "the transaction doesn't point at the prepared card");
+    const card = await fetch(j.card.url);
+    const bytes = Buffer.from(await card.arrayBuffer());
+    const { createHash } = await import("node:crypto");
+    assert(card.status === 200 && createHash("sha256").update(bytes).digest("hex") === j.card.sha256, "the served card doesn't hash to the pinned value");
+    const st = await getJson(`/api/register/status?owner=${owner}`);
+    assert(st.status === 200 && ["none", "registered", "ready"].includes(String(st.body.stage)), `status gave ${JSON.stringify(st.body)}`);
+  });
   await check("/door: the one-click live test is there, says what it pays, and answers when pressed", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/door", { waitUntil: "networkidle" });
