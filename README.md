@@ -4,13 +4,13 @@
 
 **Herald is the doorman for AI agents. It checks that a real person, over 18, birthday never shown, stands behind the agent at your door, then lets it pay, without ever showing you who that person is.**
 
-Stop guessing which AI crawlers to block. Let the accountable ones pay you per page, and leave everyone else on your free tier.
+**The video** (under 3 minutes): <!-- VIDEO_URL -->_coming soon_<!-- /VIDEO_URL -->.
 
-Built on Concordium testnet for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon). Testnet only for now.
+**Run the paid path now, no wallet:** [useherald.vercel.app/door](https://useherald.vercel.app/door). Press **Run live test** for the whole paid path in one click (badge check, 402, a signed sponsored 7 CCD transfer, access), or the visitor buttons; no wallet needed. Only the Badged visitor pays. Testnet only for now.
 
 ## Check it in 2 minutes
 
-Everything here works logged out, except the wallet rows. Base URL: `https://useherald.vercel.app`.
+No wallet needed for this table. Base URL: `https://useherald.vercel.app`.
 
 | Claim | Link | Expected result |
 |---|---|---|
@@ -22,18 +22,26 @@ Everything here works logged out, except the wallet rows. Base URL: `https://use
 | A copied badge is stopped | [/door](https://useherald.vercel.app/door), tap **Stolen badge** | REFUSED, at "paid from the badge's own wallet: no". |
 | A revoked badge is refused | [/door](https://useherald.vercel.app/door), tap **Revoked** | REFUSED, at "badge not revoked: no". |
 | Every decision leaves a receipt | [/receipts](https://useherald.vercel.app/receipts) | A newest-first list with no personal data in it. |
-| You can register a badge of your own | [/register](https://useherald.vercel.app/register) | With the Concordium Browser Wallet on testnet: connect, sign two transactions (you pay the fee), then land on `/prove/<your badge>`. |
-| Only the owner can prove it | [/prove](https://useherald.vercel.app/prove) and [/prove/JyP9YVUwEXJHHMVD1FZNJ](https://useherald.vercel.app/prove/JyP9YVUwEXJHHMVD1FZNJ) | `/prove` explains the proof. On the badge page, a wallet account that isn't the owner is told whose badge it is, and the proof request never opens. |
+| How the proof works, in plain words | [/prove](https://useherald.vercel.app/prove) | A page that explains the proof and links to `/register` and the demo badge. Nothing to install. |
 
 A pass works like a ticket: 15 minutes or 50 requests, from the badge's registered wallet. The links to check the chain itself are in [docs/JUDGING.md](docs/JUDGING.md).
 
+**With the Concordium Browser Wallet** (testnet, with a little testnet CCD for fees):
+
+| Claim | Link | Expected result |
+|---|---|---|
+| You can register a badge of your own | [/register](https://useherald.vercel.app/register) | With the Concordium Browser Wallet on testnet: connect, sign two transactions (you pay the fee), then land on `/prove/<your badge>`. |
+| Only the owner can prove it | [/prove](https://useherald.vercel.app/prove) and [/prove/JyP9YVUwEXJHHMVD1FZNJ](https://useherald.vercel.app/prove/JyP9YVUwEXJHHMVD1FZNJ) | `/prove` explains the proof. On the badge page, a wallet account that isn't the owner is told whose badge it is, and the proof request never opens. |
+
+Stop guessing which AI crawlers to block. Let the accountable ones pay you per page, and leave everyone else on your free tier.
+
+Built on Concordium testnet for the [Concordium Trusted Agents Hackathon](https://www.encodeclub.com/programmes/concordium-trusted-agents-hackathon). Testnet only for now.
+
 ## See it
 
-1. **The video** (under 3 minutes): <!-- VIDEO_URL -->_coming soon_<!-- /VIDEO_URL -->.
-2. **The front door:** [useherald.vercel.app](https://useherald.vercel.app/) opens on the live door, with the last real run of each visitor replaying and a live counter.
-3. **Run it yourself:** [useherald.vercel.app/door](https://useherald.vercel.app/door). Press **Run live test** for the whole paid path in one click (badge check, 402, a signed sponsored 7 CCD transfer, access), or the visitor buttons; no wallet needed. Only the Badged visitor pays.
-4. **Proof on a real wallet:** on 2 Dec 2026 (9:34 PM WAT) the owner registered badge `JyP9WMomMnpViYS5wqbw4` from his own Concordium Browser Wallet at [/register](https://useherald.vercel.app/register), proved 18+ at [/prove](https://useherald.vercel.app/prove), and was ADMITTED live. Register: [45e8b450…](https://ccdexplorer.io/testnet/transaction/45e8b450829e6985025ba08eddee1d486d6f8e5c66a5a3041f27dbdc40b81252), card link: [c6af8b72…](https://ccdexplorer.io/testnet/transaction/c6af8b7228dfb3d297ae5a20ba96238bc3fa406d233e57c364c6210ebaecde60).
-5. **From a terminal:** knock on the live door with a badge and no payment, and get the raw x402 `402`:
+1. **The front door:** [useherald.vercel.app](https://useherald.vercel.app/) opens on the live door, with the last real run of each visitor replaying and a live counter.
+2. **Proof on a real wallet:** on 2 Dec 2026 (9:34 PM WAT) the owner registered badge `JyP9WMomMnpViYS5wqbw4` from his own Concordium Browser Wallet at [/register](https://useherald.vercel.app/register), proved at [/prove](https://useherald.vercel.app/prove) that a real person, over 18, birthday never shown, stands behind it, and was ADMITTED live. Register: [45e8b450…](https://ccdexplorer.io/testnet/transaction/45e8b450829e6985025ba08eddee1d486d6f8e5c66a5a3041f27dbdc40b81252), card link: [c6af8b72…](https://ccdexplorer.io/testnet/transaction/c6af8b7228dfb3d297ae5a20ba96238bc3fa406d233e57c364c6210ebaecde60).
+3. **From a terminal:** knock on the live door with a badge and no payment, and get the raw x402 `402`:
 
 ```sh
 curl -si -H "X-Agent-Badge: JyP9YVUwEXJHHMVD1FZNJ" \
@@ -276,11 +284,11 @@ That's the kind of log the EU AI Act's record-keeping duties point at: who was l
 
 ## Limits and what's next
 
-- Testnet only. The mainnet profile is written in `lib/network.ts` behind a flag that stays off; the plan is in [`docs/GO-LIVE.md`](docs/GO-LIVE.md).
+- Testnet only for now. **Not audited:** no outside security review of the code or the payment path has been done. The mainnet profile is written in `lib/network.ts` behind a flag that stays off; the plan is in [`docs/GO-LIVE.md`](docs/GO-LIVE.md).
 - Prices are in CCD. The EURR door only quotes until Concordium issues Herald testnet EURR.
 - Revocation takes up to 60 seconds to reach the door (badge check cache).
 - Done: [herald-door](https://www.npmjs.com/package/herald-door) 0.1.1 on npm, the MCP door, and the zero-knowledge proof that a real person, over 18, birthday never shown, stands behind each badge.
-- Next: a first outside publisher in log-only mode, a testnet stablecoin, then mainnet.
+- Next: a first outside publisher in log-only mode, a testnet stablecoin, then mainnet (a plan, not audited).
 
 ## Licence
 
