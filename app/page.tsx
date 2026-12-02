@@ -78,12 +78,12 @@ const NEVER = ["Name", "Documents", "Birthday", "Country"];
 const STEP_WORD: Record<string, string> = { pass: "pass", fail: "fail", skip: "skip" };
 
 export default async function Home() {
-  const { last, stats, paid: paidCount } = await frontDoorData();
+  const { last, stats, paid } = await frontDoorData();
   const badged = last?.badged ?? null;
   // The hero shows a real paid run: the live door's last badged run when it settled its own payment, else the pinned copy of receipt e3858eba.
-  const paid: Receipt = badged && badged.txHash && badged.checks?.some((c) => c.id === "settle" && c.status === "pass") ? (badged as Receipt) : PINNED_PAID_RUN;
+  const paidRun: Receipt = badged && badged.txHash && badged.checks?.some((c) => c.id === "settle" && c.status === "pass") ? (badged as Receipt) : PINNED_PAID_RUN;
   const steps = badged?.checks ?? [];
-  const settle = paid.checks.find((c) => c.id === "settle");
+  const settle = paidRun.checks.find((c) => c.id === "settle");
   const feeCcd = Number((settle?.evidence as Record<string, unknown> | undefined)?.sponsorFeeMicroCcd ?? 0) / 1e6;
   const heraldBadge = process.env.HERALD_BADGE || null;
   const repo = process.env.NEXT_PUBLIC_REPO_URL || null;
@@ -123,7 +123,7 @@ export default async function Home() {
                   Check a badge
                 </a>
               </div>
-              <PaidCount n={paidCount} className="paidcount mt-10 flex" />
+              <PaidCount n={paid} className="paidcount mt-10 flex" />
               <dl className="hero-facts">
                 <div>
                   <dt className="t-label">Pass</dt>
@@ -140,7 +140,7 @@ export default async function Home() {
               </dl>
             </div>
             <div className="hero-art">
-              <AdmissionPlate run={paid} />
+              <AdmissionPlate run={paidRun} />
             </div>
           </div>
         </section>
@@ -171,7 +171,7 @@ export default async function Home() {
               </div>
               <p className="t-body text-text-muted lg:col-span-5">Every line below is from a real paid run on testnet. The free check stops at step 7. The paid door runs all eleven.</p>
             </div>
-            <CheckRail checks={paid.checks} />
+            <CheckRail checks={paidRun.checks} />
 
             <ol className="moves">
               {MODULES.map((m) => (
@@ -252,7 +252,7 @@ export default async function Home() {
               <div className="lg:col-span-5">
                 <p className="t-label text-text-muted">Where the 7 CCD went</p>
                 <div className="mt-4">
-                  <PaidFlow feeCcd={feeCcd || 5.08} href={paid.explorerUrl} />
+                  <PaidFlow feeCcd={feeCcd || 5.08} href={paidRun.explorerUrl} />
                 </div>
               </div>
             </div>
@@ -426,6 +426,7 @@ export default async function Home() {
               </Link>
               <span className="t-body text-text-muted">Agents pay from their own wallets. Agents with no badge keep the free tier. Herald earns nothing today.</span>
             </div>
+            <PaidCount n={paid} className="paidcount mt-12 flex" />
           </div>
         </section>
       </main>
