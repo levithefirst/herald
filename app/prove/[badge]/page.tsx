@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ExplorerLink } from "@/components/Explorer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -12,17 +13,20 @@ export default async function Prove({ params }: { params: Promise<{ badge: strin
   return (
     <div className="min-h-dvh bg-bg text-text">
       <SiteHeader />
-      <main id="main" className="mx-auto max-w-3xl px-4 pt-12 pb-16 sm:px-6">
-        <p className="eyebrow mb-4"><b>●</b> Concordium ID</p>
-        <h1 className="font-serif text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.02em]">Prove it</h1>
-        <p className="mt-2 text-text-2">
+      <main id="main" className="wrap pt-12 pb-24 lg:pt-20">
+        <p className="t-label text-text-muted">Concordium ID</p>
+        <h1 className="t-display mt-4">Prove it</h1>
+        <p className="t-body mt-6 text-text-muted">
           You prove, with your Concordium ID, that a real, accountable person stands behind this badge. It&apos;s a zero-knowledge proof: nothing personal is shown to Herald or anyone else.
         </p>
-        <p className="mt-1 text-text-2">The proof is good for 30 days, and Herald re-checks it against the chain on every paid visit.</p>
-        <p className="mt-4 break-all font-mono text-sm">
+        <p className="mt-3 max-w-[60ch] text-base text-text-muted">The proof is good for 30 days, and Herald re-checks it against the chain on every paid visit. Only the badge&apos;s owner account can prove it.</p>
+        <p className="t-mono mt-6 break-all">
           Badge: {b} <ExplorerLink value={b} />
         </p>
         <ProveClient badge={b} />
+        <p className="mt-10 text-base text-text-muted">
+          Not your badge? <Link href="/register">Register one for your own account</Link>, or read <Link href="/prove">how the proof works</Link>.
+        </p>
       </main>
       <SiteFooter />
     </div>
