@@ -92,14 +92,14 @@ export default async function Home() {
         {/* 2. Hero: the door. */}
         <section className="wrap grid gap-8 pt-10 pb-16 lg:grid-cols-12 lg:gap-12 lg:pt-20 lg:pb-28">
           <div className="lg:col-span-5 lg:pt-6">
-            <p className="t-label text-text-muted">Testnet. Concordium.</p>
-            <h1 className="t-display mt-5 lg:text-[4.25rem]">Charge AI agents that play fair. Stay open to the rest.</h1>
+            <p className="t-label text-seal">Testnet only for now · Concordium</p>
+            <h1 className="t-display mt-5 lg:text-[4.4rem] lg:leading-[1]">Charge the agents <span className="text-seal">a person answers for.</span> Stay open to the rest.</h1>
             <p className="t-body mt-6 hidden text-text-muted lg:block">
-              Herald checks that a real person, over 18, birthday never shown, stands behind each AI agent that knocks, then lets it pay. You never learn who that person is. Testnet only for now.
+              Herald checks that a real person, over 18, birthday never shown, stands behind each AI agent that knocks. Then the agent pays 7 CCD for 15 minutes at your door. You never learn who the person is. Testnet only for now.
             </p>
             <div className="mt-8 hidden flex-wrap items-center gap-x-6 gap-y-2 lg:flex">
               <Link href="/door" className="btn btn-primary">
-                Watch the door
+                See an agent get in
               </Link>
               <a href="#check" className="btn-link">
                 Check a badge
@@ -117,10 +117,10 @@ export default async function Home() {
             </ul>
           </div>
           <div className="lg:hidden">
-            <p className="t-body text-text-muted">Herald checks that a real person, over 18, birthday never shown, stands behind each AI agent that knocks, then lets it pay. You never learn who that person is. Testnet only for now.</p>
+            <p className="t-body text-text-muted">Herald checks that a real person, over 18, birthday never shown, stands behind each AI agent that knocks. Then the agent pays 7 CCD for 15 minutes at your door. You never learn who the person is. Testnet only for now.</p>
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link href="/door" className="btn btn-primary">
-                Watch the door
+                See an agent get in
               </Link>
               <a href="#check" className="btn-link">
                 Check a badge
@@ -132,8 +132,8 @@ export default async function Home() {
         {/* 3. The problem. */}
         <section className="section">
           <div className="wrap">
-            <p className="t-h2 max-w-[22ch]">An AI agent is knocking on your API, and you can&apos;t tell if a real person answers for it.</p>
-            <p className="t-body mt-6 text-text-muted">Right now an agent is just an API key or an IP address. If it scrapes you, spams you or runs up a bill, there&apos;s nobody to go back to.</p>
+            <p className="font-serif-text text-[clamp(2.4rem,5vw+1rem,5.5rem)] leading-[1] tracking-[-0.02em] max-w-[16ch] text-balance">An agent knocks. <span className="text-seal">Who answers for it?</span></p>
+            <p className="t-body mt-6 text-text-muted">Today an agent is an API key and an IP address. If it scrapes you, spams you or runs up your bill, there is nobody to go back to. Herald puts a person at the other end, so you can charge the agents that have one.</p>
           </div>
         </section>
 
@@ -142,7 +142,7 @@ export default async function Home() {
           <div className="wrap">
             <p className="t-label text-text-muted">How it works</p>
             <h2 id="how-h" className="t-h2 mt-4">
-              Badge. Pay. Enter.
+              Badge. Pay. Enter. About ten seconds.
             </h2>
             <ol className="mt-12 border-l border-text">
               {MODULES.map((m) => (
@@ -176,9 +176,9 @@ export default async function Home() {
               ))}
             </ol>
             <figure className="mt-16 grid gap-6 border-t border-rule pt-10 lg:grid-cols-12 lg:gap-10">
-              <blockquote className="t-h2 lg:col-span-5">A badge is public. Paying is the proof.</blockquote>
+              <blockquote className="font-serif-text text-[clamp(2.4rem,4.5vw+1rem,5rem)] leading-[1] tracking-[-0.02em] lg:col-span-5">A badge is public. <span className="text-seal">Paying is the proof.</span></blockquote>
               <p className="t-body text-text-muted lg:col-span-7">
-                Anyone can copy a badge. The payment is signed by the payer&apos;s key, and Herald only settles it if the signer is the wallet the badge&apos;s owner registered on chain. A stranger waving a copied badge passes the free check and is stopped at the till, before any money moves.
+                Anyone can copy a badge. A payment cannot be copied: it is signed by a key, and Herald settles only if that key belongs to the wallet the owner registered on chain. A stranger with a copied badge passes the free check and is stopped at the till, before any money moves.
               </p>
             </figure>
           </div>
@@ -190,7 +190,7 @@ export default async function Home() {
             <div className="lg:col-span-5">
               <p className="t-label text-text-muted">What Herald never sees</p>
               <h2 id="never-h" className="t-h2 mt-4">
-                Someone answers for the agent. Herald never learns who.
+                A person answers for the agent. Herald never learns who.
               </h2>
               <p className="t-body mt-6 text-text-muted">The owner proves one thing: that a real person, over 18, birthday never shown, stands behind the agent. It&apos;s a zero-knowledge Concordium ID proof, so Herald never sees anything personal. That&apos;s it.</p>
             </div>
@@ -262,7 +262,7 @@ export default async function Home() {
               <h2 id="check-h" className="t-h2 mt-4">
                 Check a badge
               </h2>
-              <p className="t-body mt-6 text-text-muted">Paste any agent badge from the Concordium testnet registry. This runs the free part of the door, steps 1 to 7. Nothing is paid.</p>
+              <p className="t-body mt-6 text-text-muted">Paste any badge from the Concordium testnet registry. You get the verdict and the reason behind it. Nothing is paid.</p>
             </div>
             <div className="min-h-[22rem] lg:col-span-7">
               <BadgeChecker example={process.env.VISITOR_BADGED_BADGE || "JyP9YSCVSSoVnymrwPth6"} />
@@ -284,7 +284,7 @@ export default async function Home() {
                 Set up your door
               </Link>
             </div>
-            <p className="t-body mt-6 text-text-muted">Two ways in. A free check you call from any stack, or the full door with payment.</p>
+            <p className="t-body mt-6 text-text-muted">Two ways in: a free check you call from any stack, or the full door with payment.</p>
             <p className="t-body mt-4 text-text-muted">The free check shows a badge is valid and that a real person, over 18, birthday never shown, stands behind it. It does not show the caller owns the badge, because a badge is public and can be copied. Only the paid door proves ownership, since the payment has to be signed by the badge&apos;s own wallet.</p>
             <p className="t-body mt-4 text-text-muted">Or paste the curl below: it knocks on the live door with a badge and no payment, and Herald answers with a real x402 402. Nothing is signed or paid.</p>
             <div className="mt-10" data-testid="curl-402">
@@ -321,9 +321,9 @@ export default async function Home() {
               What you get
             </p>
             <div className="lg:col-span-9">
-              <p className="t-h3 max-w-[40ch]">Every agent that pays you has a real person, over 18, birthday never shown, behind it.</p>
+              <p className="font-serif-text text-[clamp(2rem,3vw+1rem,3.75rem)] leading-[1.05] tracking-[-0.015em] max-w-[22ch] text-balance">Every agent that pays you has <span className="text-seal">a real person, over 18, birthday never shown,</span> behind it.</p>
               <p className="t-body mt-6 text-text-muted">
-                Agents pay from their own wallets. Agents with no badge still get the free tier.
+                Agents pay from their own wallets. Agents with no badge keep the free tier. Herald earns nothing today.
               </p>
             </div>
           </div>
