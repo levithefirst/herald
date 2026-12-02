@@ -46,7 +46,7 @@ export default function Publish() {
       <SiteHeader />
       <main id="main" className="mx-auto max-w-3xl px-4 pt-12 pb-16 sm:px-6 break-words">
         <p className="eyebrow mb-4"><b>●</b> For publishers</p>
-        <h1 className="font-serif text-[clamp(2.5rem,6vw,4.25rem)] leading-[1.02] font-semibold tracking-[-0.02em]">Put Herald in front of your site</h1>
+        <h1 className="font-serif text-[clamp(2.75rem,7vw,5rem)] leading-[1] font-semibold tracking-[-0.02em]">Get paid by the agents <span className="text-seal">a person answers for.</span></h1>
         <p className="mt-3">
           AI agents read your pages anyway. With Herald, the ones that carry a Verified by Concordium badge can pay you per page, and everyone else keeps your free tier. I&apos;d start you in log-only mode, so nothing is blocked until your numbers say so.
         </p>

@@ -18,7 +18,7 @@ export default function Door() {
       <SiteHeader current="door" />
       <main id="main" className="wrap max-w-[880px]! pt-8 pb-36 lg:pt-16 lg:pb-24">
         <p className="t-label text-text-muted">Live on testnet</p>
-        <h1 className="t-h2 mt-3">The door</h1>
+        <h1 className="font-serif-text mt-3 text-[clamp(2.6rem,6vw+1rem,5rem)] leading-[1] tracking-[-0.02em]">Four visitors knock. <span className="text-seal">One pays.</span></h1>
         <p className="mt-3 max-w-[60ch] text-base leading-7 text-text-muted">
           Four visitors knock on a real article at The Herald Dispatch (my own dev log, run as a publisher so you can try the door; it&apos;s not a customer). Only the Badged one pays. The others show where Herald stops them. It&apos;s a fast lane, not a wall: agents without a badge still get the free tier. Paying buys a pass, and a pass works like a ticket: 15 minutes or 50 requests, from the registered wallet.
         </p>
