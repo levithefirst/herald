@@ -40,7 +40,7 @@ export function SiteHeader({ current }: { dark?: boolean; current?: "door" | "ho
           </Link>
         </nav>
         <div className="flex items-center gap-2 lg:hidden">
-          <Link href={cta.href} className={`${ctaClass} px-4`}>
+          <Link href={cta.href} className={`${ctaClass} px-4 whitespace-nowrap text-[0.9375rem]`}>
             {cta.label}
           </Link>
           <details className="sheet">

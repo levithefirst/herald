@@ -95,3 +95,12 @@ Check lines arrive 180ms each, a 6px slide, 220ms apart. The verdict fades in ov
 
 - **Polar** (polar.sh, looked at live): a dark, left-aligned hero with a small, quiet headline and a second line in grey; the product's own UI right under the hero instead of an illustration; numbered modules (01 Usage Billing, 02 Charge, 03 Understand and so on), one of them with a terminal panel of real CLI commands; a big link footer. Herald takes the numbered modules with real terminal output and the "show the product right away" hero. It doesn't take the pill buttons (Herald stays square), the testimonials or the pricing table.
 - **Cognesense**: a large, tightly tracked display headline (about 80px at 1440 and 45px at 412), 18px body, uppercase mono navigation, square outlined buttons and a large footer. Herald takes the mono labels, the square buttons and the scale contrast between a big serif headline and small mono labels. It doesn't take the photo background, Inter or the cookie banner.
+
+## Redesign 4: the hall, the ledger, the seal (2 Dec 2026)
+
+Same tokens, same type. What changes (see `docs/ART-DIRECTION.md`):
+
+- **Depth.** Paper surfaces lift in three steps (`--paper-1/2/3`): a hairline, a card, a plate. In the hall the shadows turn into 1px light rims. Corners stay 0 to 2px. No glows, no glass.
+- **Artefacts, not paragraphs.** Each section carries one real object drawn from stored data: the receipt slip (perforated edge), the tx card, the eleven-step rail, the redacted ID papers, the chain tickets, the money table.
+- **The wax seal** may stamp ADMITTED on the hero slip, the one place it is embossed (radial shading). Seal red otherwise keeps redesign 3's budget plus folio numerals.
+- **Motion.** One set piece per page: the admission on `/` (door, light, slip lines, seal, tx card; plays once, about 3.4s) and the doorway light on `/door`. Reduced motion shows the finished scene. Transform and opacity only.

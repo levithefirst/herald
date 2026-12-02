@@ -67,7 +67,7 @@ export function VerdictStage({
         </p>
         <p className="verdict-word is-pending" data-on={pending} aria-hidden={!pending}>
           <span className="sr-only">{running ? "Checking" : "No verdict yet"}</span>
-          <span aria-hidden="true">{running ? "…" : " "}</span>
+          <span aria-hidden="true">{running ? "…" : "Waiting"}</span>
         </p>
       </div>
 

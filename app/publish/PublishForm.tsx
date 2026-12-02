@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { publisherEntryFromForm } from "@/lib/publisherschema";
 
-const field = "mt-1 block w-full min-w-0 rounded-md border border-border bg-surface px-3 py-2 font-mono text-sm text-text";
+const field = "mt-1 block min-h-12 w-full min-w-0 border border-border bg-bg px-3 py-2 font-mono text-sm text-text transition-colors focus:border-text";
 
 /** Browser-only: builds the HERALD_PUBLISHERS entry with the same schema the server checks. Nothing is submitted. */
 export function PublishForm() {
@@ -11,7 +11,7 @@ export function PublishForm() {
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <form
-      className="mt-4 flex flex-col gap-3"
+      className="mt-6 flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         setOut(publisherEntryFromForm({ ...f, mode: "log-only" }));
@@ -37,7 +37,7 @@ export function PublishForm() {
         Price per pass, in testnet CCD
         <input className={field} value={f.priceCcd} onChange={set("priceCcd")} inputMode="decimal" />
       </label>
-      <button type="submit" className="btn btn-primary btn-press self-start">
+      <button type="submit" className="btn btn-primary self-start">
         Make my entry
       </button>
       {out && !out.ok ? (

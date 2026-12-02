@@ -58,12 +58,24 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
   return (
     <>
       <SiteHeader />
-      <main id="main" className="wrap pt-12 pb-24 lg:pt-20">
-        <p className="t-label text-text-muted">The ledger</p>
-        <h1 className="t-display mt-4">Receipts</h1>
-        <p className="t-body mt-6 text-text-muted">
-          Every time Herald lets an agent in or turns a badged one away, it writes a receipt. Requests with no badge at all are counted, not logged one by one. No IP addresses, no owner accounts, nothing about the person. Newest first, {PAGE} to a page.
-        </p>
+      <main id="main">
+        <section className="hero">
+          <div className="wrap grid gap-8 pt-10 pb-14 lg:grid-cols-12 lg:gap-8 lg:pt-20 lg:pb-20 lg:items-end">
+            <div className="lg:col-span-7">
+              <p className="t-label hero-kicker">
+                <span className="kick-dot" aria-hidden="true" />
+                The ledger · Testnet only for now
+              </p>
+              <h1 className="t-mega mt-6">Receipts</h1>
+            </div>
+            <div className="lg:col-span-5">
+              <p className="t-body text-text-muted">
+                Every time Herald lets an agent in or turns a badged one away, it writes a receipt. Requests with no badge at all are counted, not logged one by one. No IP addresses, no owner accounts, nothing about the person. Newest first, {PAGE} to a page.
+              </p>
+            </div>
+          </div>
+        </section>
+        <div className="wrap pb-24">
         {!store.persisted ? (
           <p className="mt-6 border border-text px-3 py-2 text-base">Not persisted: this deployment keeps receipts in memory, so they reset when the server restarts.</p>
         ) : null}
@@ -99,6 +111,7 @@ export default async function Receipts({ searchParams }: { searchParams: Promise
             </nav>
           </>
         ) : null}
+        </div>
       </main>
       <SiteFooter />
     </>
