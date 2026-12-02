@@ -15,8 +15,8 @@ export const BANNED = [
   "empower",
 ];
 
-// MASTER_PROMPT.md lists the banned words itself; BRAND.md is copied verbatim.
-const SKIP = new Set(["docs/MASTER_PROMPT.md"]);
+// BRAND.md is copied verbatim. (The private prompts that list the banned words live outside the repo.)
+const SKIP = new Set<string>();
 
 export function findBanned(text: string): string[] {
   const lower = text.toLowerCase();
@@ -28,10 +28,10 @@ export function findBanned(text: string): string[] {
 
 /**
  * Stale claims that were true once and must not come back. herald-door 0.1.0 is on npm since 27 Nov 2026.
- * Checked in every tracked text file except the historical prompts (docs/FIX_PROMPT*.md) and this lint itself.
+ * Checked in every tracked text file except this lint itself.
  */
 export const STALE = ["not on npm"];
-const STALE_SKIP = (f: string) => /^docs\/FIX_PROMPT[^/]*\.md$/.test(f) || f === "scripts/lint-copy.ts" || f === "test/lint-copy.test.ts" || f.startsWith("lib/") && f.endsWith(".generated.ts");
+const STALE_SKIP = (f: string) => f === "scripts/lint-copy.ts" || f === "test/lint-copy.test.ts" || f.startsWith("lib/") && f.endsWith(".generated.ts");
 
 export function findStale(text: string): string[] {
   const lower = text.toLowerCase();

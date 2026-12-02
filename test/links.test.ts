@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
  * HANDOFF, evidence, REGISTER, the fix prompts, recorded fixtures, and the versioned card files (immutable hashed bytes,
  * including the revoked agent's card, whose on-chain agent_uri can't be updated).
  */
-const ALLOWED = [/^docs\/HANDOFF\.md$/, /^docs\/evidence\//, /^docs\/REGISTER\.md$/, /^docs\/FIX_PROMPT.*\.md$/, /^docs\/MASTER_PROMPT\.md$/, /^test\/fixtures\//, /^public\/cards\//, /^test\/links\.test\.ts$/];
+const ALLOWED = [/^docs\/HANDOFF\.md$/, /^docs\/evidence\//, /^docs\/REGISTER\.md$/, /^test\/fixtures\//, /^public\/cards\//, /^test\/links\.test\.ts$/];
 
 describe("no stale preview links", () => {
   it("herald-git-/git-ccr appear only in the allowed history files", () => {

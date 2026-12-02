@@ -86,7 +86,7 @@ Accounts were created headlessly (test Identity Provider form + credential deplo
 
 ## Grok Bot prep for FIX_PROMPT, Thu 26 Nov 2026, 4:30 PM WAT
 
-- Headless Concordium ID proof works: a VerifiablePresentationV1 account proof "dob ≤ today − 18y" was generated on the box for the Badged visitor's account (recipe in `docs/FIX_PROMPT.md`). Verification needs gRPC, so it runs on Vercel.
+- Headless Concordium ID proof works: a VerifiablePresentationV1 account proof "dob ≤ today − 18y" was generated on the box for the Badged visitor's account (recipe in the private FIX_PROMPT, now outside the repo). Verification needs gRPC, so it runs on Vercel.
 - Two new accounts and a throwaway Ethereum key created and funded (table above). Keys stay in `/workspace/herald-secrets`.
 - 20 badge-less refusals from Tester's flood removed from `herald_receipts` (backup of the public rows kept on the box). Paid admissions and one row per demo visitor kept.
 - Stable URL: `https://useherald.vercel.app`, a project domain assigned to branch `ccr-fa6a4ebd-3qac2c` (serves the branch preview, no production deploy). Cards are not re-pinned yet; that happens after the FIX_PROMPT work (FIX_PROMPT HANDOFF step 8).
@@ -113,7 +113,7 @@ The pinned cards live at the branch preview alias `herald-git-ccr-fa6a4ebd-3qac2
 ## Waiting on levithefirst
 
 1. Approve one public exception: the Vercel preview that hosts `/.well-known/agent-card.json` and `/cards/*` needs Deployment Protection off (or a public alias) so the registry can fetch and hash the cards. Nothing else goes public.
-2. Review the copy in `docs/ENCODE-COPY.md` and `docs/X-POST.md` (both first person, both drafts).
+2. Review the copy in `docs/ENCODE-COPY.md` (first person, a draft; the X post draft is now outside the repo).
 3. The demo video link: in `README.md`, replace the text between `<!-- VIDEO_URL -->` and `<!-- /VIDEO_URL -->` with the link (one line, nothing else changes).
 4. `packages/door/package.json` now has `repository`, `homepage` and `bugs`. They ship only with the next npm version you approve; 0.1.0 on npm stays as it is.
 
@@ -156,7 +156,7 @@ Herald as an MCP tool, CIS-8 linked Ethereum key, ZK "18+" gate. The core loop (
 
 ## Round 2 (Thu 26 Nov 2026, 9:20 PM WAT)
 
-Audits: Sensei 32/40, Promptah panel 0/6 for top 3, Tester 77/100. Claude Code prompt: `docs/FIX_PROMPT_R2.md`. Grok Bot prep: a legacy web3-id presentation (browser-wallet format) generated headless, saved as the public fixture `test/fixtures/legacy-vp-visitor-badged.json` (fixed test challenge, birthday not revealed); a local Ollama model (`qwen2.5:3b`, OpenAI-compatible API on 127.0.0.1:11434, box only) for a LIVE CLI agent run with no card; tool calling checked. Start it with `OLLAMA_HOST=127.0.0.1:11434 nohup ~/.local/ollama/bin/ollama serve > ~/.local/ollama/serve.log 2>&1 &` if it isn't running (the Ollama registry download is blocked on this box; the model was built from the Hugging Face GGUF in `~/.local/ollama/models`).
+Audits: Sensei 32/40, Promptah panel 0/6 for top 3, Tester 77/100. Claude Code prompt: the private FIX_PROMPT_R2 (outside the repo). Grok Bot prep: a legacy web3-id presentation (browser-wallet format) generated headless, saved as the public fixture `test/fixtures/legacy-vp-visitor-badged.json` (fixed test challenge, birthday not revealed); a local Ollama model (`qwen2.5:3b`, OpenAI-compatible API on 127.0.0.1:11434, box only) for a LIVE CLI agent run with no card; tool calling checked. Start it with `OLLAMA_HOST=127.0.0.1:11434 nohup ~/.local/ollama/bin/ollama serve > ~/.local/ollama/serve.log 2>&1 &` if it isn't running (the Ollama registry download is blocked on this box; the model was built from the Hugging Face GGUF in `~/.local/ollama/models`).
 
 ## Live LLM and test stablecoin (Thu 26 Nov 2026, 9:15 PM WAT)
 
@@ -196,7 +196,7 @@ Evidence: `docs/evidence/e2e-2026-11-27-r2.md`. CI green on every r2 commit. Pre
 | Overlapping hosted run (SCRIPTED) | paid 7 CCD: [58873ee4…](https://ccdexplorer.io/testnet/transaction/58873ee4bc9e135cacccd8008ab5c10f9c7d3e0ab390a99d66bed1bfc0c1bf0b) |
 | Anchors | [f8d0a624…](https://ccdexplorer.io/testnet/transaction/f8d0a6243b39fe6afb33f01dcd89e7261e9cc5c8db056bce19e7f6fececc2888), [82ef3e97…](https://ccdexplorer.io/testnet/transaction/82ef3e97edbedea94f536c1680750f72c86d76ff93772f3ceb08a9b7639f327f), [fe369e20…](https://ccdexplorer.io/testnet/transaction/fe369e20e2b81a579e6c3ef0810e7c8b4a9e92d7edb698beb27ccb4e35a0f44d) |
 | Counter, /prove, /go-live, EURR door | 6 → 8; 200; 200; quote-only 402, payment refused |
-| Ollama CLI LIVE run | ran, paid nothing (made-up slug, 404s) and then falsely claimed it paid; not committed as evidence. Fix in `docs/FIX_PROMPT_R2_FOLLOWUP.md` r2f(1) |
+| Ollama CLI LIVE run | ran, paid nothing (made-up slug, 404s) and then falsely claimed it paid; not committed as evidence. Fix in the private FIX_PROMPT_R2_FOLLOWUP, r2f(1) (outside the repo) |
 | npm publish `herald-door` | published by levithefirst with approval (token in his env, not on the box): `herald-door@0.1.0` is `latest` on npm (https://www.npmjs.com/package/herald-door), next to a `0.0.0-stage` placeholder; a clean install imports fine (checked 27 Nov, ~9:05 AM WAT) |
 
 ## Grok Bot run after FIX_PROMPT_R2_FOLLOWUP, Fri 27 Nov 2026, about 9:00 AM WAT (done)
