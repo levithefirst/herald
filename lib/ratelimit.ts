@@ -43,6 +43,7 @@ export const API_LIMITS: Record<string, { perWindow: number; windowMs: number }>
   crawl: { perWindow: 60, windowMs: 60_000 },
   mcp: { perWindow: 60, windowMs: 60_000 },
   id: { perWindow: 20, windowMs: 60_000 },
+  register: { perWindow: 30, windowMs: 60_000 },
   llm: { perWindow: 5, windowMs: 3600_000 },
 };
 

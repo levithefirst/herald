@@ -7,6 +7,7 @@ const MAIN = [
   { href: "/agents", label: "Agents" },
 ];
 const QUIET = [
+  { href: "/register", label: "Register" },
   { href: "/crawl", label: "Dispatch" },
   { href: "/publish", label: "Publish" },
 ];

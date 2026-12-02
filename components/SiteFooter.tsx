@@ -7,6 +7,7 @@ const LINKS: [string, string][] = [
   ["/#check", "Check a badge"],
   ["/receipts", "Receipts"],
   ["/agents", "Agents"],
+  ["/register", "Register a badge"],
   ["/publish", "Publish"],
   ["/crawl", "Dispatch"],
   ["/go-live", "Going live"],
