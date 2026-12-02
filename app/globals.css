@@ -695,3 +695,7 @@ a {
 .verdict-word.is-pending[data-on="true"] { opacity: 0.28; }
 .paidcount { padding: 14px 16px; background: var(--surface); box-shadow: var(--paper-1); border-left: 3px solid var(--seal); max-width: 30rem; flex-wrap: wrap; }
 .paidcount + .hero-facts { margin-top: 20px; }
+.tally { margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--text); }
+.tally > div { padding: 16px 16px 0 0; }
+.tally > div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
+.tally dd { font-family: var(--font-serif); font-weight: 600; font-size: clamp(3rem, 6vw, 5.5rem); line-height: 1; letter-spacing: -0.03em; margin-top: 6px; }

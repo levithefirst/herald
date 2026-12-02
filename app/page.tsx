@@ -251,8 +251,20 @@ export default async function Home() {
               </div>
               <div className="lg:col-span-5">
                 <p className="t-label text-text-muted">Where the 7 CCD went</p>
-                <div className="mt-4">
+                <div className="mt-4 lg:sticky lg:top-8">
                   <PaidFlow feeCcd={feeCcd || 5.08} href={paidRun.explorerUrl} />
+                  {stats ? (
+                    <dl className="tally">
+                      <div>
+                        <dt className="t-label text-text-muted">Admitted</dt>
+                        <dd className="tnum">{stats.admitted}</dd>
+                      </div>
+                      <div>
+                        <dt className="t-label text-text-muted">Refused</dt>
+                        <dd className="tnum text-seal">{stats.refused}</dd>
+                      </div>
+                    </dl>
+                  ) : null}
                 </div>
               </div>
             </div>
