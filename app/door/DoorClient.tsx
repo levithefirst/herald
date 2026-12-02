@@ -174,11 +174,55 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
   const lines = linesFromChecks(shownChecks, { txHash: txHash ?? null, explorerUrl: ccdexplorer ?? null });
   const waiting = running ? "Checking…" : verdict === "unavailable" ? "Door closed" : replay && visitor && !replayRow && visitor !== "stranger" ? "No real run yet" : !visitor ? "Waiting for a knock" : null;
 
+  const isIdle = !visitor && !running;
+  const visitorGrid = (
+  <div className={isIdle ? "mt-5 grid grid-cols-2 gap-2" : "mt-3 grid grid-cols-2 gap-2"} role="group" aria-label="Choose a visitor">
+    {VISITORS.map((v) => {
+      const missing = status?.missing?.[v.id] ?? [];
+      return (
+        <button key={v.id} onClick={() => run(v.id)} disabled={running} aria-pressed={visitor === v.id} className="vbtn flex flex-col items-start gap-1 p-3 text-left disabled:opacity-60">
+          <span className="block text-base font-medium">{v.name}</span>
+          <span className="block text-base leading-snug text-text-muted">{v.blurb}</span>
+          {!replay && missing.length ? (
+            <span className="t-label mt-1 block">Not set up yet</span>
+          ) : (
+            <RunLabel replay={replay} kind={v.id === "badged" ? "pays" : v.id === "borrowed" ? "refused_payment" : "free"} passLive={v.id === "badged" && !!status?.passes?.badged} price={status?.price} />
+          )}
+        </button>
+      );
+    })}
+  </div>
+  );
+
   return (
     <div>
       <div ref={verdictRef} tabIndex={-1} className="outline-none">
         <VerdictStage
           size="door"
+          idle={
+            isIdle ? (
+              <div className="idle" data-testid="door-idle">
+                <div className="idle-row">
+                  <div className="idle-door" aria-hidden="true">
+                    <i className="idle-glow" />
+                    <i className="idle-leaf" />
+                    <i className="idle-knob" />
+                    <i className="idle-sill" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="t-label text-text-muted">{replay ? "Replay" : "Live · testnet"}</p>
+                    <h2 className="idle-title">The door is closed. Send someone to knock.</h2>
+                    <p className="idle-sub">
+                      {replay
+                        ? "Pick a visitor to see the last real run it made at this door. Nothing is sent."
+                        : "Pick a visitor. It knocks on the real door, the checks run in front of you, and only the Badged one pays."}
+                    </p>
+                  </div>
+                </div>
+                {visitorGrid}
+              </div>
+            ) : undefined
+          }
           label={replay ? "REPLAY" : visitor ? "LIVE" : null}
           running={running}
           who={who ? `${who.name}. ${who.blurb}.`.replace(/\.\./g, ".") : "Nobody yet. Pick a visitor below."}
@@ -270,22 +314,7 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
         </label>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Choose a visitor">
-        {VISITORS.map((v) => {
-          const missing = status?.missing?.[v.id] ?? [];
-          return (
-            <button key={v.id} onClick={() => run(v.id)} disabled={running} aria-pressed={visitor === v.id} className="vbtn flex flex-col items-start gap-1 p-3 text-left disabled:opacity-60">
-              <span className="block text-base font-medium">{v.name}</span>
-              <span className="block text-base leading-snug text-text-muted">{v.blurb}</span>
-              {!replay && missing.length ? (
-                <span className="t-label mt-1 block">Not set up yet</span>
-              ) : (
-                <RunLabel replay={replay} kind={v.id === "badged" ? "pays" : v.id === "borrowed" ? "refused_payment" : "free"} passLive={v.id === "badged" && !!status?.passes?.badged} price={status?.price} />
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {isIdle ? null : visitorGrid}
 
       {status && !replay && Object.values(status.missing ?? {}).some((m) => m.length) ? (
         <p className="mt-4 border border-rule px-3 py-2 text-base text-text-muted">

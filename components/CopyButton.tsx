@@ -15,7 +15,8 @@ export function CopyButton({ text }: { text: string }) {
           () => undefined,
         );
       }}
-      className="t-label min-h-10 border border-current/30 px-3 text-current hover:border-current"
+      className="copybtn t-label"
+      aria-live="polite"
     >
       {done ? "Copied" : "Copy"}
     </button>

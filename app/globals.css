@@ -699,3 +699,80 @@ a {
 .tally > div { padding: 16px 16px 0 0; }
 .tally > div + div { padding-left: 16px; border-left: 1px solid var(--rule); }
 .tally dd { font-family: var(--font-serif); font-weight: 600; font-size: clamp(3rem, 6vw, 5.5rem); line-height: 1; letter-spacing: -0.03em; margin-top: 6px; }
+
+/* ======================================================================
+   Redesign 4, fix pass: phone hero order, the /door idle state, code panels.
+   ====================================================================== */
+
+/* 1. Hero: the primary action sits straight under the headline on a phone, above the art, so the first screen holds
+   headline, button and the live receipt. From lg up the order is the old one: headline, pitch, action, count, facts. */
+.hero-body { display: contents; }
+.hero-cta { grid-area: cta; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.hero-sub { grid-area: sub; }
+.hero-count { grid-area: count; }
+.hero-facts { grid-area: facts; }
+.hero-grid { gap: 0; padding-block: 20px 56px; grid-template-areas: "head" "cta" "art" "sub" "count" "facts"; }
+.hero-head .t-mega { margin-top: 18px; }
+.hero-cta { margin-top: 20px; }
+.hero-art { margin-top: 28px; }
+.hero-sub { margin-top: 28px; }
+.hero .paidcount.hero-count { margin-top: 24px; }
+@media (min-width: 1024px) {
+  .hero-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 32px; padding-block: 80px 112px; grid-template-rows: auto auto auto auto 1fr;
+    grid-template-areas: "head head head head head head art art art art art art" "sub sub sub sub sub sub art art art art art art" "cta cta cta cta cta cta art art art art art art" "count count count count count count art art art art art art" "facts facts facts facts facts facts art art art art art art"; }
+  .hero-head .t-mega { margin-top: 24px; }
+  .hero-sub { margin-top: 28px; }
+  .hero-cta { margin-top: 36px; }
+  .hero-art { margin-top: 0; }
+  .hero .paidcount.hero-count { margin-top: 40px; }
+  .hero-facts { align-self: start; }
+}
+@media (max-width: 1023px) { .hero-facts { margin-top: 28px; } }
+
+/* 2. /door idle: the closed, lit door, one honest line, and the four visitors right there. */
+.stage-idle { min-height: 0; }
+.idle-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 20px; align-items: center; }
+.idle-door { position: relative; height: 128px; width: 92px; border: 1px solid #4a3f42; background: #0b0809; overflow: visible; }
+.idle-glow { position: absolute; inset: -1px; background: radial-gradient(90% 70% at 50% 100%, rgba(247, 243, 237, 0.9), rgba(233, 217, 198, 0.45) 55%, rgba(158, 28, 43, 0.35)); box-shadow: 0 0 36px 2px rgba(247, 243, 237, 0.22); }
+.idle-leaf { position: absolute; inset: 0 3px 0 3px; background: linear-gradient(90deg, #1c1618, #261e21 70%, #1c1618); border-inline: 1px solid #6f6766; }
+.idle-leaf::before, .idle-leaf::after { content: ""; position: absolute; left: 16%; right: 16%; border: 1px solid #3a3033; }
+.idle-leaf::before { top: 8%; height: 36%; } .idle-leaf::after { top: 52%; height: 40%; }
+.idle-knob { position: absolute; right: 12px; top: 54%; width: 7px; height: 7px; border-radius: 50%; background: #e1535a; }
+.idle-sill { position: absolute; left: -10%; right: -10%; bottom: -14px; height: 12px; background: linear-gradient(180deg, rgba(247, 243, 237, 0.35), transparent); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+.idle-title { font-family: var(--font-serif); font-weight: 600; font-size: clamp(1.375rem, 2.2vw + 0.6rem, 1.875rem); line-height: 1.12; letter-spacing: -0.015em; margin-top: 8px; text-wrap: balance; }
+.idle-sub { margin-top: 10px; font-size: 1rem; line-height: 1.55; color: var(--text-muted); max-width: 46ch; }
+@media (prefers-reduced-motion: no-preference) { .idle-glow { animation: idle-breathe 3600ms ease-in-out infinite; } }
+@keyframes idle-breathe { 0%, 100% { opacity: 0.82; } 50% { opacity: 1; } }
+@media (max-width: 520px) { .idle-row { grid-template-columns: 64px minmax(0, 1fr); gap: 16px; } .idle-door { height: 92px; width: 64px; } .idle-sub { font-size: 0.9375rem; } }
+.stage-idle .vbtn { background: var(--surface); box-shadow: var(--paper-1); }
+.stage-idle .vbtn:hover { border-color: var(--text); }
+@media (min-width: 640px) { .stage-idle .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 3. Code panels: a framed block per snippet, numbered lines, light highlighting, a real copy button. */
+.ctabs { border: 1px solid var(--rule); background: var(--code-bg); box-shadow: var(--paper-3); }
+.ctab-bar { display: flex; border-bottom: 1px solid rgba(246, 241, 236, 0.14); padding-inline: 8px; background: #0e0a0c; }
+.ctab { position: relative; display: flex; min-height: 48px; cursor: pointer; align-items: center; padding-inline: 16px; color: #b3aaa8; background: none; transition: color var(--dur-ui) var(--ease-ui); }
+.ctab:hover { color: var(--code-text); }
+.ctab:has(input:checked) { background: none; color: var(--code-text); }
+.ctab::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: #e1535a; transform: scaleX(0); transform-origin: left; transition: transform 240ms var(--ease-out); }
+.ctab:has(input:checked)::after { transform: scaleX(1); }
+.ctabs .cblock { margin: 0; min-width: 0; }
+.ctabs .cblock + .cblock { border-top: 1px solid rgba(246, 241, 236, 0.1); }
+.cblock-head { display: flex; min-height: 48px; align-items: center; justify-content: space-between; gap: 12px; padding: 0 12px 0 16px; background: #0e0a0c; color: var(--code-text); }
+.cblock-title { display: flex; min-width: 0; align-items: center; gap: 12px; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: #b3aaa8; line-height: 1.3; }
+.cblock-n { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1px solid rgba(246, 241, 236, 0.28); border-radius: 50%; font-size: 0.6875rem; color: var(--code-text); }
+.copybtn { min-height: 36px; padding: 0 14px; border: 1px solid rgba(246, 241, 236, 0.28); color: var(--code-text); background: transparent; transition: background-color var(--dur-ui) var(--ease-ui), border-color var(--dur-ui) var(--ease-ui), transform 120ms var(--ease-ui); }
+.copybtn:hover { border-color: var(--code-text); background: rgba(246, 241, 236, 0.08); }
+.copybtn:active { transform: translateY(1px); }
+.copybtn:focus-visible { outline: 2px solid #e1535a; outline-offset: 2px; }
+.ctabs .code { counter-reset: ln; margin: 0; padding: 14px 16px 16px 0; font-size: 13.5px; line-height: 1.7; background: var(--code-bg); }
+.ctabs .code:focus-visible { outline: 2px solid #e1535a; outline-offset: -2px; }
+.ctabs .ln { counter-increment: ln; }
+.ctabs .ln::before { content: counter(ln); display: inline-block; width: 3ch; margin-right: 18px; padding-left: 4px; text-align: right; color: rgba(246, 241, 236, 0.32); user-select: none; -webkit-user-select: none; }
+.ctabs .tk-c { color: #8c8284; font-style: italic; }
+.ctabs .tk-s { color: #e9c9a0; }
+.ctabs .tk-k { color: #ec8a90; }
+.ctabs .tk-f { color: #8fc5b4; }
+.ctabs .tk-n { color: #e1a46b; }
+.ctabs .tk-p { color: #ec8a90; }
+@media (max-width: 520px) { .ctabs .code { font-size: 12.5px; padding-right: 12px; } .ctabs .ln::before { margin-right: 12px; } .cblock-title { font-size: 0.6875rem; } .cblock-head { padding-left: 12px; } }

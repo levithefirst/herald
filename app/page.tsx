@@ -111,19 +111,19 @@ export default async function Home() {
                 Charge the agents <span className="text-seal">a person answers for.</span>
               </h1>
             </div>
+            <div className="hero-cta">
+              <Link href="/door" className="btn btn-primary btn-lg">
+                See an agent get in <span className="btn-arrow" aria-hidden="true">→</span>
+              </Link>
+              <a href="#check" className="btn-link">
+                Check a badge
+              </a>
+            </div>
             <div className="hero-body">
               <p className="hero-sub">
                 Herald checks that a real person, over 18, birthday never shown, stands behind each AI agent that knocks on your API. Then the agent pays 7 CCD for a pass. Everyone else keeps your free tier, and you never learn who the person is.
               </p>
-              <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
-                <Link href="/door" className="btn btn-primary btn-lg">
-                  See an agent get in <span className="btn-arrow" aria-hidden="true">→</span>
-                </Link>
-                <a href="#check" className="btn-link">
-                  Check a badge
-                </a>
-              </div>
-              <PaidCount n={paid} className="paidcount mt-10 flex" />
+              <PaidCount n={paid} className="paidcount hero-count mt-10 flex" />
               <dl className="hero-facts">
                 <div>
                   <dt className="t-label">Pass</dt>

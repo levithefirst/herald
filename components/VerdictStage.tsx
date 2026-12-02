@@ -17,6 +17,7 @@ export function VerdictStage({
   runKey = 0,
   note,
   size = "hero",
+  idle,
   children,
 }: {
   label: "REPLAY" | "LIVE" | null;
@@ -28,11 +29,21 @@ export function VerdictStage({
   runKey?: number | string;
   note?: ReactNode;
   size?: "hero" | "door";
+  /** Before anyone has knocked: a designed resting state replaces the empty verdict and check lines. */
+  idle?: ReactNode;
   children?: ReactNode;
 }) {
   const step = 220;
   const verdictDelay = animate ? lines.length * step + 180 : 0;
   const pending = !verdict;
+  if (idle) {
+    return (
+      <section className={`stage stage-idle ${size === "door" ? "p-5 sm:p-8" : "p-5 sm:p-7"}`} aria-label="The door" data-testid="verdict-stage">
+        {idle}
+        {children}
+      </section>
+    );
+  }
   return (
     <section className={`stage ${size === "door" ? "p-5 sm:p-8" : "p-5 sm:p-7"}`} aria-label="The door" data-testid="verdict-stage">
       <div className="flex items-start justify-between gap-4">
