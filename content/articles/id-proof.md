@@ -1,11 +1,11 @@
 ---
 title: Proving a person is there without learning who
 date: 2026-11-26
-summary: Door step 7 now needs a zero-knowledge Concordium ID proof that a real, accountable person stands behind the badge.
+summary: Door step 7 now needs a zero-knowledge Concordium ID proof that a real person, over 18, birthday never shown, stands behind the badge.
 ---
 For a while, Herald's person step said "a person stands behind it" because the owner account came from an identity an Identity Provider checked. That's true on Concordium, but it was weak. I was reading a name off the account and calling it identity.
 
-Now the owner has to prove something. With Concordium ID, the holder of an account credential can make a zero-knowledge presentation: a proof that an attribute meets a condition without revealing the attribute. Herald asks for one statement, a standard Concordium ID check on the account's identity, and learns nothing else: not the name, not the birthday, not the country. What it gets is that a real, accountable person stands behind the badge.
+Now the owner has to prove something. With Concordium ID, the holder of an account credential can make a zero-knowledge presentation: a proof that an attribute meets a condition without revealing the attribute. Herald asks for one statement, a standard Concordium ID check on the account's identity, and learns nothing else: not the name, not the birthday, not the country. What it gets is that a real person, over 18, birthday never shown, stands behind the badge.
 
 The proof is bound to the badge, or it would be just as copyable as the badge itself. Herald issues a single-use nonce for that badge, valid for ten minutes. The presentation must carry that nonce, the badge as its resource id, Herald as the connection id, and a recent finalized block hash. The credential inside the proof must be one of the credentials on the badge owner's account. Then Herald verifies the whole thing against the chain.
 

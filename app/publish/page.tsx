@@ -58,20 +58,23 @@ export default function Publish() {
           <li>Receipts under your name, with an explorer link for every payment.</li>
           <li>Log-only mode first: Herald checks every badge it sees and tells you what it would have done, and serves your page as usual.</li>
         </ul>
+        <p className="mt-3 border-l-2 border-text pl-4" data-testid="publish-today">
+          <strong>Where things stand today:</strong> <code className="font-mono">remoteCheckEngine</code> is log-only. It runs the free checks and records what it would have done. It never takes a payment and it doesn&apos;t gate your content. The paid lane today runs through Herald&apos;s publisher door at <code className="font-mono">/api/p/&lt;your slug&gt;</code>, which is Option 2 below.
+        </p>
         <p className="mt-3 text-sm text-text-2">Testnet only. No publisher has signed up yet; the first slot is open.</p>
 
         <h2 className="mt-8 font-serif text-2xl font-semibold">Option 1: the package, in your own server</h2>
         <p className="mt-2">
-          <code className="font-mono">npm i herald-door</code> (<a href="https://www.npmjs.com/package/herald-door">on npm</a>). The free checks go to Herald&apos;s public <code className="font-mono">/api/check</code>; no keys.
+          <code className="font-mono">npm i herald-door</code> (<a href="https://www.npmjs.com/package/herald-door">on npm</a>). The free checks go to Herald&apos;s public <code className="font-mono">/api/check</code>; no keys. This is log-only: use it to see which badges visit you.
         </p>
         <h3 className="mt-4 font-semibold">Next.js</h3>
         <Code>{NEXT}</Code>
         <h3 className="mt-4 font-semibold">Express</h3>
         <Code>{EXPRESS}</Code>
 
-        <h2 className="mt-8 font-serif text-2xl font-semibold">Option 2: Herald in front of your site, no code</h2>
+        <h2 className="mt-8 font-serif text-2xl font-semibold">Option 2: Herald in front of your site, no code (the paid lane)</h2>
         <p className="mt-2">
-          Herald can sit in front of your site as a reverse proxy at <code className="font-mono">/api/p/&lt;your slug&gt;/…</code>. Admitted requests are forwarded to your site; refused ones never reach it. Fill this in and send me the entry it makes. Nothing is sent from this page.
+          Herald can sit in front of your site as a reverse proxy at <code className="font-mono">/api/p/&lt;your slug&gt;/…</code>. Admitted requests are forwarded to your site; refused ones never reach it. Fill this in, then DM <a href="https://x.com/levithefirst">@levithefirst on X</a> with the entry it makes. Nothing is sent from this page.
         </p>
         <PublishForm />
       </main>

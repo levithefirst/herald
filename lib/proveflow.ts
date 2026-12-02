@@ -84,7 +84,7 @@ export async function runProve(o: { wallet: Wallet; badge: string; fetch: Fetch;
     const c = await f("/api/id/challenge", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ badge }) });
     const cj = await readJson(c);
     if (!c.ok) throw new Error(cj.message ?? "Herald couldn't issue a challenge.");
-    say("Approve the proof in your wallet. It shows only that a real, accountable person stands behind this badge.");
+    say("Approve the proof in your wallet. It shows only that a real person, over 18, birthday never shown, stands behind this badge.");
     let vp: unknown;
     try {
       vp = await wallet.requestVerifiablePresentation(cj.wallet.challenge, cj.wallet.statements);

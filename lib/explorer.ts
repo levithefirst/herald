@@ -93,15 +93,19 @@ const MAINNET_CONTRACTS = new Set(["10081", "10082"]);
  * The CCDExplorer link for anything that looks like a chain value: a 64-hex tx hash, a 50-character account, a
  * contract written <index,subindex>, or a badge (CIS-2 token address). Null for anything else.
  */
-export function explorerFor(value: string): { url: string; kind: "tx" | "account" | "contract" | "badge" } | null {
+export function explorerFor(value: string): { url: string; kind: "tx" | "account" | "contract" | "badge"; network: "testnet" | "mainnet" } | null {
   const v = value.trim();
-  if (TX_RE.test(v)) return { url: explorerTx(v).ccdexplorer, kind: "tx" };
-  if (ACCOUNT_RE.test(v)) return { url: explorerAccount(v).ccdexplorer, kind: "account" };
+  if (TX_RE.test(v)) return { url: explorerTx(v).ccdexplorer, kind: "tx", network: "testnet" };
+  if (ACCOUNT_RE.test(v)) return { url: explorerAccount(v).ccdexplorer, kind: "account", network: "testnet" };
   const c = v.match(/^<(\d+),\s*(\d+)>$/);
-  if (c) return { url: MAINNET_CONTRACTS.has(c[1]!) ? `${MAINNET_EXPLORER}/instance/${c[1]}/${c[2]}` : explorerInstance(c[1]!, c[2]!), kind: "contract" };
+  if (c) {
+    // The mainnet registries Herald names are read-only lookups; their links go to the mainnet explorer, and say so.
+    const main = MAINNET_CONTRACTS.has(c[1]!);
+    return { url: main ? `${MAINNET_EXPLORER}/instance/${c[1]}/${c[2]}` : explorerInstance(c[1]!, c[2]!), kind: "contract", network: main ? "mainnet" : "testnet" };
+  }
   if (/^(ccd:[0-9a-f]{32}\/cis-2:)?[1-9A-HJ-NP-Za-km-z]{12,40}$/.test(v)) {
     const b = explorerBadge(v);
-    if (b) return { url: b, kind: "badge" };
+    if (b) return { url: b, kind: "badge", network: "testnet" };
   }
   return null;
 }
@@ -116,12 +120,12 @@ const BLOCK_KEYS = new Set(["blockHash", "block"]);
  * when its key says what it is (transaction or block); every other hash stays plain text. Accounts, contracts and
  * badges are recognisable by shape and linked as before.
  */
-export function explorerForEvidence(key: string, value: unknown): { url: string; kind: "tx" | "block" | "account" | "contract" | "badge" } | null {
+export function explorerForEvidence(key: string, value: unknown): { url: string; kind: "tx" | "block" | "account" | "contract" | "badge"; network: "testnet" | "mainnet" } | null {
   if (typeof value !== "string") return null;
   const v = value.trim();
   if (TX_RE.test(v)) {
-    if (TX_KEYS.has(key)) return { url: explorerTx(v).ccdexplorer, kind: "tx" };
-    if (BLOCK_KEYS.has(key)) return { url: explorerBlock(v).ccdexplorer, kind: "block" };
+    if (TX_KEYS.has(key)) return { url: explorerTx(v).ccdexplorer, kind: "tx", network: "testnet" };
+    if (BLOCK_KEYS.has(key)) return { url: explorerBlock(v).ccdexplorer, kind: "block", network: "testnet" };
     return null;
   }
   return explorerFor(v);

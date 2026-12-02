@@ -314,7 +314,7 @@ export async function knock(req: DoorRequest, deps: DoorDeps, onCheck?: (c: Chec
         spread,
         pass: pass ? { token: pass.token, expiresAt: new Date(pass.claims.exp).toISOString(), uses: pass.claims.max, scope } : null,
         feePaidByYou: facts?.senderCostMicroCcd != null ? `${Number(facts.senderCostMicroCcd) / 1e6} CCD` : "0 CCD (sponsored)",
-        whoStandsBehind: "A real, accountable person, proved with Concordium ID. Herald never learns who.",
+        whoStandsBehind: "A real person, over 18, birthday never shown, proved with Concordium ID. Herald never learns who.",
       },
       checks,
     },

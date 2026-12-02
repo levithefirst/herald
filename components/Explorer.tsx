@@ -9,7 +9,7 @@ export function ExplorerLink({ value, field, className = "" }: { value: string |
   const x = value ? (field ? explorerForEvidence(field, value) : explorerFor(value)) : null;
   if (!x) return null;
   return (
-    <a href={x.url} target="_blank" rel="noreferrer" className={`xlink ${className}`} title={`View this ${x.kind} on CCDExplorer (testnet)`} data-explorer={x.kind}>
+    <a href={x.url} target="_blank" rel="noreferrer" className={`xlink ${className}`} title={`View this ${x.kind} on CCDExplorer (${x.network})`} data-explorer={x.kind}>
       CCDExplorer ↗
     </a>
   );

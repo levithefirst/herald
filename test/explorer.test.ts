@@ -32,7 +32,7 @@ describe("explorer links next to chain values (judge fix 2)", () => {
   it("detects every kind, and nothing else", () => {
     expect(explorerFor("ab".repeat(32))?.kind).toBe("tx");
     expect(explorerFor("4dGmvZdx8Wyhj9VZ1h7err1ddyDsDoPUPKzbHdFKAdtK17sgy6")?.kind).toBe("account");
-    expect(explorerFor("<12802,0>")).toEqual({ url: "https://ccdexplorer.io/testnet/instance/12802/0", kind: "contract" });
+    expect(explorerFor("<12802,0>")).toEqual({ url: "https://ccdexplorer.io/testnet/instance/12802/0", kind: "contract", network: "testnet" });
     expect(explorerFor("<10082,0>")?.url).toBe("https://ccdexplorer.io/mainnet/instance/10082/0");
     expect(explorerFor("JyP9YWaRAYoD7Uj4rKAsi")?.kind).toBe("badge");
     for (const x of ["crawl:payer-binding", "hello world", "7 CCD", "0x45108612cde210a3f6af973a2b9bc0200ea003fb"]) expect(explorerFor(x)).toBeNull();

@@ -6,7 +6,7 @@ import { demoBadge } from "@/lib/examples";
 
 export const metadata: Metadata = {
   title: "Prove a person stands behind your badge",
-  description: "Show with your Concordium ID that a real, accountable person stands behind your agent's badge, without showing anything personal.",
+  description: "Show with your Concordium ID that a real person, over 18, birthday never shown, stands behind your agent's badge, without showing anything personal.",
 };
 
 const STEPS = [
@@ -25,7 +25,7 @@ export default function ProveIndex() {
         <p className="t-label text-text-muted">Concordium ID</p>
         <h1 className="t-display mt-4 max-w-[16ch]">Prove a person stands behind your badge.</h1>
         <p className="t-body mt-6 text-text-muted">
-          Herald lets an AI agent in only when a real, accountable person stands behind it. You show that once, with your Concordium ID. It&apos;s a zero-knowledge proof, so no name, documents, birthday or country is shared with Herald or anyone else.
+          Herald lets an AI agent in only when a real person, over 18, birthday never shown, stands behind it. You show that once, with your Concordium ID. It&apos;s a zero-knowledge proof, so no name, documents, birthday or country is shared with Herald or anyone else.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <Link href="/register" className="btn btn-primary">

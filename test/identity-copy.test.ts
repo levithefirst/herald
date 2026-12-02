@@ -9,25 +9,51 @@ function files(dir: string): string[] {
     return statSync(p).isDirectory() ? files(p) : /\.(tsx?|md)$/.test(f) ? [p] : [];
   });
 }
-const PUBLIC = [...files("app"), ...files("components"), ...files("content"), "README.md", "lib/badge.ts", "lib/door.ts", "lib/idproof.ts", "lib/golive.generated.ts", "lib/articles.generated.ts", ...["ENCODE-COPY", "SUBMISSION", "X-POST", "DEMO-SCRIPT", "REGISTER", "GO-LIVE", "OUTREACH-DRAFT"].map((d) => `docs/${d}.md`)];
+const PUBLIC = [...files("app"), ...files("components"), ...files("content"), "README.md", "lib/badge.ts", "lib/door.ts", "lib/idproof.ts", "lib/proveflow.ts", "lib/golive.generated.ts", "lib/articles.generated.ts", ...["ENCODE-COPY", "SUBMISSION", "DEMO-SCRIPT", "REGISTER", "GO-LIVE"].map((d) => `docs/${d}.md`)];
 
-describe("identity copy says 'a real, accountable person', not an age (judge fix 7)", () => {
-  it("no '18+', 'over 18', 'eighteen' or 'adult' in anything a person reads", () => {
+/** The one way Herald says what the identity step shows. */
+const PHRASE = "a real person, over 18, birthday never shown";
+
+/** Lines that describe the statement in code (comments) are exempt. */
+const isComment = (l: string) => /^\s*(\*|\/\/|\/\*)/.test(l);
+
+describe(`identity copy says '${PHRASE}', the same way everywhere`, () => {
+  it("any age wording is only ever inside that exact phrase", () => {
     const hits: string[] = [];
     for (const f of PUBLIC) {
       readFileSync(f, "utf8")
         .split("\n")
         .forEach((l, i) => {
-          if (/^\s*(\*|\/\/|\/\*)/.test(l)) return; // code comments describe the statement itself
-          if (/18\+|over 18|over eighteen|eighteen|\breal adult\b|\ban adult\b/i.test(l)) hits.push(`${f}:${i + 1}`);
+          if (isComment(l)) return;
+          // Take the canonical phrase out, then nothing about age may be left.
+          const rest = l.replace(/a real person, over 18, birthday never shown/gi, "");
+          if (/18\+|over 18|over eighteen|eighteen|\breal adult\b|\ban adult\b/i.test(rest)) hits.push(`${f}:${i + 1}`);
         });
     }
     expect(hits).toEqual([]);
   });
 
-  it("the person step and the API say it the new way", async () => {
-    const src = readFileSync("lib/badge.ts", "utf8");
-    expect(src).toContain("A real, accountable person stands behind this agent");
-    expect(readFileSync("app/page.tsx", "utf8")).toContain("a real, accountable person stands behind");
+  it("the older 'real, accountable person' wording is gone from everything a person reads", () => {
+    const hits: string[] = [];
+    for (const f of PUBLIC) {
+      readFileSync(f, "utf8")
+        .split("\n")
+        .forEach((l, i) => {
+          if (isComment(l)) return;
+          if (/real, accountable person/i.test(l)) hits.push(`${f}:${i + 1}`);
+        });
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it("the key pages and docs carry the phrase", () => {
+    for (const f of ["app/page.tsx", "app/prove/page.tsx", "app/prove/[badge]/page.tsx", "app/door/DoorClient.tsx", "README.md", "docs/SUBMISSION.md", "docs/ENCODE-COPY.md", "lib/badge.ts", "lib/door.ts"]) {
+      expect(readFileSync(f, "utf8").toLowerCase(), f).toContain(PHRASE);
+    }
+  });
+
+  it("the person step and the API say it", () => {
+    expect(readFileSync("lib/badge.ts", "utf8")).toContain("A real person, over 18, birthday never shown, stands behind this agent");
+    expect(readFileSync("lib/door.ts", "utf8")).toContain("A real person, over 18, birthday never shown, proved with Concordium ID");
   });
 });

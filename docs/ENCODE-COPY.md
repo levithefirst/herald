@@ -8,7 +8,7 @@ Herald
 
 ## Project Description (280 characters max)
 
-Herald is the doorman for AI agents. Badged agents prove a real, accountable person stands behind them with Concordium ID, then pay per page from their own wallet. Everyone else keeps your free tier. Agent Registry, ID and x402 in one check.
+Herald is the doorman for AI agents. Badged agents prove a real person, over 18, birthday never shown, stands behind them with Concordium ID, then pay per page from their own wallet. Everyone else keeps your free tier. Agent Registry, ID and x402 in one check.
 
 <!-- 227 characters -->
 
@@ -16,9 +16,9 @@ Herald is the doorman for AI agents. Badged agents prove a real, accountable per
 
 ### What I built
 
-I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real, accountable person stands behind it, before it could pay to get in?
+I built Herald for @ConcordiumNet, and the idea is pretty simple: what if every AI agent that knocked on your API had to show you that a real person, over 18, birthday never shown, stands behind it, before it could pay to get in?
 
-Herald is a door you put in front of an API. Stop guessing which AI crawlers to block. Let the accountable ones pay you per page, and leave everyone else on your free tier. A badged agent shows its Verified by Concordium badge, its owner has proved with Concordium ID that a real, accountable person stands behind it, and it pays from the wallet the owner registered. You learn that a real person is accountable for the agent. You never learn who.
+Herald is a door you put in front of an API. Stop guessing which AI crawlers to block. Let the accountable ones pay you per page, and leave everyone else on your free tier. A badged agent shows its Verified by Concordium badge, its owner has proved with Concordium ID that a real person, over 18, birthday never shown, stands behind it, and it pays from the wallet the owner registered. You learn that a real person is accountable for the agent. You never learn who.
 
 The demo is The Herald Dispatch, a tiny publisher that charges AI crawlers per article, with Herald at the door. There's also a real AI agent (Gemini 3.1 Flash-Lite, Google AI Studio free tier) that decides whether the price fits its budget and pays through Herald's MCP tools.
 
@@ -26,7 +26,7 @@ The demo is The Herald Dispatch, a tiny publisher that charges AI crawlers per a
 
 1. The agent sends its badge. Herald looks it up in the CIS-8004 Agent Registry, checks it's active, fetches the agent's card and hashes it itself, and compares that with the hash pinned on chain.
 2. If the agent also runs as an Ethereum key, it links that key with CIS-8, and Herald checks the link on chain.
-3. A real, accountable person stands behind the agent: the badge's owner proved it with Concordium ID, in zero knowledge. The proof is bound to the badge and verified on chain. Herald never sees anything personal.
+3. A real person, over 18, birthday never shown, stands behind the agent: the badge's owner proved it with Concordium ID, in zero knowledge. The proof is bound to the badge and verified on chain. Herald never sees anything personal.
 4. Herald answers 402 with an x402 `exact` payment request: 7 CCD for a 15-minute pass covering up to 50 articles. The agent signs a sponsored transaction, so it pays no fees.
 5. Herald only settles the payment if it was signed by the badge's registered agentWallet. A copied badge passes the free checks and fails here, before any funds move.
 6. The payment finalizes on chain and the agent is admitted. Its next requests use the pass, with no new payment. Every decision leaves a receipt with explorer links and no personal data.
@@ -39,7 +39,7 @@ It's live on testnet: an anonymous scraper gets the free tier, a revoked agent a
 
 - Agent Registry (CIS-8004 `<12802,0>` on testnet) through the hosted MCP service: `check_badge`, `agent_of`, `get_agent_wallet`, `agent_history`, `contract_info`, and the builder tools to register Herald and the demo agents.
 - Verified by Concordium badge in an ERC-8004 / A2A Agent Card; Herald has its own badge and card.
-- Concordium ID: a zero-knowledge account-credential proof (VerifiablePresentationV1) that a real, accountable person stands behind the badge, bound to it, verified on chain with `verifyWithNode`.
+- Concordium ID: a zero-knowledge account-credential proof (VerifiablePresentationV1) that a real person, over 18, birthday never shown, stands behind the badge, bound to it, verified on chain with `verifyWithNode`.
 - CIS-8 External Key Registry `<12801,0>`: the AI agent's Ethereum key, linked and signature-checked on chain.
 - x402 `exact` scheme on Concordium with protocol-level sponsored transactions, run through Herald's own facilitator; EURR/USDR pricing built behind a switch.
 

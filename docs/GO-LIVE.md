@@ -16,22 +16,13 @@ Herald runs on Concordium testnet today. This is what it takes to run it for rea
 | 15 Jan 2027 | Fund a mainnet sponsor account for 5,000 sponsored admissions: about €65 at the euro-pegged fee (635 energy at 1/50,000 € each is about €0.013 an admission), in CCD at that day's rate. |
 | 31 Jan 2027 | One paid admission on mainnet at a tiny price, then a grant application with three milestones. First partner slot: open. |
 
-### Before judging (by 9 Dec 2026)
-
-Only things that can still happen before the deadline, each with who it's waiting on.
-
-- A Concordium Browser Wallet proof recorded on [/prove](/prove/JyP9YWaRAYoD7Uj4rKAsi): waiting on levithefirst (the extension and a testnet identity).
-- The test-stablecoin request to Concordium (HTUSD, or test EURR): waiting on levithefirst's OK.
-- A first outside publisher in log-only mode: waiting on levithefirst.
-- A mainnet badge check in log-only mode (registry lookup only, no money): done 27 Nov 2026, evidence [docs/evidence/mainnet-check-2026-11-27.md](docs/evidence/mainnet-check-2026-11-27.md).
-
 ### What a first outside publisher gets
 
 Their own payTo (payments go straight to their account), their own price, receipts under their own name, and log-only mode first, so nothing is blocked until their numbers say so. It's one `HERALD_PUBLISHERS` entry, and [/publish](/publish) generates it. No publisher has signed up; the slot is open.
 
 ### Ops checklist before mainnet
 
-- Sponsor balance alert below a threshold (the balance is already on `/api/health`), topped up from revenue.
+- Sponsor balance alert below a threshold (the balance is already on `/api/health`), topped up by me today, and later from the planned fee if it exists.
 - Keys only in the host's secret store; no key ever in the repo, a log or a chat.
 - Rotate `HERALD_PASS_SECRET` and the admin token; check that old passes stop working.
 - Database backups on, and a restore tried once.
@@ -55,21 +46,30 @@ Steps: add `mainnet` to the allowed values in `lib/config.ts`, read the registry
 
 ## 2. Real identities
 
-On mainnet the Identity Providers are real KYC providers, so "a person stands behind it" means a document check, not a mock identity. Herald still only learns that the statement holds (a real, accountable person stands behind the badge) and the IdP's name. For users in Nigeria, the plan is to point people at whichever Concordium IdP accepts a NIN-backed identity; I will confirm which providers do before launch rather than guess here.
+On mainnet the Identity Providers are real KYC providers, so "a person stands behind it" means a document check, not a mock identity. Herald still only learns that the statement holds (a real person, over 18, birthday never shown, stands behind the badge) and the IdP's name. For users in Nigeria, the plan is to point people at whichever Concordium IdP accepts a NIN-backed identity; I will confirm which providers do before launch rather than guess here.
 
 ## 3. Sponsor account and fees
 
-Herald's facilitator sponsors every payment, so paying agents need no CCD for fees. That costs Herald the fee of one sponsored simple transfer per admission. The door records the sponsor's cost of every settlement from the finalized transaction. Measured on testnet: 635 energy per sponsored CCD transfer. Fees are pegged in euros (1/50,000 € per energy on both testnet and mainnet), so that's about €0.013 per admission, whatever CCD trades at. The door already refuses to run the paid path if its CCD price is below `HERALD_FEE_FLOOR_MICROCCD` (default 5.2 CCD) × 1.2. The demo charges 7 CCD for a pass, so one sale covers one fee with margin, and the pass spreads it over up to 50 requests. I'll publish the measured mainnet average from the first 100 admissions.
+Who gets what today, plainly: the publisher gets the full price, Herald pays the network fee, and Herald earns nothing. Herald's facilitator sponsors every payment, so paying agents need no CCD for fees, and the whole price goes to the publisher's own payTo. The fee is Herald's cost: one sponsored simple transfer per admission. (On the demo the publisher is The Herald Dispatch, my own dev log.) The door records the sponsor's cost of every settlement from the finalized transaction.
+
+Measured on testnet: 635 energy per sponsored CCD transfer. Fees are pegged in euros (1/50,000 € per energy on both testnet and mainnet), so that's about €0.013 per admission, whatever CCD trades at. In CCD it came to 5.079346 CCD on [f37c09e9…](https://ccdexplorer.io/testnet/transaction/f37c09e971e9d252cbdb78e8d5dbe380d8cf33de71c3fa0f52d00b5f96b3d7f9) and 5.197665 CCD on the first paid admission, [bf32ec8e…](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989), because the exchange rate moved.
 
 | Per paid sale (testnet, measured) | CCD |
 |---|---|
-| Agent pays | 7.00 |
-| Sponsor pays the network fee | 5.20 |
-| Margin before the pass is used | 1.80 |
+| The agent pays the publisher | 7.00 |
+| The agent pays in fees | 0 (sponsored) |
+| The publisher receives | 7.00, the full price |
+| Herald pays the network fee | about 5.1 (5.079346 on f37c09e9…) |
+| Herald earns | 0 |
+| Herald's net cost per admission | the fee, about 5.1 |
 | Requests the pass covers | up to 50 |
 | Price per article at full use | 0.14 |
 
-- Keep the sponsor account topped up from Herald's own revenue, with an alert below a threshold (the balance is already on `/api/health`).
+A pass works like a ticket: 15 minutes or 50 requests, from the badge's registered wallet, so the fee is paid once per pass, not once per request. The door refuses to run the paid path if its CCD price is below `HERALD_FEE_FLOOR_MICROCCD` (default 5.2 CCD) × 1.2, so a sale is never smaller than the fee Herald pays to take it. I'll publish the measured mainnet average from the first 100 admissions.
+
+**A planned mainnet fee (a plan, not revenue).** On mainnet, when Herald holds the door for other API owners, I plan to charge a small fee on each admission, first to cover the sponsored network fee and then the cost of running the door. I haven't set its size and nothing like it exists today. Herald has earned nothing so far.
+
+- Today I top the sponsor account up myself, with an alert below a threshold (the balance is already on `/api/health`). If the planned fee exists on mainnet, it would pay for this; until then it is my own cost.
 - Per-seller limits: when Herald holds the door for other API owners, each seller gets a daily sponsored-fee budget. Over budget, the door asks the agent to pay its own fee (plain x402 without sponsorship) instead of failing.
 - The facilitator only sponsors payments to registered payees (today: Herald's own payTo), so nobody can point it at a random address and burn the sponsor's balance.
 
@@ -107,7 +107,7 @@ The install path for all three is log-only first: a week of numbers on how much 
 
 ## 7. Funding
 
-The Concordium grants programme pays in milestone tranches and needs a registered company. Plan: register a company after the hackathon, then apply with three milestones (mainnet launch with one paying API, middleware package with two integrations, stablecoin pricing and per-seller budgets).
+The Concordium grants programme pays in milestone tranches and needs a registered company. Plan: register a company, then apply with three milestones (mainnet launch with one paying API, middleware package with two integrations, stablecoin pricing and per-seller budgets).
 
 ## 8. What I'll report
 

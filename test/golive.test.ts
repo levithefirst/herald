@@ -18,12 +18,14 @@ describe("/go-live", () => {
     expect(DOC).toContain("No users, no partners.");
     expect(DOC).toContain("First partner slot: open.");
     expect(DOC).toContain("No publisher has signed up; the slot is open.");
-    for (const s of ["## 3. Sponsor account and fees", "## 6. Abuse model", "## 7. Funding", "### Ops checklist before mainnet", "### Before judging (by 9 Dec 2026)"]) expect(DOC).toContain(s);
+    for (const s of ["## 3. Sponsor account and fees", "## 6. Abuse model", "## 7. Funding", "### Ops checklist before mainnet"]) expect(DOC).toContain(s);
+    // The to-do list that waited on a person is gone; the plan table is the only forward-looking part.
+    expect(DOC).not.toContain("### Before judging");
     expect(DOC).toContain("Quote only: Concordium hasn't issued testnet EURR to Herald yet");
   });
 
   it("the plan's rows are in date order, and only past rows are Done", () => {
-    const table = DOC.slice(DOC.indexOf("## 0."), DOC.indexOf("### Before judging"));
+    const table = DOC.slice(DOC.indexOf("## 0."), DOC.indexOf("### What a first outside publisher gets"));
     const rows = [...table.matchAll(/^\| (\d{1,2} \w{3} \d{4}) \| (.*)\|$/gm)].map((m) => ({ at: Date.parse(m[1]!), done: m[2]!.startsWith("**Done.**") }));
     expect(rows.length).toBeGreaterThanOrEqual(7);
     for (let i = 1; i < rows.length; i++) expect(rows[i]!.at).toBeGreaterThanOrEqual(rows[i - 1]!.at);
@@ -33,11 +35,9 @@ describe("/go-live", () => {
     for (const ev of ["f8d0a6243b39fe6afb33f01dcd89e7261e9cc5c8db056bce19e7f6fececc2888", "82ef3e97edbedea94f536c1680750f72c86d76ff93772f3ceb08a9b7639f327f", "fe369e20e2b81a579e6c3ef0810e7c8b4a9e92d7edb698beb27ccb4e35a0f44d", "npmjs.com/package/herald-door", "mainnet-registry-2026-11-27.md", "mainnet-check-2026-11-27.md"]) expect(table).toContain(ev);
   });
 
-  it("the Before-judging block labels each item done or waiting", () => {
-    const block = DOC.slice(DOC.indexOf("### Before judging"), DOC.indexOf("### What a first outside publisher gets"));
-    const items = block.split("\n").filter((l) => l.startsWith("- "));
-    expect(items).toHaveLength(4);
-    for (const i of items) expect(i).toMatch(/waiting on|done/i);
+  it("has no line that waits on a person, and its section 3 says who gets what", () => {
+    expect(DOC).not.toMatch(/waiting on/i);
+    expect(DOC).toContain("the publisher gets the full price, Herald pays the network fee, and Herald earns nothing");
   });
 
   it("renders headings, tables, lists and inline code, and never passes HTML through", () => {

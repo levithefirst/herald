@@ -5,7 +5,7 @@ import { RegisterClient } from "./RegisterClient";
 
 export const metadata: Metadata = {
   title: "Register a badge for your agent",
-  description: "Connect the Concordium Browser Wallet, register a badge owned by your own account, then prove a real person stands behind it.",
+  description: "Connect the Concordium Browser Wallet, register a badge owned by your own account, then prove that a real person, over 18, birthday never shown, stands behind it.",
 };
 
 const STEPS = [

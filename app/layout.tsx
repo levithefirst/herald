@@ -10,7 +10,7 @@ const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400"], variable: "--f
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400"], variable: "--font-plex-mono", display: "swap", preload: false });
 
 const PITCH =
-  "Herald is the doorman for AI agents. It checks that a real person stands behind the agent at your door, then lets it pay, without ever showing you who that person is.";
+  "Herald is the doorman for AI agents. It checks that a real person, over 18, birthday never shown, stands behind the agent at your door, then lets it pay, without ever showing you who that person is.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.HERALD_PUBLIC_URL || "http://localhost:3000"),

@@ -312,6 +312,32 @@ async function main() {
     const st = await getJson(`/api/register/status?owner=${owner}`);
     assert(st.status === 200 && ["none", "registered", "ready"].includes(String(st.body.stage)), `status gave ${JSON.stringify(st.body)}`);
   });
+  await check("/ : the Badged replay is the real paid run with its settlement, labelled REPLAY", async () => {
+    const last = (await (await fetch(BASE + "/api/demo/last")).json()) as { last: { badged: { txHash: string | null; checks: { id: string; status: string; evidence?: Record<string, unknown> }[] } | null } };
+    const b = last.last.badged;
+    assert(b && /^[0-9a-f]{64}$/.test(b.txHash ?? ""), "the Badged replay has no transaction of its own");
+    assert(b.checks.some((c) => c.id === "settle" && c.status === "pass"), "the Badged replay has no settlement step");
+    assert(!b.checks.some((c) => c.evidence?.pass === "reused"), "the Badged replay is a pass reuse");
+    const html = await (await fetch(BASE + "/")).text();
+    assert(html.includes("REPLAY"), "no REPLAY label");
+    assert(html.includes("x402 pass paid, fee sponsored"), "the stage doesn't show the settlement line");
+    assert(!html.includes("x402 pass reused"), "the stage shows a pass reuse");
+    assert(html.includes(`/transaction/${b.txHash}`), "the settlement transaction isn't linked");
+  });
+  await check("/go-live: no to-do lines, and mainnet links say mainnet", async () => {
+    const html = await (await fetch(BASE + "/go-live")).text();
+    assert(!/waiting on/i.test(html) && !/Before judging/i.test(html), "a to-do line is still on /go-live");
+    const mainnet = [...html.matchAll(/<a [^>]*href="https:\/\/ccdexplorer\.io\/mainnet[^"]*"[^>]*>/g)].map((m) => m[0]);
+    assert(mainnet.length > 0, "no mainnet links on /go-live");
+    for (const a of mainnet) assert(/\(mainnet\)/.test(a) && !/\(testnet\)/.test(a), `a mainnet link is titled testnet: ${a.slice(0, 120)}`);
+  });
+  await check("/publish says remoteCheckEngine is log-only and points to X; /door counts its checks", async () => {
+    const html = await (await fetch(BASE + "/publish")).text();
+    assert(html.includes("log-only") && html.includes("never takes a payment") && html.includes("/api/p/"), "/publish doesn't say where the paid lane runs");
+    assert(html.includes('href="https://x.com/levithefirst"') && !/send me/i.test(html), "/publish has no DM link, or still says send me");
+    const door = await (await fetch(BASE + "/door")).text();
+    assert(/All 11 checks/.test(door.replace(/<!-- -->/g, "")), "/door doesn't say 'All 11 checks'");
+  });
   await check("/door: the one-click live test is there, says what it pays, and answers when pressed", async () => {
     const p = await phone.newPage();
     await p.goto(BASE + "/door", { waitUntil: "networkidle" });

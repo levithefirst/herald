@@ -24,7 +24,7 @@ async function handleGET(req: Request, ctx: { params: Promise<{ badge: string }>
     return Response.json({ error: "bad_badge", message: "That isn't a valid badge." }, { status: 400 });
   }
   const a = await idStore().getAttestation(short);
-  if (!a) return Response.json({ error: "not_found", message: "Nobody has proved a real person stands behind this badge yet." }, { status: 404 });
+  if (!a) return Response.json({ error: "not_found", message: "Nobody has proved that a real person, over 18, birthday never shown, stands behind this badge yet." }, { status: 404 });
   let reverified: boolean | null = null;
   let reverifyError: string | undefined;
   try {
@@ -41,7 +41,7 @@ async function handleGET(req: Request, ctx: { params: Promise<{ badge: string }>
     {
       badge: a.badge,
       statement: a.statement,
-      meaning: "A real, accountable person stands behind this badge: its owner proved it with a zero-knowledge Concordium ID check. Nothing personal was revealed.",
+      meaning: "A real person, over 18, birthday never shown, stands behind this badge: its owner proved it with a zero-knowledge Concordium ID check. Nothing personal was revealed.",
       verifiedAt: a.verifiedAt,
       expiresAt: a.expiresAt,
       blockHash: a.blockHash,

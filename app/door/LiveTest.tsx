@@ -93,7 +93,7 @@ export function LiveTest() {
             const e = msg.event as { type: string; amount?: string; asset?: string; payTo?: string; feePayer?: string | null };
             if (e.type === "payment_required") {
               passed.add("quote");
-              set("badge", { status: "ok", ms: ms(), result: `${passed.size - 1} free checks passed: registered, not revoked, card hash matches, a person stands behind it.` });
+              set("badge", { status: "ok", ms: ms(), result: `${passed.size - 1} free checks passed: registered, not revoked, card hash matches, a real person, over 18, birthday never shown, stands behind it.` });
               set("quote", {
                 status: "ok",
                 ms: ms(),

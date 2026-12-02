@@ -33,9 +33,9 @@ export const REASONS = {
   revoked: REVOKED_REASON,
   cardChanged: "The agent's card was changed after it was registered.",
   badgeBroken: "The agent's card doesn't carry a valid Concordium badge.",
-  noPerson: "Nobody has proved a real person stands behind this badge yet.",
+  noPerson: "Nobody has proved that a real person, over 18, birthday never shown, stands behind this badge yet.",
   reverifyDown: "I couldn't re-check the owner's Concordium ID proof against the chain right now, so I'm not letting anyone pay. Try again in a minute.",
-  personUnconfirmed: "I couldn't confirm a person stands behind this agent right now, so I'm keeping the door shut.",
+  personUnconfirmed: "I couldn't confirm that a real person, over 18, birthday never shown, stands behind this agent right now, so I'm keeping the door shut.",
   registryDown: "I couldn't reach the Agent Registry, so I'm keeping the door shut.",
   cardUnreadable: "I couldn't read the agent's card to check it myself.",
   borrowed: "This agent paid with a wallet that isn't the one its owner registered. Looks like a borrowed badge.",
@@ -342,7 +342,7 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
     });
   }
 
-  // 7. A person stands behind it: the owner proved 18+ with Concordium ID, bound to this badge.
+  // 7. A person stands behind it: the owner proved the Concordium ID statement (born at least 18 years ago), bound to this badge.
   const idr = await deps.identity.lookup(cb.on_chain.owner_account, parsed.short);
   if (idr.status === "fail") {
     return refuse(6, "person", idr.reason, { why: idr.why, howToProve: `/prove/${parsed.short}` });
@@ -360,7 +360,7 @@ export async function runFreeChecks(input: BadgeInput, deps: BadgeDeps, onCheck?
       status: unverified ? "skip" : "pass",
       detail: unverified
         ? "Proof on file, but I couldn't re-check it against the chain right now. The paid door stays shut until I can."
-        : `A real, accountable person stands behind this agent: its owner proved it once with Concordium ID (zero-knowledge, nothing personal shown), valid 30 days, re-checked against the chain on every paid visit.${idr.idpName ? ` Identity Provider: ${idr.idpName}.` : ""}`,
+        : `A real person, over 18, birthday never shown, stands behind this agent: its owner proved it once with Concordium ID (zero-knowledge, nothing personal shown), valid 30 days, re-checked against the chain on every paid visit.${idr.idpName ? ` Identity Provider: ${idr.idpName}.` : ""}`,
       evidence: {
         proof: idr.proof.statement,
         verifiedAt: idr.proof.verifiedAt,

@@ -404,3 +404,14 @@ Where the live service disagreed with the brief, I trusted the live service. Che
     bare `/prove` is a real page. In check evidence a 64-hex value is linked as a transaction only when its key says
     it is one: the card hash is plain text and the proof's block links to `/block/` (CCDExplorer answers 200 for any
     path, so I checked in a browser that `/transaction/<block hash>` says "Can't find the transaction").
+79. **A follow-up copy and data pass.** (1) The Badged replay shows the latest paid admission (the run that
+    settled a 7 CCD payment, `f37c09e9…`), not the pass reuse that follows it in the same run; a fresh deployment falls
+    back to a pinned copy of that exact real receipt (`lib/pinnedpaid.ts`). (2) The identity claim is worded one way
+    everywhere a visitor reads it: "a real person, over 18, birthday never shown". This reverses decision 76's move
+    away from the age: the proof statement is a `dob` range, so "over 18" is exact, and saying it plainly is more
+    honest than a softer word. The copy test now pins that phrase and bans any other age wording. (3) The free check
+    is described as showing a badge is valid, not that the caller owns it; only the paid door proves ownership, because
+    the payment is signed by the badge's wallet. (4) `remoteCheckEngine` is described as log-only; the paid lane today
+    is a publisher door at `/api/p/<slug>`. (5) In GO-LIVE, the publisher gets the full price, Herald pays the fee and
+    earns nothing, and a mainnet fee is a plan. (6) The check count on `/door` comes from `STEP_ORDER` (11), not a
+    typed number. (7) The private prompts and drafts moved out of the repo; they remain in git history.
