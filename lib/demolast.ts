@@ -1,43 +1,31 @@
-import { receipts, type Receipt } from "./receipts";
+import { receipts, type Receipt, type ReceiptStore } from "./receipts";
 import { VISITORS } from "./visitor";
-import { DOOR_SCHEMA_VERSION } from "./receipts";
+import { PINNED_PAID_RUN } from "./pinnedpaid";
 
 /**
- * The last real run of each demo visitor (REPLAY on /door). One indexed lookup per visitor
+ * The last real run of each demo visitor (REPLAY on / and /door). One indexed lookup per visitor
  * (`where source = $1 order by at desc limit 1`), so a flood of other rows can't evict it.
- * Only runs on the current door (schema_version). The badged visitor falls back to a pinned paid admission on the
- * publisher API (7 CCD, pass reuse after).
+ * Only runs on the current door (schema_version).
+ *
+ * The badged visitor shows its latest PAID admission, the run that settled a 7 CCD payment on chain, not the pass
+ * reuse that follows it in the same run (that row has no payment of its own). On a deployment with no stored paid run
+ * it falls back to the pinned copy of the real one (lib/pinnedpaid.ts).
  */
-const PINNED_PAID_TX = "18367571feabc348cf3b0bbfa4f7e456be5402fe03de3fc26644820419eddb01";
-const FIRST_PAID: Receipt = {
-  id: "00000000-0000-4000-8000-000000000002",
-  at: "2026-11-26T19:42:55.000Z",
-  badge: "JyP9YVUwEXJHHMVD1FZNJ",
-  verdict: "admitted",
-  reasons: ["A paid admission on the publisher API (pinned replay): 7 CCD to the publisher for a pass, then a pass reuse with no new payment."],
-  checks: [],
-  txHash: PINNED_PAID_TX,
-  explorerUrl: `https://ccdexplorer.io/testnet/transaction/${PINNED_PAID_TX}`,
-  idpName: null,
-  resource: "crawl:payer-binding",
-  source: "demo:badged",
-  schemaVersion: DOOR_SCHEMA_VERSION,
-};
-
 export const KNOWN = [...VISITORS, "llm"] as const;
 
-export async function last(v: string): Promise<Receipt | null> {
+export async function last(v: string, given?: ReceiptStore): Promise<Receipt | null> {
   try {
+    const store = given ?? receipts();
     if (v === "llm") {
-      const rows = await Promise.all(["demo:llm-live", "demo:llm-scripted"].map((src) => receipts().lastBySource(src)));
+      const rows = await Promise.all(["demo:llm-live", "demo:llm-scripted"].map((src) => store.lastBySource(src)));
       return rows.filter((x): x is Receipt => !!x).sort((a, b) => b.at.localeCompare(a.at))[0] ?? null;
     }
-    return (await receipts().lastBySource(`demo:${v}`)) ?? (v === "badged" ? FIRST_PAID : null);
+    if (v === "badged") return (await store.lastPaidBySource("demo:badged")) ?? PINNED_PAID_RUN;
+    return await store.lastBySource(`demo:${v}`);
   } catch {
-    return v === "badged" ? FIRST_PAID : null;
+    return v === "badged" ? PINNED_PAID_RUN : null;
   }
 }
-
 
 /** Every visitor's last real run (what /api/demo/last returns and what / renders on the server). */
 export async function lastRuns(): Promise<Record<string, Receipt | null>> {

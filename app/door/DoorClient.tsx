@@ -9,6 +9,7 @@ import { CheckList } from "@/components/CheckList";
 import { AgentPanel } from "./AgentPanel";
 import { VerdictStage } from "@/components/VerdictStage";
 import { linesFromChecks } from "@/lib/verdictlines";
+import { STEP_ORDER } from "@/lib/steps";
 import { STAGE_VISITORS } from "@/lib/visitorsui";
 
 type Visitor = "stranger" | "revoked" | "borrowed" | "badged";
@@ -208,7 +209,7 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
               <p>Fee paid by you: {replay ? "0 CCD (sponsored)" : (done?.body.receipt?.feePaidByYou ?? "0 CCD")}</p>
               {done?.body.receipt?.paid ? <p>{done.body.receipt.paid}</p> : null}
               {passNote ? <p className="text-text">{passNote}</p> : null}
-              <p>Who stands behind this agent: a real, accountable person, proved with Concordium ID{idp ? ` (Identity Provider: ${idp})` : ""}. Herald never learns who.</p>
+              <p>Who stands behind this agent: a real person, over 18, birthday never shown, proved with Concordium ID{idp ? ` (Identity Provider: ${idp})` : ""}. Herald never learns who.</p>
               {done?.body.data?.fact ? <p>What it got: {done.body.data.fact}</p> : null}
             </div>
           ) : null}
@@ -250,7 +251,7 @@ export function DoorClient({ initialAgent }: { initialAgent?: { ready: boolean; 
             </ol>
           ) : null}
           <details className="mt-4 border-t border-rule" open={running || undefined}>
-            <summary className="t-label flex min-h-12 cursor-pointer items-center">All ten checks</summary>
+            <summary className="t-label flex min-h-12 cursor-pointer items-center">All {STEP_ORDER.length} checks</summary>
             <div className="pb-2">
               <CheckList checks={shownChecks} running={running} />
             </div>

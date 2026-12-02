@@ -34,6 +34,8 @@ export interface ReceiptStore {
   countSince(sinceIso: string, sourcePrefix: string): Promise<number>;
   /** Newest receipt with exactly this source (indexed lookup, so a flood of other rows can't evict it). */
   lastBySource(source: string): Promise<Receipt | null>;
+  /** Newest admitted receipt of this source that carries its own settlement transaction (a real payment, not a pass reuse). */
+  lastPaidBySource(source: string): Promise<Receipt | null>;
   /** All-time totals for the live counter: admitted, refused, newest receipt time. */
   stats(): Promise<{ admitted: number; refused: number; lastAt: string | null }>;
   /** Cursor page, newest first. Cursor is the last row's `${at}|${id}`. */
@@ -81,6 +83,9 @@ export class MemoryReceiptStore implements ReceiptStore {
   }
   async lastBySource(source: string) {
     return this.lastSource.get(source) ?? null;
+  }
+  async lastPaidBySource(source: string) {
+    return this.rows.find((r) => r.source === source && r.verdict === "admitted" && !!r.txHash && (r.schemaVersion ?? 1) === DOOR_SCHEMA_VERSION) ?? null;
   }
   async stats() {
     return { admitted: this.rows.filter((r) => r.verdict === "admitted").length, refused: this.rows.filter((r) => r.verdict === "refused").length, lastAt: this.rows[0]?.at ?? null };
@@ -182,6 +187,13 @@ export class NeonReceiptStore implements ReceiptStore {
     await this.init();
     const sql = await this.sql();
     const rows = await sql`select * from herald_receipts where source = ${source} and schema_version = ${DOOR_SCHEMA_VERSION} order by at desc limit 1`;
+    return rows[0] ? fromRow(rows[0]) : null;
+  }
+
+  async lastPaidBySource(source: string) {
+    await this.init();
+    const sql = await this.sql();
+    const rows = await sql`select * from herald_receipts where source = ${source} and verdict = 'admitted' and tx_hash is not null and schema_version = ${DOOR_SCHEMA_VERSION} order by at desc limit 1`;
     return rows[0] ? fromRow(rows[0]) : null;
   }
 
