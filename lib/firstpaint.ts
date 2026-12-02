@@ -4,6 +4,7 @@
  */
 import { lastRuns } from "./demolast";
 import { doorStats, type DoorStats } from "./doorstats";
+import { paidAdmissions } from "./paidcount";
 import type { Receipt } from "./receipts";
 import { agentBadge, agentWallet } from "./agentsetup";
 import { providersFromEnv } from "./llmproviders";
@@ -18,9 +19,9 @@ async function within<T>(ms: number, p: Promise<T>): Promise<T | undefined> {
   }
 }
 
-export async function frontDoorData(ms = 1500): Promise<{ last?: Record<string, Receipt | null>; stats?: DoorStats }> {
-  const [last, stats] = await Promise.all([within(ms, lastRuns()), within(ms, doorStats())]);
-  return { last, stats };
+export async function frontDoorData(ms = 1500): Promise<{ last?: Record<string, Receipt | null>; stats?: DoorStats; paid?: number }> {
+  const [last, stats, paid] = await Promise.all([within(ms, lastRuns()), within(ms, doorStats()), within(ms, paidAdmissions())]);
+  return { last, stats, paid };
 }
 
 /** Whether the hosted agent is set up and has a model, read from env on the server (no network). */

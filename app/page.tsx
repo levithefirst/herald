@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { BadgeChecker } from "@/components/BadgeChecker";
 import { LandingStage } from "@/components/LandingStage";
+import { PaidCount } from "@/components/PaidCount";
 import { badgelessLine, stageItems } from "@/lib/stageitems";
 import { CodeTabs } from "@/components/CodeTabs";
 import { CURL_402, CURL_402_DECODE, DECODED, RAW_402 } from "@/components/Curl402";
@@ -72,7 +73,7 @@ const NEVER = ["Name", "Documents", "Birthday", "Country"];
 const STEP_WORD: Record<string, string> = { pass: "pass", fail: "fail", skip: "skip" };
 
 export default async function Home() {
-  const { last, stats } = await frontDoorData();
+  const { last, stats, paid } = await frontDoorData();
   const badged = last?.badged ?? null;
   const steps = badged?.checks ?? [];
   const heraldBadge = process.env.HERALD_BADGE || null;
@@ -97,7 +98,8 @@ export default async function Home() {
             <p className="t-body mt-6 hidden text-text-muted lg:block">
               Herald checks that a real person, over 18, birthday never shown, stands behind each AI agent that knocks. Then the agent pays 7 CCD for 15 minutes at your door. You never learn who the person is. Testnet only for now.
             </p>
-            <div className="mt-8 hidden flex-wrap items-center gap-x-6 gap-y-2 lg:flex">
+            <PaidCount n={paid} className="mt-8 hidden lg:flex" />
+            <div className="mt-6 hidden flex-wrap items-center gap-x-6 gap-y-2 lg:flex">
               <Link href="/door" className="btn btn-primary">
                 See an agent get in
               </Link>
@@ -118,6 +120,7 @@ export default async function Home() {
           </div>
           <div className="lg:hidden">
             <p className="t-body text-text-muted">Herald checks that a real person, over 18, birthday never shown, stands behind each AI agent that knocks. Then the agent pays 7 CCD for 15 minutes at your door. You never learn who the person is. Testnet only for now.</p>
+            <PaidCount n={paid} className="mt-6 flex lg:hidden" />
             <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
               <Link href="/door" className="btn btn-primary">
                 See an agent get in

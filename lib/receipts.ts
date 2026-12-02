@@ -45,6 +45,8 @@ export interface ReceiptStore {
    * `dir: "older"` (default) pages back from the cursor, `"newer"` pages forward. Rows always come newest first.
    */
   pageSummary(limit: number, cursor?: string | null, dir?: "older" | "newer"): Promise<{ rows: Receipt[]; older: string | null; newer: string | null }>;
+  /** How many distinct settlement transactions admitted receipts carry: paid admissions so far (a pass reuse has none). */
+  paidCount(): Promise<number>;
   /** Admitted rows with a transaction, newest first (for the fee backfill). */
   listPaid(limit: number): Promise<Receipt[]>;
   /** Rewrites a paid row's reasons and checks (the fee backfill only). */
@@ -83,6 +85,9 @@ export class MemoryReceiptStore implements ReceiptStore {
   }
   async lastBySource(source: string) {
     return this.lastSource.get(source) ?? null;
+  }
+  async paidCount() {
+    return new Set(this.rows.filter((r) => r.verdict === "admitted" && r.txHash).map((r) => r.txHash)).size;
   }
   async lastPaidBySource(source: string) {
     return this.rows.find((r) => r.source === source && r.verdict === "admitted" && !!r.txHash && (r.schemaVersion ?? 1) === DOOR_SCHEMA_VERSION) ?? null;
@@ -188,6 +193,13 @@ export class NeonReceiptStore implements ReceiptStore {
     const sql = await this.sql();
     const rows = await sql`select * from herald_receipts where source = ${source} and schema_version = ${DOOR_SCHEMA_VERSION} order by at desc limit 1`;
     return rows[0] ? fromRow(rows[0]) : null;
+  }
+
+  async paidCount() {
+    await this.init();
+    const sql = await this.sql();
+    const r = (await sql`select count(distinct tx_hash)::int as n from herald_receipts where verdict = 'admitted' and tx_hash is not null`)[0] as { n: number } | undefined;
+    return Number(r?.n ?? 0);
   }
 
   async lastPaidBySource(source: string) {
