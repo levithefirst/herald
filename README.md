@@ -1,10 +1,20 @@
-<p align="center"><img src="public/brand/herald-lockup.svg" alt="Herald" height="64"></p>
-
 # Herald
 
-**Herald is the doorman for AI agents. It checks that a real person, over 18, birthday never shown, stands behind the agent at your door, then lets it pay, without ever showing you who that person is.**
+**Herald is the doorman for AI agents: a real person, over 18, birthday never shown, stands behind the agent at your door, then the agent pays. Testnet only for now.**
 
 **The video** (under 3 minutes): <!-- VIDEO_URL -->_coming soon_<!-- /VIDEO_URL -->.
+
+**Verify in 30 seconds, no wallet:** `tx=$(curl -s https://useherald.vercel.app/api/demo/last | grep -o '"txHash":"[0-9a-f]\{64\}"' | head -1 | cut -d'"' -f4); curl -s https://wallet-proxy.testnet.concordium.com/v0/submissionStatus/$tx | grep -q '"outcome":"success"' && echo "PASS: $tx settled on testnet" || echo FAIL` (takes the paid admission Herald shows, asks Concordium's public testnet proxy, not Herald, and prints PASS or FAIL).
+
+![paid admissions on testnet](https://useherald.vercel.app/api/paid-admissions.svg) counted live from Herald's own receipts: distinct settlement transactions of admitted receipts, the same number as the homepage and as `paidAdmissions` in [/api/stats](https://useherald.vercel.app/api/stats).
+
+| What | Status |
+|---|---|
+| **Real** | All 11 checks run against the live Agent Registry and chain, the 7 CCD payment settles on Concordium testnet with the fee sponsored, and a real wallet has registered and proved a badge. |
+| **Testnet only** | Every CCD, badge and identity here is testnet, the live test is paid by Herald's demo wallet, and nothing is on mainnet. Not audited. |
+| **Not built yet** | Mainnet, any outside publisher or user (none yet), any income for Herald (it earns 0), and a pass tied to whoever presents it (a pass is a ticket anyone holding it can use). |
+
+<p align="center"><img src="public/brand/herald-lockup.svg" alt="Herald" height="64"></p>
 
 **Run the paid path now, no wallet:** [useherald.vercel.app/door](https://useherald.vercel.app/door). Press **Run live test** for the whole paid path in one click (badge check, 402, a signed sponsored 7 CCD transfer, access), or the visitor buttons; no wallet needed. Only the Badged visitor pays. Testnet only for now.
 
@@ -24,7 +34,7 @@ No wallet needed for this table. Base URL: `https://useherald.vercel.app`.
 | Every decision leaves a receipt | [/receipts](https://useherald.vercel.app/receipts) | A newest-first list with no personal data in it. |
 | How the proof works, in plain words | [/prove](https://useherald.vercel.app/prove) | A page that explains the proof and links to `/register` and the demo badge. Nothing to install. |
 
-A pass works like a ticket: 15 minutes or 50 requests, from the badge's registered wallet. The links to check the chain itself are in [docs/JUDGING.md](docs/JUDGING.md).
+A pass works like a ticket: bought by the badge's registered wallet, good for 15 minutes or 50 requests, and, like a ticket, usable by whoever holds it. The links to check the chain itself are in [docs/JUDGING.md](docs/JUDGING.md).
 
 **With the Concordium Browser Wallet** (testnet, with a little testnet CCD for fees):
 
@@ -32,6 +42,24 @@ A pass works like a ticket: 15 minutes or 50 requests, from the badge's register
 |---|---|---|
 | You can register a badge of your own | [/register](https://useherald.vercel.app/register) | With the Concordium Browser Wallet on testnet: connect, sign two transactions (you pay the fee), then land on `/prove/<your badge>`. |
 | Only the owner can prove it | [/prove](https://useherald.vercel.app/prove) and [/prove/JyP9YVUwEXJHHMVD1FZNJ](https://useherald.vercel.app/prove/JyP9YVUwEXJHHMVD1FZNJ) | `/prove` explains the proof. On the badge page, a wallet account that isn't the owner is told whose badge it is, and the proof request never opens. |
+
+## Measured: five attacks, three tries each
+
+I ran the same five attacks three times each against a naive API-key gate and against Herald's live testnet door, on 03 Dec 2026 08:32 UTC. Run it again with `pnpm attacks`; the raw results are in [docs/attacks.json](docs/attacks.json).
+
+| Attack, tried 3 times each | Naive API-key gate: blocked | Herald on testnet: blocked |
+|---|---|---|
+| No badge | 3 of 3 | 3 of 3 |
+| Revoked badge | 3 of 3 | 3 of 3 |
+| Stolen or replayed proof | 0 of 3 | 3 of 3 |
+| Fake payment | 3 of 3 | 3 of 3 |
+| Badge owner mismatch | 0 of 3 | 3 of 3 |
+| **All five** | **9 of 15** | **15 of 15** |
+
+- Blocked means the attacker did not get the protected content. No attempt errored.
+- The naive gate is what most APIs run today: a table of API keys, one of them revoked. It checks that the key exists and nothing else. It is a small server written for this test, in [scripts/attacks.ts](scripts/attacks.ts), so it blocks what a key check can block (no key, a revoked key, a made-up key) and lets in what it cannot tell apart (a copied key, a key used by someone who is not its owner).
+- The stolen badge row uses Herald's demo runner, which signs a real testnet payment from a different wallet than the badge's. Herald refuses it and no money moves. The owner mismatch row replays the Badged agent's public proof to claim a badge owned by another account.
+- Not covered: a copied pass. A pass is a ticket, so whoever holds one can use it until it expires or runs out (15 minutes or 50 requests), and it stops working if the badge is revoked.
 
 Stop guessing which AI crawlers to block. Let the accountable ones pay you per page, and leave everyone else on your free tier.
 
@@ -94,7 +122,8 @@ Visitor agent (CLI script or the /door demo runner)
 Herald door (Next.js route handler, Node runtime)
    1-5  Badge check ─ hosted Agent Registry (check_badge, get_agent_wallet)
    │                 + Herald re-fetches the card and hashes it itself
-   6    Linked key  ─ CIS-8: if the agent also runs as an Ethereum key, that link must hold on chain
+   6    Linked key  ─ optional (CIS-8): no link passes ("no linked key (optional)", as in the homepage receipt);
+   │                  a link to an Ethereum key must hold on chain (the AI agent's badge has one)
    7    Person      ─ a real person, over 18, birthday never shown, stands behind it: Concordium ID proof in
    │                  zero knowledge, bound to this badge, verified on chain (nothing personal shown)
    │   any fail → 403 "Refused" + human reason + receipt (no payment asked)
@@ -111,7 +140,7 @@ Receipts (Neon Postgres, one table, no personal data)
 
 Every step is written to the verdict with `pass`, `fail` or `skip`, a short label and the raw evidence (hashes, status, tx hash). Every refusal is a `403` that costs the visitor nothing.
 
-**What the 7 CCD buys.** A pass, and a pass works like a ticket: it lasts 15 minutes or 50 requests, whichever ends first, and it only works from the badge's registered wallet. It covers one part of the site. If the badge is revoked, or its wallet changes, it stops working.
+**What the 7 CCD buys.** A pass, and a pass works like a ticket: it was bought by the badge's registered wallet, it lasts 15 minutes or 50 requests, whichever ends first, and, like a ticket, whoever holds it can use it, so keep it private. It covers one part of the site. If the badge is revoked, or its wallet changes, it stops working.
 
 **What the free check shows.** Steps 1 to 7 show the badge is valid and that a real person, over 18, birthday never shown, stands behind it. They do not show that the caller owns the badge, because a badge is public. Only the paid door proves ownership: the payment has to be signed by the badge's registered wallet.
 
@@ -129,7 +158,7 @@ The check runs three times: on the claimed sender before verify, on the payer th
 | Verified by Concordium badge | Parsed (short or CAIP-19), trusted-registry allow-list, read from `capabilities.extensions` of a card | [`lib/badge.ts`](lib/badge.ts) |
 | ERC-8004 / A2A Agent Card | Herald composes its own card, serves the exact hashed bytes, and re-hashes every visitor's card itself | [`lib/card.ts`](lib/card.ts), [`app/.well-known/agent-card.json/route.ts`](app/.well-known/agent-card.json/route.ts), [`scripts/build-card.ts`](scripts/build-card.ts) |
 | Concordium ID (zero-knowledge proof) | The badge owner proves that a real person, over 18, birthday never shown, stands behind it, with a VerifiablePresentationV1 (one Concordium ID statement on the account credential, `dob` range) bound to the badge (nonce, ResourceID, owner's credential, fresh block). Herald verifies it on chain and re-verifies it on demand. Nothing personal is revealed | [`lib/idproof.ts`](lib/idproof.ts), [`lib/idattest.ts`](lib/idattest.ts), [`lib/identity.ts`](lib/identity.ts), [`scripts/id-attest.ts`](scripts/id-attest.ts) |
-| CIS-8 External Key Registry `<12801,0>` | Door step 6, Linked key: an agent that also runs as an Ethereum key links it with CIS-8 (EIP-191 signature checked on chain); Herald checks the registration is active and belongs to the badge's owner or agentWallet | [`lib/linkedkey.ts`](lib/linkedkey.ts), [`scripts/cis8-link.ts`](scripts/cis8-link.ts), [`scripts/set-external-reference.ts`](scripts/set-external-reference.ts) |
+| CIS-8 External Key Registry `<12801,0>` | Door step 6, Linked key (optional, passes when there is none): an agent that also runs as an Ethereum key links it with CIS-8 (EIP-191 signature checked on chain); Herald checks the registration is active and belongs to the badge's owner or agentWallet | [`lib/linkedkey.ts`](lib/linkedkey.ts), [`scripts/cis8-link.ts`](scripts/cis8-link.ts), [`scripts/set-external-reference.ts`](scripts/set-external-reference.ts) |
 | x402 `exact` with sponsored transactions | Own in-process facilitator with a sponsor account, 402 in CCD, payer binding hooks, settle and finality | [`lib/x402.ts`](lib/x402.ts), [`lib/door.ts`](lib/door.ts) |
 | Registry transactions | `{receive_name, parameter_hex}` → contract update → sign → submit → finalize | [`lib/signing.ts`](lib/signing.ts), [`scripts/`](scripts) |
 
@@ -236,7 +265,7 @@ The Dispatch is the built-in entry `dispatch` (`/api/p/dispatch/<slug>`), served
 
 ## A fast lane, not a wall
 
-Visitors without a badge keep the free tier (on the Dispatch: 3 requests an hour per address, each a teaser with the title and first paragraph, then a `429` that explains the fast lane). Badged agents skip API-key sign-up and pay per page for the full text. A badge that fails a check (revoked, card swapped, no Concordium ID proof, wrong payer) gets a `403` with the failing step: a bad badge is worse than none.
+Visitors without a badge keep the free tier (on the Dispatch: 3 requests an hour per IP address, each a teaser with the title and first paragraph, then a `429` that explains the fast lane). **What the limit counts:** the visitor's IP address, separately for each section of the site, and only for requests that carry no badge. It is not per badge and not per owner. A badged agent never touches it, and a paid pass has its own count: 50 requests per pass. Badged agents skip API-key sign-up and pay per page for the full text. A badge that fails a check (revoked, card swapped, no Concordium ID proof, wrong payer) gets a `403` with the failing step: a bad badge is worse than none.
 
 ## What it costs, and how fast
 
@@ -244,12 +273,12 @@ Visitors without a badge keep the free tier (on the Dispatch: 3 requests an hour
 |---|---|---|---|
 | `GET /api/check/{badge}` | nothing | nothing (one registry call, cached 60 s per badge) | about 1 s uncached, instant cached |
 | Door, refused | nothing | nothing | same as the check |
-| Door, admitted (pays) | the price you set (demo: 7 CCD for a 15-minute pass, up to 50 requests), zero fees | one sponsored transfer fee (measured 5.20 CCD on testnet), paid by your sponsor account | the check plus about 10 s for the payment to finalize |
+| Door, admitted (pays) | the price you set (demo: 7 CCD for a 15-minute pass, up to 50 requests), zero fees | one sponsored transfer fee (measured 5.079346 CCD, €0.0127, on testnet), paid by your sponsor account | the check plus about 10 s for the payment to finalize |
 | Door, admitted (pass) | nothing more | nothing | the cached check, about 100 ms |
 
-The fee is real money for whoever runs the door, so I measured it. Concordium prices energy in euros (1/50,000 € per energy). The first paid admission used 635 energy, about €0.013, which came to 5.197665 CCD at testnet's exchange rate ([tx](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989)). So a 1 CCD price would lose money on every sale. The door now charges 7 CCD for a pass of up to 50 requests (about 0.14 CCD per article at full use), and it refuses to start the paid door if the price is below the fee floor × 1.2. Every explorer link on `/door` sits next to the line "Paid 7 CCD; the fee Herald sponsored was 5.20 CCD; this pass covers 50 articles." On mainnet the price moves to EURR or USDR (see `docs/GO-LIVE.md` §3 and §4).
+The fee is real money for whoever runs the door, so I measured it. Concordium prices energy in euros: the chain's EUR per energy is 1/50,000, so the 635 energy of one sponsored transfer is €0.0127 whatever CCD trades at. In CCD it was 5.079346 CCD on [f37c09e9…](https://ccdexplorer.io/testnet/transaction/f37c09e971e9d252cbdb78e8d5dbe380d8cf33de71c3fa0f52d00b5f96b3d7f9), and 5.197665 CCD on the first paid admission, [bf32ec8e…](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989), because the CCD price moved. So a 1 CCD price would lose money on every sale. The door now charges 7 CCD for a pass of up to 50 requests (about 0.14 CCD per article at full use), and it refuses to start the paid door if the price is below the fee floor × 1.2 (the floor is 5.2 CCD, the larger measured fee rounded up). Every explorer link on `/door` sits next to the line "Paid 7 CCD; the fee Herald sponsored was 5.08 CCD (measured); this pass covers 50 articles." On mainnet the price moves to EURR or USDR (see `docs/GO-LIVE.md` §3 and §4).
 
-Ten seconds per payment is fine once per pass, and a pass works like a ticket (15 minutes or 50 requests, from the registered wallet). After paying, the agent gets `X-Herald-Pass`: an HMAC-signed token bound to the badge and its agentWallet, scoped to the resource family, 15 minutes, 50 requests. Requests with the pass skip payment, but the door still re-runs the free checks (cached 60 s), so revoking the badge kills the pass within a minute.
+Ten seconds per payment is fine once per pass, and a pass works like a ticket (bought by the registered wallet, good for 15 minutes or 50 requests, usable by whoever holds it). After paying, the agent gets `X-Herald-Pass`: an HMAC-signed token bound to the badge and its agentWallet, scoped to the resource family, 15 minutes, 50 requests. Requests with the pass skip payment, but the door still re-runs the free checks (cached 60 s), so revoking the badge kills the pass within a minute.
 
 **Who gets what today.** On this deployment the publisher gets the full price, Herald pays the network fee, and Herald earns nothing. A fee on mainnet is a plan, not revenue: see [docs/GO-LIVE.md](docs/GO-LIVE.md) section 3.
 

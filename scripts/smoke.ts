@@ -331,6 +331,28 @@ async function main() {
     const n = Number(m[1]!.replace(/,/g, ""));
     assert(Number.isInteger(n) && n >= 1, `the count is ${m[1]}`);
   });
+  await check("/api/stats and the README badge carry the live paid-admission count, and they agree", async () => {
+    const st = await getJson("/api/stats");
+    const n = st.body.paidAdmissions;
+    assert(typeof n === "number" && n >= 1, `paidAdmissions is ${String(n)}`);
+    const r = await fetch(BASE + "/api/paid-admissions.svg");
+    assert(r.status === 200 && (r.headers.get("content-type") ?? "").includes("image/svg+xml"), `the badge answered ${r.status}`);
+    const svg = await r.text();
+    const shown = svg.match(/<title>paid admissions on testnet: ([\d,]+)<\/title>/)?.[1];
+    assert(shown, "the badge shows no number");
+    // Two reads a moment apart: a new paid run can land in between, so allow one.
+    assert(Math.abs(Number(shown.replace(/,/g, "")) - n) <= 1, `badge ${shown} vs stats ${n}`);
+  });
+  await check("/publish shows the measured attack table, with the numbers from docs/attacks.json", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { outOf, totals } = await import("../lib/attacks");
+    const run = JSON.parse(readFileSync("docs/attacks.json", "utf8")) as import("../lib/attacks").AttackRun;
+    const t = totals(run);
+    const html = (await (await fetch(BASE + "/publish")).text()).replace(/<!-- -->/g, "");
+    assert(html.includes('data-testid="attack-table"'), "no attack table on /publish");
+    assert(html.includes(outOf(t.herald)) && html.includes(outOf(t.naive)), `the totals ${outOf(t.herald)} / ${outOf(t.naive)} aren't on the page`);
+    assert(html.includes("A pass is a ticket"), "the not-covered note is missing");
+  });
   await check("/go-live: no to-do lines, and mainnet links say mainnet", async () => {
     const html = await (await fetch(BASE + "/go-live")).text();
     assert(!/waiting on/i.test(html) && !/Before judging/i.test(html), "a to-do line is still on /go-live");
