@@ -11,7 +11,7 @@ export function AttackTable({ data = run as unknown as AttackRun }: { data?: Att
   const cell = (s: ReturnType<typeof score>) => (
     <td className={`tnum ${s.blocked === s.attempts ? "" : "atk-bad"}`}>
       {outOf(s)}
-      {s.blocked === s.attempts ? "" : <span className="atk-note"> got in</span>}
+      <span className="atk-note"> blocked</span>
     </td>
   );
   return (

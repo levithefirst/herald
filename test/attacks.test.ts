@@ -79,6 +79,12 @@ describe("the same numbers everywhere", () => {
     const html = renderToStaticMarkup(createElement(AttackTable));
     expect(html.match(/atk-bad/g)?.length ?? 0).toBe(run.attacks.filter((a) => score(a.naive).blocked < score(a.naive).attempts).length + (t.naive.blocked < t.naive.attempts ? 1 : 0));
   });
+  it("the counts say blocked, never got in", () => {
+    const html = renderToStaticMarkup(createElement(AttackTable)).replace(/<!-- -->/g, "");
+    expect(html).not.toContain("got in");
+    expect(html).toContain(`${outOf(t.naive)}<span class="atk-note"> blocked</span>`);
+    expect(html).toContain(`${outOf(t.herald)}<span class="atk-note"> blocked</span>`);
+  });
 });
 
 describe("the README's live count and verify command", () => {
