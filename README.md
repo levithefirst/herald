@@ -4,7 +4,7 @@
 
 **The video** (under 3 minutes): <!-- VIDEO_URL -->_coming soon_<!-- /VIDEO_URL -->.
 
-**Verify in 30 seconds, no wallet:** `tx=$(curl -s https://useherald.vercel.app/api/demo/last | grep -o '"txHash":"[0-9a-f]\{64\}"' | head -1 | cut -d'"' -f4); curl -s https://wallet-proxy.testnet.concordium.com/v0/submissionStatus/$tx | grep -q '"outcome":"success"' && echo "PASS: $tx settled on testnet" || echo FAIL` (takes the paid admission Herald shows, asks Concordium's public testnet proxy, not Herald, and prints PASS or FAIL).
+**Verify in 30 seconds, no wallet:** `tx=$(curl -s https://useherald.vercel.app/api/demo/last | grep -o '"txHash":"[0-9a-f]\{64\}"' | head -1 | cut -d'"' -f4); curl -s https://wallet-proxy.testnet.concordium.com/v0/submissionStatus/$tx | grep -q '"outcome":"success"' && echo "PASS: $tx settled on testnet" || echo FAIL` (takes the paid admission Herald shows, asks Concordium's public testnet proxy, not Herald, and prints PASS or FAIL; FAIL means it could not be confirmed, for any reason).
 
 ![paid admissions on testnet](https://useherald.vercel.app/api/paid-admissions.svg) counted live from Herald's own receipts: distinct settlement transactions of admitted receipts, the same number as the homepage and as `paidAdmissions` in [/api/stats](https://useherald.vercel.app/api/stats).
 
