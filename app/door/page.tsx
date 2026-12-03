@@ -38,7 +38,7 @@ export default function Door() {
               </div>
               <div>
                 <dt className="t-label">The pass</dt>
-                <dd>Paying buys a pass, and a pass works like a ticket: 15 minutes or 50 requests, from the registered wallet.</dd>
+                <dd>Paying buys a pass, and a pass works like a ticket: bought by the registered wallet, good for 15 minutes or 50 requests, and usable by whoever holds it.</dd>
               </div>
             </dl>
           </div>

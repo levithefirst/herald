@@ -15,7 +15,7 @@ Herald runs on Concordium testnet today. This is what it takes to run it for rea
 | 27 Nov 2026 | **Done.** Mainnet config written behind a flag that stays off (`HERALD_NETWORK=mainnet` plus `HERALD_MAINNET_ENABLED`, in `lib/network.ts`): it refuses to start without a funded sponsor, and this build refuses to boot on mainnet at all. |
 | 27 Nov 2026 | Today: the door runs on Concordium testnet at useherald.vercel.app. No users, no partners. |
 | 31 Dec 2026 | Register a company, which the grants programme needs. Run the ops checklist below against testnet. |
-| 15 Jan 2027 | Fund a mainnet sponsor account for 5,000 sponsored admissions: about €65 at the euro-pegged fee (635 energy at 1/50,000 € each is about €0.013 an admission), in CCD at that day's rate. |
+| 15 Jan 2027 | Fund a mainnet sponsor account for 5,000 sponsored admissions: €63.50 at the euro-pegged fee (5,000 × €0.0127, from 635 energy at 1/50,000 € each), in CCD at that day's rate. |
 | 31 Jan 2027 | One paid admission on mainnet at a tiny price (not audited), then a grant application with three milestones. First partner slot: open. |
 
 ### What a first outside publisher gets
@@ -54,20 +54,20 @@ On mainnet the Identity Providers are real KYC providers, so "a person stands be
 
 Who gets what today, plainly: the publisher gets the full price, Herald pays the network fee, and Herald earns nothing. Herald's facilitator sponsors every payment, so paying agents need no CCD for fees, and the whole price goes to the publisher's own payTo. The fee is Herald's cost: one sponsored simple transfer per admission. (On the demo the publisher is The Herald Dispatch, my own dev log.) The door records the sponsor's cost of every settlement from the finalized transaction.
 
-Measured on testnet: 635 energy per sponsored CCD transfer. Fees are pegged in euros (1/50,000 € per energy on both testnet and mainnet), so that's about €0.013 per admission, whatever CCD trades at. In CCD it came to 5.079346 CCD on [f37c09e9…](https://ccdexplorer.io/testnet/transaction/f37c09e971e9d252cbdb78e8d5dbe380d8cf33de71c3fa0f52d00b5f96b3d7f9) and 5.197665 CCD on the first paid admission, [bf32ec8e…](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989), because the exchange rate moved.
+Measured on testnet: 635 energy per sponsored CCD transfer. Fees are pegged in euros (the chain's EUR per energy is 1/50,000, on both testnet and mainnet), so one admission costs €0.0127 whatever CCD trades at. In CCD it came to 5.079346 CCD on [f37c09e9…](https://ccdexplorer.io/testnet/transaction/f37c09e971e9d252cbdb78e8d5dbe380d8cf33de71c3fa0f52d00b5f96b3d7f9) and 5.197665 CCD on the first paid admission, [bf32ec8e…](https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989), because the CCD price moved.
 
 | Per paid sale (testnet, measured) | CCD |
 |---|---|
 | The agent pays the publisher | 7.00 |
 | The agent pays in fees | 0 (sponsored) |
 | The publisher receives | 7.00, the full price |
-| Herald pays the network fee | about 5.1 (5.079346 on f37c09e9…) |
+| Herald pays the network fee | 5.079346 (€0.0127) |
 | Herald earns | 0 |
-| Herald's net cost per admission | the fee, about 5.1 |
+| Herald's net cost per admission | the fee, 5.079346 CCD (€0.0127) |
 | Requests the pass covers | up to 50 |
 | Price per article at full use | 0.14 |
 
-A pass works like a ticket: 15 minutes or 50 requests, from the badge's registered wallet, so the fee is paid once per pass, not once per request. The door refuses to run the paid path if its CCD price is below `HERALD_FEE_FLOOR_MICROCCD` (default 5.2 CCD) × 1.2, so a sale is never smaller than the fee Herald pays to take it. I'll publish the measured mainnet average from the first 100 admissions.
+A pass works like a ticket: bought by the badge's registered wallet, good for 15 minutes or 50 requests, and usable by whoever holds it, so the fee is paid once per pass, not once per request. The door refuses to run the paid path if its CCD price is below `HERALD_FEE_FLOOR_MICROCCD` (default 5.2 CCD) × 1.2, so a sale is never smaller than the fee Herald pays to take it. I'll publish the measured mainnet average from the first 100 admissions.
 
 **A planned mainnet fee (a plan, not revenue).** On mainnet, when Herald holds the door for other API owners, I plan to charge a fee on each admission, first to cover the sponsored network fee and then the cost of running the door. I haven't set its size and nothing like it exists today. Herald has earned nothing so far.
 

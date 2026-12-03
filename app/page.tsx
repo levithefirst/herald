@@ -14,6 +14,7 @@ import { AdmissionPlate } from "@/components/AdmissionPlate";
 import { CheckRail } from "@/components/CheckRail";
 import { PaidFlow } from "@/components/PaidFlow";
 import type { Receipt } from "@/lib/receipts";
+import { FEE_PHRASE } from "@/lib/fee";
 
 export const dynamic = "force-dynamic";
 
@@ -51,12 +52,13 @@ const MODULES = [
 registry   <12802,0>            pass
 active     token 1524           pass
 card       sha256 cbec01d1…     matches the on-chain hash
+linked key none (optional)      pass
 person     Concordium ID proof  pass`,
   },
   {
     n: "02",
     title: "Pay",
-    body: "If the badge holds up, Herald answers 402 and asks for 7 CCD. The agent signs a sponsored transfer, so it pays zero fees. Herald only settles if the payment is signed by the wallet the agent's owner registered. What it buys is a pass, and a pass works like a ticket: 15 minutes or 50 requests, from that registered wallet. If the badge is revoked, the pass stops working.",
+    body: "If the badge holds up, Herald answers 402 and asks for 7 CCD. The agent signs a sponsored transfer, so it pays zero fees. Herald only settles if the payment is signed by the wallet the agent's owner registered. What it buys is a pass, and a pass works like a ticket: bought by that registered wallet, good for 15 minutes or 50 requests, and, like a ticket, usable by whoever holds it. If the badge is revoked, the pass stops working.",
     code: `HTTP/2 402 Payment Required
 payment-required: x402 v2, scheme exact
   amount    7000000 microCCD (7 CCD)
@@ -68,7 +70,8 @@ payment-required: x402 v2, scheme exact
     title: "Enter",
     body: "The payment finalizes on chain in about ten seconds and the agent gets in. Every decision, yes or no, leaves a receipt with no personal data in it.",
     code: `settle   f37c09e9…5f96b3d7f9   finalized
-fee      paid by Herald's sponsor, 0 CCD by the agent
+fee      ${FEE_PHRASE}, paid by Herald's sponsor
+         0 CCD paid by the agent
 200 OK   pass: 15 minutes, up to 50 requests`,
   },
 ];
@@ -83,8 +86,6 @@ export default async function Home() {
   // The hero shows a real paid run: the live door's last badged run when it settled its own payment, else the pinned copy of receipt e3858eba.
   const paidRun: Receipt = badged && badged.txHash && badged.checks?.some((c) => c.id === "settle" && c.status === "pass") ? (badged as Receipt) : PINNED_PAID_RUN;
   const steps = badged?.checks ?? [];
-  const settle = paidRun.checks.find((c) => c.id === "settle");
-  const feeCcd = Number((settle?.evidence as Record<string, unknown> | undefined)?.sponsorFeeMicroCcd ?? 0) / 1e6;
   const heraldBadge = process.env.HERALD_BADGE || null;
   const repo = process.env.NEXT_PUBLIC_REPO_URL || null;
   const proofs: { label: string; href: string; note: string; kind: string }[] = [
@@ -252,7 +253,7 @@ export default async function Home() {
               <div className="lg:col-span-5">
                 <p className="t-label text-text-muted">Where the 7 CCD went</p>
                 <div className="mt-4 lg:sticky lg:top-8">
-                  <PaidFlow feeCcd={feeCcd || 5.08} href={paidRun.explorerUrl} />
+                  <PaidFlow href={paidRun.explorerUrl} />
                   {stats ? (
                     <dl className="tally">
                       <div>

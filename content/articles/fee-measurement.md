@@ -18,3 +18,5 @@ Second, the door refuses to start if the price is set below the measured fee flo
 The real fix on mainnet is pricing in a stablecoin like EURR. The x402 package for Concordium already supports protocol-level tokens. On testnet those tokens need a manual issuance, so the live demo stays in CCD for now, with the stablecoin path built and tested behind a switch.
 
 Every settlement records the sponsor's cost from the finalized transaction, so the number on this page comes from the chain, not from my guess.
+
+Later, on 28 November, the same 635 energy cost 5.079346 CCD (transaction f37c09e9…), because the CCD price had moved. In euros it is the same both times: Concordium prices energy in euros, 1/50,000 € per energy, so 635 energy is €0.0127.

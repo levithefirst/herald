@@ -49,7 +49,7 @@ export function PublishForm() {
       ) : null}
       {out && out.ok ? (
         <div data-testid="publish-entry">
-          <p className="text-sm">Your entry, in log-only mode with 3 free requests an hour. Send it to me; it goes in <code className="font-mono">HERALD_PUBLISHERS</code>.</p>
+          <p className="text-sm">Your entry, in log-only mode with 3 free requests an hour per IP address. DM @levithefirst on X with it; it goes in <code className="font-mono">HERALD_PUBLISHERS</code>.</p>
           <pre className="mt-2 overflow-x-auto rounded-md bg-surface-2 p-3 font-mono text-xs">{out.json}</pre>
         </div>
       ) : null}

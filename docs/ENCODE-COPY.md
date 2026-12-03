@@ -25,7 +25,7 @@ The demo is The Herald Dispatch, a tiny publisher that charges AI crawlers per a
 ### How it works
 
 1. The agent sends its badge. Herald looks it up in the CIS-8004 Agent Registry, checks it's active, fetches the agent's card and hashes it itself, and compares that with the hash pinned on chain.
-2. If the agent also runs as an Ethereum key, it links that key with CIS-8, and Herald checks the link on chain.
+2. If the agent also runs as an Ethereum key, it can link that key with CIS-8, and Herald checks the link on chain. The link is optional: an agent with none passes this step as "no linked key (optional)", which is what the Badged demo agent's receipt shows.
 3. A real person, over 18, birthday never shown, stands behind the agent: the badge's owner proved it with Concordium ID, in zero knowledge. The proof is bound to the badge and verified on chain. Herald never sees anything personal.
 4. Herald answers 402 with an x402 `exact` payment request: 7 CCD for a 15-minute pass covering up to 50 articles. The agent signs a sponsored transaction, so it pays no fees.
 5. Herald only settles the payment if it was signed by the badge's registered agentWallet. A copied badge passes the free checks and fails here, before any funds move.

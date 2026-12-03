@@ -32,7 +32,7 @@ The demo publisher is The Herald Dispatch, my own dev log run as a publisher so 
   3. It checks the agent is active and not revoked.
   4. It re-hashes the agent's card and compares it with the hash pinned on chain.
   5. It shows the agent's Identity Provider.
-  6. It checks the CIS-8 linked key.
+  6. It checks the CIS-8 linked key if the agent has one. The Badged demo agent has none, so step 6 passes as "no linked key (optional)"; the AI agent's badge has one and shows the on-chain check.
   7. It checks that a real person, over 18, birthday never shown, stands behind the agent (a zero-knowledge Concordium ID proof), re-verified on chain and failing closed.
   8. It sends an x402 402 quote.
   9. It checks the payer is the badge's agentWallet.

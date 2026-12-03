@@ -1,12 +1,16 @@
+import { FEE } from "./fee";
+
 /**
  * Herald's price. One payment buys a pass: 15 minutes, up to 50 requests on that resource family.
- * Default 7 CCD, above the measured sponsored fee (about 5.197665 CCD on testnet, tx bf32ec8e…a989).
+ * Default 7 CCD, above the measured sponsored fee (see lib/fee.ts, the one source of truth for it).
  * Guard: a CCD price below HERALD_FEE_FLOOR_MICROCCD x 1.2 refuses to run the paid door.
  * Stablecoin switch: HERALD_PRICE_ASSET=EURR|USDR with HERALD_PRICE_ATOMIC (protocol-level token, decimals read
  * from chain by the client). CCD stays live until a Herald account holds test EURR.
  */
-export const MEASURED_SPONSOR_FEE_MICROCCD = "5197665";
-export const MEASURED_FEE_TX = "bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989";
+export const MEASURED_SPONSOR_FEE_MICROCCD = String(FEE.microCcd);
+export const MEASURED_FEE_TX = FEE.tx;
+/** The price guard's floor: the larger of the two measured fees (5.197665 CCD, lib/fee.ts), rounded up to 5.2 CCD. */
+const DEFAULT_FEE_FLOOR_MICROCCD = "5200000";
 export const PASS_MINUTES = 15;
 export const PASS_MAX_USES = 50;
 
@@ -31,7 +35,7 @@ function fmt(atomic: bigint, asset: PriceAsset) {
 
 export function pricing(env: Record<string, string | undefined> = process.env): Pricing {
   const asset = (env.HERALD_PRICE_ASSET || "CCD").toUpperCase() as PriceAsset;
-  const floor = BigInt(env.HERALD_FEE_FLOOR_MICROCCD || "5200000");
+  const floor = BigInt(env.HERALD_FEE_FLOOR_MICROCCD || DEFAULT_FEE_FLOOR_MICROCCD);
   const pass = { minutes: PASS_MINUTES, maxUses: PASS_MAX_USES };
   if (!["CCD", "EURR", "USDR", "HTUSD"].includes(asset)) {
     return { asset: "CCD", atomic: "0", display: "n/a", feeFloorMicroCcd: floor.toString(), ok: false, error: `HERALD_PRICE_ASSET must be CCD, EURR, USDR or HTUSD, not ${asset}`, pass, perRequestDisplay: "n/a" };
@@ -73,7 +77,7 @@ function trim(n: number) {
   return Number.isInteger(n) ? String(n) : n.toFixed(2);
 }
 
-/** "Paid 7 CCD; the fee Herald sponsored was 5.20 CCD; this pass covers 50 articles." */
+/** "Paid 7 CCD; the fee Herald sponsored was 5.08 CCD (measured); this pass covers 50 articles." */
 export function paidLine(p: { priceAtomic: string; asset: string; sponsorFeeMicroCcd: string | null; measured: boolean; maxUses: number; unit?: string }) {
   const price = `${Number(p.priceAtomic) / 1e6} ${p.asset}`;
   p = { ...p, sponsorFeeMicroCcd: readableFee(p.sponsorFeeMicroCcd) };

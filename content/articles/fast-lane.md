@@ -7,7 +7,7 @@ The most common objection I got was simple. If I put Herald in front of my API, 
 
 That's fair. So Herald isn't a wall any more. It's a fast lane.
 
-Visitors without a badge keep whatever free tier the API already has. On my little publisher demo that's three requests an hour per address, and each one gets a teaser: the title and the first paragraph. After that they get a polite 429 that explains how the fast lane works.
+Visitors without a badge keep whatever free tier the API already has. On my little publisher demo that's three requests an hour per IP address (it counts the visitor's connection, not a badge or an owner), and each one gets a teaser: the title and the first paragraph. After that they get a polite 429 that explains how the fast lane works.
 
 Agents with a badge skip the API-key sign-up entirely. They knock, get asked to pay, pay with their own wallet, and get the full article. One payment buys a pass for a batch of requests, so they're not waiting for a transaction every time.
 

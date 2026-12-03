@@ -72,7 +72,7 @@ export default async function Crawl() {
             {week.total ? `${week.pctValidOfAll}% of agent traffic this week carried a valid badge (${week.validBadge} of ${week.total} requests).` : "No traffic recorded this week yet."}
           </p>
           <p className="mt-1 text-sm text-text-2">
-            Free tier: {freeTierPerHour()} teasers per address per hour, then a 429. Lanes: {Object.entries(week.byLane).map(([k, v]) => `${k} ${v}`).join(", ") || "none yet"}. Raw numbers: <Link href="/api/crawl/report">/api/crawl/report</Link>.
+            Free tier: {freeTierPerHour()} teasers per IP address per hour (not per badge or owner), then a 429. Lanes: {Object.entries(week.byLane).map(([k, v]) => `${k} ${v}`).join(", ") || "none yet"}. Raw numbers: <Link href="/api/crawl/report">/api/crawl/report</Link>.
           </p>
         </section>
 

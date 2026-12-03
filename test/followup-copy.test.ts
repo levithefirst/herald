@@ -152,21 +152,31 @@ describe("README top, and 'Not audited' beside the mainnet plan", () => {
     expect(i, t).toBeGreaterThan(-1);
     return i;
   };
-  it("order: one-line description, the VIDEO_URL line, Run live test, then the no-wallet table, then the pitch", () => {
-    const desc = at("**Herald is the doorman for AI agents.");
-    const video = at("<!-- VIDEO_URL -->");
+  it("the first ten content lines are: title, one-line pitch, VIDEO_URL, verify command, live count, honesty table", () => {
+    const content = r.split("\n").filter((l) => l.trim());
+    const top = content.slice(0, 10);
+    expect(top[0]).toBe("# Herald");
+    expect(top[1]).toContain("**Herald is the doorman for AI agents:");
+    expect(top[1]).toContain("a real person, over 18, birthday never shown");
+    expect(top[1]).toContain("Testnet only for now.");
+    expect(top[2]).toContain("<!-- VIDEO_URL -->");
+    expect(top[2]).toContain("<!-- /VIDEO_URL -->");
+    expect(top[3]).toContain("Verify in 30 seconds, no wallet");
+    expect(top[4]).toContain("/api/paid-admissions.svg");
+    expect(top[4]).toContain("counted live");
+    expect(top.slice(5).every((l) => l.startsWith("|"))).toBe(true);
+    const status = top.slice(7).map((l) => l.split("|")[1]!.trim());
+    expect(status).toEqual(["**Real**", "**Testnet only**", "**Not built yet**"]);
+  });
+  it("then the logo, Run live test, and the no-wallet table, before the pitch", () => {
+    const logo = at('<p align="center"><img src="public/brand/herald-lockup.svg"');
     const run = at("Press **Run live test**");
     const table = at("## Check it in 2 minutes");
     const pitch = at("Stop guessing which AI crawlers to block");
-    const built = at("Built on Concordium testnet");
-    expect(desc).toBeLessThan(video);
-    expect(video).toBeLessThan(run);
+    expect(at("| **Not built yet** |")).toBeLessThan(logo);
+    expect(logo).toBeLessThan(run);
     expect(run).toBeLessThan(table);
     expect(table).toBeLessThan(pitch);
-    expect(table).toBeLessThan(built);
-    // Nothing but those three lines sits between the title and the table.
-    const between = r.slice(r.indexOf("# Herald"), table).split("\n").filter((l) => l.trim() && !l.startsWith("# ")).length;
-    expect(between).toBe(3);
   });
   it("the first table needs no wallet; the wallet rows are in their own table after it", () => {
     const tables = r.slice(at("## Check it in 2 minutes"), at("## See it"));
@@ -196,5 +206,21 @@ describe("fees are stated as measured, not as 'small'", () => {
       expect(t, f).toContain("22.80 and 17.94");
     }
     expect(read("docs/GO-LIVE.md")).not.toMatch(/small fee/i);
+  });
+});
+
+describe("step 6 (linked key) matches the real hero receipt", () => {
+  it("the receipt's step 6 passes with no linked key, and the rail says exactly that", async () => {
+    const { PINNED_PAID_RUN } = await import("@/lib/pinnedpaid");
+    const { evidenceLine } = await import("@/lib/railevidence");
+    const c = PINNED_PAID_RUN.checks.find((x) => x.id === "linked")!;
+    expect(c.status).toBe("pass");
+    expect((c.evidence as Record<string, unknown>).linked).toBe(false);
+    expect(evidenceLine("linked", c)).toBe("no linked key (optional)");
+  });
+  it("the homepage walkthrough shows step 6 the way the receipt does, and the docs call it optional", () => {
+    expect(read("app/page.tsx")).toContain("linked key none (optional)      pass");
+    for (const f of ["README.md", "docs/SUBMISSION.md", "docs/ENCODE-COPY.md"]) expect(read(f), f).toMatch(/no linked key \(optional\)/);
+    expect(read("README.md")).toContain("Linked key (optional, passes when there is none)");
   });
 });
