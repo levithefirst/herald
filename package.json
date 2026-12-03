@@ -42,7 +42,8 @@
     "test:smoke": "tsx scripts/smoke.ts",
     "gen:articles": "tsx scripts/gen-articles.ts",
     "pretest": "tsx scripts/gen-articles.ts",
-    "test:smoke:live": "SMOKE_LIVE=1 tsx scripts/smoke.ts"
+    "test:smoke:live": "SMOKE_LIVE=1 tsx scripts/smoke.ts",
+    "attacks": "tsx scripts/attacks.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "4.0.128",

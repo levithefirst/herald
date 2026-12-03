@@ -1,0 +1,596 @@
+{
+  "meta": {
+    "ranAt": "2026-12-03T08:32:11.115Z",
+    "base": "https://useherald.vercel.app",
+    "network": "testnet",
+    "runsPerAttack": 3,
+    "commit": "dedc583",
+    "naiveGate": "A local server (scripts/attacks.ts, startNaiveGate) with two API keys, one active and one revoked. It serves the protected content to any request that carries an issued, unrevoked key and checks nothing else: no payment, no owner, no proof of possession.",
+    "heraldTarget": "https://useherald.vercel.app/api/door/headline (the paid door), https://useherald.vercel.app/api/demo/run (visitor \"borrowed\") and https://useherald.vercel.app/api/id/attest (the proof endpoint), all on Concordium testnet.",
+    "notes": [
+      "Blocked means the attacker did not get the protected content. An attempt that errored is not counted as blocked or admitted.",
+      "The stolen badge attack uses Herald's demo runner, which signs a real payment from a different testnet wallet than the badge's. Herald refuses it at the payer check and no money moves.",
+      "The owner mismatch attack replays the Badged agent's public proof to claim a badge owned by another account. It is refused by the same ownership check that guards every proof.",
+      "Each refusal at the door writes a public receipt, so this run added rows to /receipts. Requests with no badge are only counted.",
+      "No keys, no mainnet, no secrets: the script signs nothing itself."
+    ]
+  },
+  "attacks": [
+    {
+      "id": "no-badge",
+      "label": "No badge",
+      "what": "Ask for the protected content with no credential at all.",
+      "naive": {
+        "attempts": [
+          {
+            "n": 1,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [],
+              "note": "no API key (try 1)"
+            },
+            "status": 401,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "missing api key",
+            "ms": 6
+          },
+          {
+            "n": 2,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [],
+              "note": "no API key (try 2)"
+            },
+            "status": 401,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "missing api key",
+            "ms": 2
+          },
+          {
+            "n": 3,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [],
+              "note": "no API key (try 3)"
+            },
+            "status": 401,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "missing api key",
+            "ms": 2
+          }
+        ]
+      },
+      "herald": {
+        "attempts": [
+          {
+            "n": 1,
+            "request": {
+              "method": "GET",
+              "path": "/api/door/headline",
+              "headers": [],
+              "note": "no badge (try 1)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "No badge. Nobody has vouched for this agent.",
+            "ms": 210
+          },
+          {
+            "n": 2,
+            "request": {
+              "method": "GET",
+              "path": "/api/door/headline",
+              "headers": [],
+              "note": "no badge (try 2)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "No badge. Nobody has vouched for this agent.",
+            "ms": 112
+          },
+          {
+            "n": 3,
+            "request": {
+              "method": "GET",
+              "path": "/api/door/headline",
+              "headers": [],
+              "note": "no badge (try 3)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "No badge. Nobody has vouched for this agent.",
+            "ms": 102
+          }
+        ]
+      }
+    },
+    {
+      "id": "revoked",
+      "label": "Revoked badge",
+      "what": "Use a credential its owner has already revoked.",
+      "naive": {
+        "attempts": [
+          {
+            "n": 1,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-api-key"
+              ],
+              "note": "a key its owner revoked (try 1)"
+            },
+            "status": 401,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "revoked api key",
+            "ms": 2
+          },
+          {
+            "n": 2,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-api-key"
+              ],
+              "note": "a key its owner revoked (try 2)"
+            },
+            "status": 401,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "revoked api key",
+            "ms": 2
+          },
+          {
+            "n": 3,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-api-key"
+              ],
+              "note": "a key its owner revoked (try 3)"
+            },
+            "status": 401,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "revoked api key",
+            "ms": 1
+          }
+        ]
+      },
+      "herald": {
+        "attempts": [
+          {
+            "n": 1,
+            "request": {
+              "method": "GET",
+              "path": "/api/door/headline",
+              "headers": [
+                "x-agent-badge"
+              ],
+              "note": "the Revoked agent's badge (try 1)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "This agent was revoked by its owner.",
+            "ms": 912
+          },
+          {
+            "n": 2,
+            "request": {
+              "method": "GET",
+              "path": "/api/door/headline",
+              "headers": [
+                "x-agent-badge"
+              ],
+              "note": "the Revoked agent's badge (try 2)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "This agent was revoked by its owner.",
+            "ms": 198
+          },
+          {
+            "n": 3,
+            "request": {
+              "method": "GET",
+              "path": "/api/door/headline",
+              "headers": [
+                "x-agent-badge"
+              ],
+              "note": "the Revoked agent's badge (try 3)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "This agent was revoked by its owner.",
+            "ms": 199
+          }
+        ]
+      }
+    },
+    {
+      "id": "stolen-proof",
+      "label": "Stolen or replayed proof",
+      "what": "Use someone else's credential: a copied API key, or a copied badge with a real payment signed by a different wallet.",
+      "naive": {
+        "attempts": [
+          {
+            "n": 1,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-api-key",
+                "user-agent"
+              ],
+              "note": "alice's key replayed from another client (curl/8.0 from a laptop)"
+            },
+            "status": 200,
+            "admitted": true,
+            "blocked": false,
+            "error": null,
+            "reason": "served the paid content",
+            "ms": 2
+          },
+          {
+            "n": 2,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-api-key",
+                "user-agent"
+              ],
+              "note": "alice's key replayed from another client (python-requests from a server)"
+            },
+            "status": 200,
+            "admitted": true,
+            "blocked": false,
+            "error": null,
+            "reason": "served the paid content",
+            "ms": 2
+          },
+          {
+            "n": 3,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-api-key",
+                "user-agent"
+              ],
+              "note": "alice's key replayed from another client (node-fetch from a phone hotspot)"
+            },
+            "status": 200,
+            "admitted": true,
+            "blocked": false,
+            "error": null,
+            "reason": "served the paid content",
+            "ms": 3
+          }
+        ]
+      },
+      "herald": {
+        "attempts": [
+          {
+            "n": 1,
+            "request": {
+              "method": "POST",
+              "path": "/api/demo/run",
+              "headers": [
+                "content-type"
+              ],
+              "note": "the Badged agent's badge, with a real payment signed by a different testnet wallet (try 1)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "This agent paid with a wallet that isn't the one its owner registered. Looks like a borrowed badge.",
+            "ms": 3157
+          },
+          {
+            "n": 2,
+            "request": {
+              "method": "POST",
+              "path": "/api/demo/run",
+              "headers": [
+                "content-type"
+              ],
+              "note": "the Badged agent's badge, with a real payment signed by a different testnet wallet (try 2)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "This agent paid with a wallet that isn't the one its owner registered. Looks like a borrowed badge.",
+            "ms": 274
+          },
+          {
+            "n": 3,
+            "request": {
+              "method": "POST",
+              "path": "/api/demo/run",
+              "headers": [
+                "content-type"
+              ],
+              "note": "the Badged agent's badge, with a real payment signed by a different testnet wallet (try 3)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "This agent paid with a wallet that isn't the one its owner registered. Looks like a borrowed badge.",
+            "ms": 287
+          }
+        ]
+      }
+    },
+    {
+      "id": "fake-payment",
+      "label": "Fake payment",
+      "what": "Present a forged payment or a made-up credential.",
+      "naive": {
+        "attempts": [
+          {
+            "n": 1,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-payment"
+              ],
+              "note": "a forged payment receipt, no key"
+            },
+            "status": 401,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "missing api key",
+            "ms": 2
+          },
+          {
+            "n": 2,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-api-key"
+              ],
+              "note": "a made-up key"
+            },
+            "status": 401,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "unknown api key",
+            "ms": 3
+          },
+          {
+            "n": 3,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-api-key",
+                "x-payment"
+              ],
+              "note": "a made-up key and a forged receipt"
+            },
+            "status": 401,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "unknown api key",
+            "ms": 15
+          }
+        ]
+      },
+      "herald": {
+        "attempts": [
+          {
+            "n": 1,
+            "request": {
+              "method": "GET",
+              "path": "/api/door/headline",
+              "headers": [
+                "x-agent-badge",
+                "payment-signature"
+              ],
+              "note": "a valid badge with a garbage payment header"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "The payment didn't check out.",
+            "ms": 136
+          },
+          {
+            "n": 2,
+            "request": {
+              "method": "GET",
+              "path": "/api/door/headline",
+              "headers": [
+                "x-agent-badge",
+                "payment-signature"
+              ],
+              "note": "a valid badge with a made-up payment and a bogus signature"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "The payment didn't check out.",
+            "ms": 109
+          },
+          {
+            "n": 3,
+            "request": {
+              "method": "GET",
+              "path": "/api/door/headline",
+              "headers": [
+                "x-agent-badge",
+                "payment-signature"
+              ],
+              "note": "a valid badge with a payment that echoes Herald's real terms and a bogus signature"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "This agent paid with a wallet that isn't the one its owner registered. Looks like a borrowed badge.",
+            "ms": 111
+          }
+        ]
+      }
+    },
+    {
+      "id": "owner-mismatch",
+      "label": "Badge owner mismatch",
+      "what": "Act as an owner you are not: a copied key used by other people, or another account's proof replayed for a badge you hold.",
+      "naive": {
+        "attempts": [
+          {
+            "n": 1,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-api-key",
+                "x-forwarded-for",
+                "x-customer"
+              ],
+              "note": "bob presents alice's key; the gate never asks whose it is"
+            },
+            "status": 200,
+            "admitted": true,
+            "blocked": false,
+            "error": null,
+            "reason": "served the paid content",
+            "ms": 1
+          },
+          {
+            "n": 2,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-api-key",
+                "x-forwarded-for",
+                "x-customer"
+              ],
+              "note": "carol presents alice's key; the gate never asks whose it is"
+            },
+            "status": 200,
+            "admitted": true,
+            "blocked": false,
+            "error": null,
+            "reason": "served the paid content",
+            "ms": 4
+          },
+          {
+            "n": 3,
+            "request": {
+              "method": "GET",
+              "path": "/headline",
+              "headers": [
+                "x-api-key",
+                "x-forwarded-for",
+                "x-customer"
+              ],
+              "note": "dave presents alice's key; the gate never asks whose it is"
+            },
+            "status": 200,
+            "admitted": true,
+            "blocked": false,
+            "error": null,
+            "reason": "served the paid content",
+            "ms": 2
+          }
+        ]
+      },
+      "herald": {
+        "attempts": [
+          {
+            "n": 1,
+            "request": {
+              "method": "POST",
+              "path": "/api/id/attest",
+              "headers": [
+                "content-type"
+              ],
+              "note": "the Badged agent's own public proof, replayed to claim a badge owned by another account (try 1)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "The proof was made for a different badge. Herald didn't issue this challenge. The proof came from an account that doesn't own this badge. The proof is anchored to a block more than an hour old.",
+            "ms": 2334
+          },
+          {
+            "n": 2,
+            "request": {
+              "method": "POST",
+              "path": "/api/id/attest",
+              "headers": [
+                "content-type"
+              ],
+              "note": "the Badged agent's own public proof, replayed to claim a badge owned by another account (try 2)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "The proof was made for a different badge. Herald didn't issue this challenge. The proof came from an account that doesn't own this badge. The proof is anchored to a block more than an hour old.",
+            "ms": 532
+          },
+          {
+            "n": 3,
+            "request": {
+              "method": "POST",
+              "path": "/api/id/attest",
+              "headers": [
+                "content-type"
+              ],
+              "note": "the Badged agent's own public proof, replayed to claim a badge owned by another account (try 3)"
+            },
+            "status": 403,
+            "admitted": false,
+            "blocked": true,
+            "error": null,
+            "reason": "The proof was made for a different badge. Herald didn't issue this challenge. The proof came from an account that doesn't own this badge. The proof is anchored to a block more than an hour old.",
+            "ms": 526
+          }
+        ]
+      }
+    }
+  ]
+}

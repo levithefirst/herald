@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PublishForm } from "./PublishForm";
+import { AttackTable } from "@/components/AttackTable";
+import { FEE_SHORT_PHRASE } from "@/lib/fee";
 
 export const metadata: Metadata = { title: "Put Herald in front of your site", description: "Charge accountable AI agents per page, keep your free readers, start in log-only mode. Your payTo, your price, your receipts." };
 
@@ -100,7 +102,7 @@ export default function Publish() {
                   </div>
                   <div>
                     <dt>The network fee</dt>
-                    <dd>paid by Herald&apos;s sponsor</dd>
+                    <dd className="tnum">{FEE_SHORT_PHRASE}, paid by Herald&apos;s sponsor</dd>
                   </div>
                   <div className="is-zero">
                     <dt>Herald earns</dt>
@@ -135,6 +137,21 @@ export default function Publish() {
             <p className="today" data-testid="publish-today">
               <strong>Where things stand today:</strong> <code className="font-mono">remoteCheckEngine</code> is log-only. It runs the free checks and records what it would have done. It never takes a payment and it doesn&apos;t gate your content. The paid lane today runs through Herald&apos;s publisher door at <code className="font-mono">/api/p/&lt;your slug&gt;</code>, which is Option 2 below.
             </p>
+          </div>
+        </section>
+
+        <section className="section-pad" aria-labelledby="attacks-h">
+          <div className="wrap">
+            <p className="t-label text-text-muted">
+              <span className="folio-sm">02</span> Measured
+            </p>
+            <h2 id="attacks-h" className="t-h1 mt-4">
+              Five attacks. Three tries each.
+            </h2>
+            <p className="t-body mt-6 max-w-[62ch] text-text-muted">I ran the same five attacks three times against a naive API-key gate and against Herald&apos;s live testnet door. Here is how many each one stopped.</p>
+            <div className="mt-10">
+              <AttackTable />
+            </div>
           </div>
         </section>
 

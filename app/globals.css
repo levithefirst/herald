@@ -776,3 +776,16 @@ a {
 .ctabs .tk-n { color: #e1a46b; }
 .ctabs .tk-p { color: #ec8a90; }
 @media (max-width: 520px) { .ctabs .code { font-size: 12.5px; padding-right: 12px; } .ctabs .ln::before { margin-right: 12px; } .cblock-title { font-size: 0.6875rem; } .cblock-head { padding-left: 12px; } }
+
+/* The measured attack table (/publish). */
+.atk table { width: 100%; border-collapse: collapse; background: var(--surface); box-shadow: var(--paper-3); }
+.atk th, .atk td { padding: 16px 18px; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.atk thead th { font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--text); font-weight: 400; }
+.atk tbody th { font-weight: 500; }
+.atk-what { display: block; margin-top: 4px; font-weight: 400; font-size: 0.9375rem; color: var(--text-muted); max-width: 46ch; }
+.atk td { font-family: var(--font-mono); font-size: 1.0625rem; white-space: nowrap; }
+.atk-bad { color: var(--seal); }
+.atk-note { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.atk tfoot th, .atk tfoot td { border-top: 1px solid var(--text); border-bottom: 0; font-weight: 600; font-size: 1.125rem; }
+.atk-foot { margin-top: 20px; display: grid; gap: 8px; font-size: 0.9375rem; color: var(--text-muted); max-width: 78ch; list-style: none; padding: 0; }
+@media (max-width: 640px) { .atk th, .atk td { padding: 12px 10px; } .atk td { white-space: normal; font-size: 0.9375rem; } .atk-what { display: none; } }
