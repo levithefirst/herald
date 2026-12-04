@@ -2,7 +2,7 @@
 
 **Herald is the doorman for AI agents: a real person, over 18, birthday never shown, stands behind the agent at your door, then the agent pays. Testnet only for now.**
 
-**The video** (under 3 minutes): <!-- VIDEO_URL -->_coming soon_<!-- /VIDEO_URL -->.
+**The video** (under 3 minutes): <!-- VIDEO_URL -->https://youtu.be/VX0UaUnwRvk<!-- /VIDEO_URL -->.
 
 **Verify in 30 seconds, no wallet:** `tx=$(curl -s https://useherald.vercel.app/api/demo/last | grep -o '"txHash":"[0-9a-f]\{64\}"' | head -1 | cut -d'"' -f4); curl -s https://wallet-proxy.testnet.concordium.com/v0/submissionStatus/$tx | grep -q '"outcome":"success"' && echo "PASS: $tx settled on testnet" || echo FAIL` (takes the paid admission Herald shows, asks Concordium's public testnet proxy, not Herald, and prints PASS or FAIL; FAIL means it could not be confirmed, for any reason).
 

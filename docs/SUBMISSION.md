@@ -1,6 +1,6 @@
 # Encode submission: ready-to-paste fields
 
-Written Fri 27 Nov 2026 from facts in this repo and on chain. levithefirst submits this; nothing here has been submitted. Every tx below was checked as finalized and successful on testnet (wallet-proxy `submissionStatus`) on 27 Nov 2026. Replace `VIDEO_URL` before submitting, and make sure the repo is public.
+Written Fri 27 Nov 2026 from facts in this repo and on chain. levithefirst submits this; nothing here has been submitted. Every tx below was checked as finalized and successful on testnet (wallet-proxy `submissionStatus`) on 27 Nov 2026. The demo video is https://youtu.be/VX0UaUnwRvk. Make sure the repo is public before submitting.
 
 ## Project name
 
@@ -93,7 +93,7 @@ All receipts: https://useherald.vercel.app/receipts
 | Live demo | https://useherald.vercel.app (the door: https://useherald.vercel.app/door) |
 | Repo | https://github.com/levithefirst/herald (make it public before submitting) |
 | npm | https://www.npmjs.com/package/herald-door |
-| Demo video | VIDEO_URL |
+| Demo video | https://youtu.be/VX0UaUnwRvk |
 | Go-live plan | https://useherald.vercel.app/go-live |
 | Project image | `public/brand/og-image.png` |
 

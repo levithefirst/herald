@@ -64,7 +64,7 @@ levithefirst
 | Item | Link | Status |
 |---|---|---|
 | Public repo | _repo URL once levithefirst makes it public_ | waiting on levithefirst |
-| Demo video (3 min max) | _upload link_ | waiting on recording (Grok Bot) and upload (levithefirst) |
+| Demo video (3 min max) | https://youtu.be/VX0UaUnwRvk | done |
 | CCDExplorer link | https://ccdexplorer.io/testnet/transaction/bf32ec8e33fbf66b210673a57ac92266e31f75a92754bce77adac93a6713a989 | done (first paid admission, fee sponsored) |
 | Live demo | https://useherald.vercel.app/door | live (branch preview on the stable domain) |
 | Presentation | _slides link_ | optional, not made yet |
